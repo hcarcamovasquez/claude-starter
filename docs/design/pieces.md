@@ -99,6 +99,7 @@ Al 2026-12-02.
   `brainstorm`, `issue`, `improve`, `decide`, `secrets`, `browser-task`, `build-piece`; los subagentes `explorer`,
   `researcher`, `implementer` y `reviewer`; el `guard`, las comprobaciones y el
   aviso de inicio.
+- Mod `usage-band`, como plugin aparte: franja con modelo, contexto y cuota.
 - Pendientes: las guías de uso.
 
 ## Abierto

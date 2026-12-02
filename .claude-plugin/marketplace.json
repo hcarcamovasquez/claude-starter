@@ -9,6 +9,11 @@
       "name": "starter",
       "source": "./plugins/starter",
       "description": "Arnés de trabajo: configuración inicial y protecciones"
+    },
+    {
+      "name": "usage-band",
+      "source": "./plugins/usage-band",
+      "description": "Franja siempre visible con el modelo, el contexto que queda y la cuota usada"
     }
   ]
 }
