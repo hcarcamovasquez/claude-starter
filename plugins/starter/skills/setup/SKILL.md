@@ -45,8 +45,20 @@ Cuenta en simple lo que encontraste y **en qué nivel está cada cosa**. Por eje
 todos tus proyectos; en este proyecto no
 hay nada propio".
 
-Si ya hay una configuración hecha con esta skill, pregunta qué quiere cambiar y en
-qué nivel (Usuario, Proyecto o Local). Cambia solo eso y salta al paso 5.
+Si ya hay una configuración hecha con esta skill, no repitas todas las preguntas.
+
+**Pregunta: ¿Qué quieres cambiar?**
+
+| Nombre de la opción | Explicación |
+|---------------------|-------------|
+| Explicación | Cuánto te explico mientras trabajamos |
+| Autonomía | Cuánto hago sin preguntarte |
+| Idioma o preferencias | En qué idioma trabajamos y lo que tienes anotado |
+| Reglas y protecciones | Qué bloquea, qué pregunta y qué deja pasar el arnés |
+
+Si elige "Reglas y protecciones", usa la skill `rules` y termina aquí. Para lo
+demás, pregunta el nivel (Usuario, Proyecto o Local), cambia solo eso y salta al
+paso 5.
 
 ## Paso 2. Preséntate
 

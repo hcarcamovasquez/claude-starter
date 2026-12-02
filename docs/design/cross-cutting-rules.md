@@ -2,6 +2,32 @@
 
 Reglas que valen en todos los momentos de uso. Decididas el 2026-12-01.
 
+## Toda regla tiene un mecanismo
+
+Decidido el 2026-12-02. Una regla escrita en un archivo de instrucciones es débil:
+el asistente puede no seguirla y cualquiera puede borrarla. Una regla vale lo que
+vale el mecanismo que la hace cumplir.
+
+Al crear una regla, el arnés elige el mecanismo más fuerte que sirva:
+
+| Mecanismo | Fuerza | Ejemplo |
+|-----------|--------|---------|
+| Ajuste o permiso | No se puede saltar | Leer secretos está negado |
+| Protección (`guard`) | Bloquea o pide confirmación antes de actuar | Publicar pide confirmación |
+| Comprobación | Un programa revisa el proyecto y falla si la regla no se cumple | Una regla sobre cómo debe estar el código |
+| Orientación | Solo texto | Lo que no se puede revisar con un programa |
+
+Consecuencias:
+
+- `CLAUDE.md` no contiene reglas: solo qué es el proyecto, lo esencial y el mapa
+  "Dónde buscar".
+- Las reglas se registran en `docs/rules.md`, cada una con su mecanismo.
+- El flujo de trabajo diario lo activa el plugin al iniciar cada conversación, no
+  un texto del proyecto.
+- Las piezas del arnés (instrucciones, reglas, permisos, comprobaciones) no cambian
+  en silencio: el `guard` pide confirmación.
+- Guardar con comprobaciones que fallan o sin correr pide confirmación.
+
 ## Recomendaciones sin sesgo y con fuentes
 
 Un modelo de IA tiende a recomendar las herramientas que más vio al entrenarse,

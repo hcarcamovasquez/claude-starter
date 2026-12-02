@@ -9,7 +9,8 @@ Decididas y construidas el 2026-12-02. Los flujos están en `../usage-moments.md
 |---------|----------|
 | `CLAUDE.md` | Instrucciones del proyecto |
 | `.claude/settings.json` | Reglas de permisos |
-| `.claude/starter-guard.json` | Configuración del `guard`, visible y editable |
+| `.claude/starter-guard.json` | Configuración del `guard` y lista de comprobaciones |
+| `docs/rules.md` | Registro de reglas y el mecanismo de cada una |
 | `docs/knowledge/README.md` | Índice de la base de conocimiento |
 | `docs/knowledge/decisions/` | Una decisión por archivo |
 | `.gitignore` | Deja fuera secretos y ajustes personales |
@@ -18,16 +19,18 @@ Decididas y construidas el 2026-12-02. Los flujos están en `../usage-moments.md
 Todo va al nivel Proyecto, porque describe al proyecto y no a la persona. Una
 excepción personal va al nivel Local.
 
-## `CLAUDE.md` es pequeño
+## `CLAUDE.md` es pequeño y no tiene reglas
 
 Se carga en cada conversación, así que contiene solo lo puntual y referencias:
 
-- Qué es el proyecto, lo esencial para trabajar y las pocas reglas que valen siempre.
+- Qué es el proyecto y lo esencial para trabajar.
 - Una tabla "Dónde buscar": un mapa del tipo "si necesitas tal cosa, ve a tal
   parte". No es el índice de la base de conocimiento; ese vive en su propio archivo.
 - Cada vez que el arnés crea una pieza nueva, agrega su fila en "Dónde buscar".
-- Máximo unas 60 líneas. Lo que no cabe va a la base de conocimiento o a una regla,
-  y aquí queda la referencia.
+- Máximo unas 40 líneas.
+- **No contiene reglas,** porque un texto ahí es débil y manipulable. Las reglas
+  viven en `docs/rules.md`, cada una con el mecanismo que la hace cumplir (ver
+  `../cross-cutting-rules.md`).
 
 `AGENTS.md` se ofrece solo si la persona usa otras herramientas de IA.
 

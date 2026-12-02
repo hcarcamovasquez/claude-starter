@@ -5,10 +5,13 @@ general está en `../usage-moments.md`.
 
 ## Cómo se activa
 
-Nadie escribe el nombre de la skill antes de cada pedido. Al crear la base del
-arnés, `CLAUDE.md` lleva una regla corta: todo cambio sigue el flujo de trabajo del
-arnés. Como ese archivo se carga en cada conversación, el flujo se aplica solo.
-También se puede invocar a mano.
+Nadie escribe el nombre de la skill antes de cada pedido. El plugin, al iniciar cada
+conversación en un proyecto con arnés, le recuerda al asistente que todo cambio
+sigue este flujo. No depende de `CLAUDE.md`: una regla escrita ahí es débil y se
+puede borrar. También se puede invocar a mano.
+
+Probado el 2026-12-02: primero con una regla en `CLAUDE.md` (funcionó, pero se
+descartó por débil) y luego solo con el aviso del plugin (funcionó).
 
 ## Tamaños
 

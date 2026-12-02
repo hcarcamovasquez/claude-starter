@@ -1,7 +1,10 @@
 // Reglas del guard. Funciones puras: reciben la acción y devuelven una decisión.
 // No leen archivos ni ejecutan nada; eso lo hace guard.mjs.
 
+// Nivel Proyecto: compartido, queda en el control de versiones.
 export const CONFIG_FILE = '.claude/starter-guard.json';
+// Nivel Local: solo para la persona en este proyecto, fuera del control de versiones.
+export const LOCAL_CONFIG_FILE = '.claude/starter-guard.local.json';
 
 const LEVELS = ['allow', 'ask', 'deny'];
 
@@ -12,9 +15,14 @@ export const DEFAULT_CONFIG = {
     secrets: 'deny',
     spend: 'ask',
     'guard-config': 'ask',
+    'harness-files': 'ask',
+    checks: 'ask',
   },
   secretFiles: [],
   notSecretFiles: [],
+  protectedFiles: [],
+  unprotectedFiles: [],
+  checks: [],
   dataLossCommands: [],
   publishCommands: [],
   spendCommands: [],
@@ -43,44 +51,74 @@ const MESSAGES = {
     advice:
       'Antes de confirmar, la persona debe conocer los riesgos y beneficios de este cambio.',
   },
+  'harness-files': {
+    title: 'Cambiar las reglas del arnés',
+    advice:
+      'Las instrucciones, reglas y permisos del proyecto no cambian en silencio. Confirma solo si conoces el cambio y estás de acuerdo.',
+  },
+  checks: {
+    title: 'Guardar sin comprobar',
+    advice:
+      'Corre las comprobaciones del proyecto antes de guardar, o confirma si quieres guardar igual.',
+  },
 };
 
-// Une la configuración del proyecto con los valores por defecto.
+// Une los valores por defecto con las configuraciones que se entreguen, en orden:
+// primero la del nivel Proyecto y después la del nivel Local. En los niveles de
+// cada regla gana la última; las listas se suman.
 // Lo que no se entiende se ignora y se devuelve como aviso.
-export function mergeConfig(user) {
+export function mergeConfig(...sources) {
   const config = structuredClone(DEFAULT_CONFIG);
   const warnings = [];
-  if (user === undefined || user === null) return { config, warnings };
-  if (typeof user !== 'object' || Array.isArray(user)) {
-    warnings.push('La configuración del guard no es un objeto; se usan los valores por defecto.');
-    return { config, warnings };
-  }
-  for (const [rule, level] of Object.entries(user.rules ?? {})) {
-    if (!(rule in config.rules)) warnings.push(`Regla desconocida: ${rule}`);
-    else if (!LEVELS.includes(level)) warnings.push(`Nivel no válido para ${rule}: ${level}`);
-    else config.rules[rule] = level;
-  }
-  for (const key of ['secretFiles', 'notSecretFiles', 'dataLossCommands', 'publishCommands', 'spendCommands']) {
-    if (user[key] === undefined) continue;
-    if (!Array.isArray(user[key]) || user[key].some((v) => typeof v !== 'string')) {
-      warnings.push(`${key} debe ser una lista de textos.`);
+  for (const user of sources) {
+    if (user === undefined || user === null) continue;
+    if (typeof user !== 'object' || Array.isArray(user)) {
+      warnings.push('La configuración del guard no es un objeto; se ignora.');
       continue;
     }
-    if (key.endsWith('Commands')) {
-      for (const pattern of user[key]) {
-        try {
-          new RegExp(pattern, 'i');
-          config[key].push(pattern);
-        } catch {
-          warnings.push(`Patrón no válido en ${key}: ${pattern}`);
-        }
+    for (const [rule, level] of Object.entries(user.rules ?? {})) {
+      if (!(rule in config.rules)) warnings.push(`Regla desconocida: ${rule}`);
+      else if (!LEVELS.includes(level)) warnings.push(`Nivel no válido para ${rule}: ${level}`);
+      else config.rules[rule] = level;
+    }
+    if (user.checks !== undefined) {
+      const valid =
+        Array.isArray(user.checks) &&
+        user.checks.every((c) => c && typeof c.name === 'string' && typeof c.command === 'string');
+      if (valid) config.checks.push(...user.checks.map((c) => ({ name: c.name, command: c.command })));
+      else warnings.push('checks debe ser una lista de comprobaciones con "name" y "command".');
+    }
+    for (const key of LIST_KEYS) {
+      if (user[key] === undefined) continue;
+      if (!Array.isArray(user[key]) || user[key].some((v) => typeof v !== 'string')) {
+        warnings.push(`${key} debe ser una lista de textos.`);
+        continue;
       }
-    } else {
-      config[key] = [...user[key]];
+      for (const value of user[key]) {
+        if (key.endsWith('Commands')) {
+          try {
+            new RegExp(value, 'i');
+          } catch {
+            warnings.push(`Patrón no válido en ${key}: ${value}`);
+            continue;
+          }
+        }
+        config[key].push(value);
+      }
     }
   }
   return { config, warnings };
 }
+
+const LIST_KEYS = [
+  'secretFiles',
+  'notSecretFiles',
+  'protectedFiles',
+  'unprotectedFiles',
+  'dataLossCommands',
+  'publishCommands',
+  'spendCommands',
+];
 
 // ---------- Archivos de secretos ----------
 
@@ -115,6 +153,27 @@ export function isSecretPath(p, config = DEFAULT_CONFIG) {
   if (/\.(pem|key|p12|pfx)$/.test(name)) return true;
   if (/^id_(rsa|dsa|ecdsa|ed25519)$/.test(name)) return true;
   return false;
+}
+
+// ---------- Archivos del arnés ----------
+
+// Instrucciones, reglas y permisos del proyecto: no deben cambiar en silencio.
+export function isHarnessPath(p, config = DEFAULT_CONFIG) {
+  if (typeof p !== 'string' || p === '') return false;
+  const normalized = p.replace(/\\/g, '/');
+  if (config.unprotectedFiles.some((g) => matchesGlob(normalized, g))) return false;
+  const name = baseName(normalized);
+  if (name === 'CLAUDE.md' || name === 'AGENTS.md') return true;
+  if (/(^|\/)\.claude\/settings\.json$/.test(normalized)) return true;
+  if (/(^|\/)\.claude\/rules\//.test(normalized)) return true;
+  if (/(^|\/)docs\/rules\.md$/.test(normalized)) return true;
+  return config.protectedFiles.some((g) => matchesGlob(normalized, g));
+}
+
+function isGuardConfigPath(p) {
+  if (typeof p !== 'string') return false;
+  const normalized = p.replace(/\\/g, '/');
+  return normalized.endsWith(CONFIG_FILE) || normalized.endsWith(LOCAL_CONFIG_FILE);
 }
 
 // ---------- Lectura de comandos ----------
@@ -370,9 +429,20 @@ function checkSegment(segment, config) {
     found.push(finding('secrets', `Este comando leería un archivo de secretos (${redirectIn[1]}).`));
   }
 
-  // --- Configuración del guard ---
-  if (!READERS.has(cmd) && !LOOKERS.has(cmd) && words.some((w) => w.replace(/\\/g, '/').includes(CONFIG_FILE))) {
+  // --- Configuración del guard y archivos del arnés ---
+  const writesTo = [...segment.matchAll(/>>?\s*([^\s<>|&;]+)/g)].map((m) => m[1].replace(/["']/g, ''));
+  // Programas que normalmente solo leen, pero que así usados escriben.
+  const editsInPlace =
+    cmd === 'tee' || (cmd === 'sed' && args.some((arg) => /^(-i|--in-place)/.test(arg)));
+  const writes = editsInPlace || (!READERS.has(cmd) && !LOOKERS.has(cmd));
+  const touched = writes ? args.flatMap(pathPieces) : [];
+  const changed = [...touched, ...writesTo];
+  if (changed.some(isGuardConfigPath)) {
     found.push(finding('guard-config', 'Este comando cambia la configuración de las protecciones.'));
+  }
+  const harness = changed.filter((p) => !isGuardConfigPath(p) && isHarnessPath(p, config));
+  if (harness.length > 0) {
+    found.push(finding('harness-files', `Este comando cambia archivos del arnés (${harness.join(', ')}).`));
   }
 
   return found;
@@ -387,6 +457,15 @@ export function addsEverything(command) {
     if (sub === 'add') return rest.some((a) => a === '.' || a === '-A' || a === '--all' || a === '-u' || a === '*');
     if (sub === 'commit') return hasFlag(rest, '-a', '--all');
     return false;
+  });
+}
+
+// ¿El comando hace un punto de guardado?
+export function isCommit(command) {
+  return splitSegments(command).some((segment) => {
+    const words = stripPrefix(tokenize(segment)).map((t) => t.text);
+    if (baseName(words[0] ?? '') !== 'git') return false;
+    return parseGit(words.slice(1)).sub === 'commit';
   });
 }
 
@@ -414,6 +493,8 @@ function toDecision(best) {
 
 // input: lo que Claude Code envía antes de usar una herramienta.
 // context.pendingFiles: archivos nuevos o modificados que git aún no ha guardado.
+// context.exists(ruta): dice si un archivo ya existe.
+// context.checksState: { status: 'passed' | 'failed' | 'stale' | 'missing', failed: [] }
 export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
   const tool = input?.tool_name;
   const toolInput = input?.tool_input ?? {};
@@ -422,6 +503,16 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
   if (tool === 'Bash' || tool === 'PowerShell') {
     const command = String(toolInput.command ?? '');
     for (const segment of splitSegments(command)) findings.push(...checkSegment(segment, config));
+    if (config.checks.length > 0 && isCommit(command)) {
+      const state = context.checksState ?? { status: 'missing' };
+      if (state.status === 'failed') {
+        findings.push(finding('checks', `Hay comprobaciones que fallan (${(state.failed ?? []).join(', ')}).`));
+      } else if (state.status === 'stale') {
+        findings.push(finding('checks', 'Hubo cambios después de la última vez que se corrieron las comprobaciones.'));
+      } else if (state.status === 'missing') {
+        findings.push(finding('checks', 'Las comprobaciones del proyecto todavía no se han corrido.'));
+      }
+    }
     if (addsEverything(command)) {
       const secrets = (context.pendingFiles ?? []).filter((p) => isSecretPath(p, config));
       if (secrets.length > 0) {
@@ -439,8 +530,11 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
           : `El asistente no escribe archivos de secretos (${baseName(filePath)}). Puede crear un archivo de ejemplo sin valores reales para que la persona lo complete.`;
       findings.push(finding('secrets', what));
     }
-    if (tool !== 'Read' && filePath.replace(/\\/g, '/').endsWith(CONFIG_FILE)) {
+    if (tool !== 'Read' && isGuardConfigPath(filePath)) {
       findings.push(finding('guard-config', 'Este cambio modifica la configuración de las protecciones.'));
+    } else if (tool !== 'Read' && isHarnessPath(filePath, config) && (context.exists?.(filePath) ?? true)) {
+      // Crear un archivo nuevo no pide confirmación; cambiar uno que ya existe, sí.
+      findings.push(finding('harness-files', `Este cambio modifica un archivo del arnés (${baseName(filePath)}).`));
     }
   } else if (tool === 'Grep') {
     const candidates = [toolInput.path, toolInput.glob].filter((v) => typeof v === 'string');

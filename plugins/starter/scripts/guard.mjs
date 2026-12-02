@@ -4,9 +4,10 @@
 // si se deja pasar, si se pide confirmación o si se bloquea.
 
 import { readFileSync, existsSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { evaluate, mergeConfig, addsEverything, CONFIG_FILE } from './guard-rules.mjs';
+import { evaluate, addsEverything, isCommit } from './guard-rules.mjs';
+import { loadConfig } from './config-file.mjs';
+import { pendingFiles, checksState } from './checks-state.mjs';
 
 function respond(decision, reason) {
   process.stdout.write(
@@ -20,36 +21,6 @@ function respond(decision, reason) {
   );
 }
 
-function loadConfig(projectDir) {
-  const file = path.join(projectDir, CONFIG_FILE);
-  if (!existsSync(file)) return mergeConfig(undefined);
-  try {
-    return mergeConfig(JSON.parse(readFileSync(file, 'utf8')));
-  } catch {
-    const result = mergeConfig(undefined);
-    result.warnings.push(`No se pudo leer ${CONFIG_FILE}; se usan las protecciones por defecto.`);
-    return result;
-  }
-}
-
-// Archivos nuevos o modificados que git aún no ha guardado.
-function pendingFiles(cwd) {
-  try {
-    const out = execFileSync('git', ['status', '--porcelain', '-uall'], {
-      cwd,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-      timeout: 5000,
-    });
-    return out
-      .split('\n')
-      .filter(Boolean)
-      .map((line) => line.slice(3).split(' -> ').pop().replace(/^"|"$/g, ''));
-  } catch {
-    return [];
-  }
-}
-
 function main() {
   const input = JSON.parse(readFileSync(0, 'utf8'));
   const cwd = input.cwd || process.cwd();
@@ -57,10 +28,13 @@ function main() {
   const { config, warnings } = loadConfig(projectDir);
   for (const warning of warnings) process.stderr.write(`[guard] ${warning}\n`);
 
-  const context = {};
+  const context = {
+    exists: (file) => existsSync(path.isAbsolute(file) ? file : path.join(cwd, file)),
+  };
   const command = input.tool_input?.command;
-  if (typeof command === 'string' && addsEverything(command)) {
-    context.pendingFiles = pendingFiles(cwd);
+  if (typeof command === 'string') {
+    if (addsEverything(command)) context.pendingFiles = pendingFiles(cwd);
+    if (config.checks.length > 0 && isCommit(command)) context.checksState = checksState(projectDir);
   }
 
   const result = evaluate(input, config, context);

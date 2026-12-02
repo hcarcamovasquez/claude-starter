@@ -168,6 +168,10 @@ arréglalo antes de seguir; no lo des por terminado.
 
 Completa en `CLAUDE.md` los comandos reales para echar a andar y probar.
 
+Registra las primeras comprobaciones en `checks` de `.claude/starter-guard.json`: el
+comando que revisa que el proyecto compila y el que corre sus pruebas, si existen.
+Córrelas una vez para dejar constancia de que pasan.
+
 ## Paso 9. Deja escrito lo que falta
 
 El esqueleto no es la aplicación. Lo que falta para la primera versión no debe

@@ -4,10 +4,15 @@
     "publish": "ask",
     "secrets": "deny",
     "spend": "ask",
-    "guard-config": "ask"
+    "guard-config": "ask",
+    "harness-files": "ask",
+    "checks": "ask"
   },
+  "checks": [],
   "secretFiles": [],
   "notSecretFiles": [],
+  "protectedFiles": [],
+  "unprotectedFiles": [],
   "dataLossCommands": [],
   "publishCommands": [],
   "spendCommands": []

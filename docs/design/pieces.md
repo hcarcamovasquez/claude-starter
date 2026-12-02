@@ -19,6 +19,7 @@ Se actualizan para todos los proyectos.
 | Skill | `decide` | Comparar opciones con fuentes oficiales y costos |
 | Skill | `issue` | Crear y llevar incidencias |
 | Skill | `secrets` | Guardar secretos y generar el script que los usa |
+| Skill | `rules` | Ver, agregar y cambiar reglas y protecciones, por nivel |
 | Skill | `build-piece` | Guía para crear una skill, subagente, regla o protección propia |
 | Subagente | `explorer` (Haiku) | Leer un proyecto y devolver un resumen |
 | Subagente | `researcher` (Sonnet) | Buscar en fuentes oficiales y precios |

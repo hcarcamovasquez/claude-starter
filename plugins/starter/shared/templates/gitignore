@@ -7,4 +7,5 @@
 
 # Ajustes personales de Claude Code
 .claude/settings.local.json
+.claude/starter-guard.local.json
 CLAUDE.local.md

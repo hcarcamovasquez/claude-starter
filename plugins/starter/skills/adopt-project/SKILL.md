@@ -140,6 +140,12 @@ Propio de un proyecto existente:
   escribe "no se conoce el motivo"; no se inventa.
 - **Los problemas encontrados van a incidencias** (si se aceptó esa base), uno por
   archivo, ordenados por importancia.
+- **Las reglas que ya tenga el proyecto pasan a `docs/rules.md`** con el mecanismo
+  que las hace cumplir. Si hoy son solo texto, ofrece convertir las más importantes
+  en un permiso, una protección o una comprobación; las demás quedan como
+  orientaciones.
+- **Las pruebas y revisiones que ya existan se registran como comprobaciones** en
+  `checks` de `.claude/starter-guard.json`, si la persona aceptó las protecciones.
 - **Las protecciones se ajustan al proyecto:** agrega a `.claude/starter-guard.json`
   los comandos propios del proyecto que publican o que gastan dinero, si los hay.
 

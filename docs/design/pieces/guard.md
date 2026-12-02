@@ -78,6 +78,26 @@ Construida y probada el 2026-12-02 (`plugins/starter/scripts/`, pruebas en
   leer un archivo de secretos se bloquea tanto desde la terminal como desde la
   herramienta de lectura.
 
+## Segunda versión
+
+Construida el 2026-12-02, al decidir que toda regla tiene un mecanismo.
+
+- **Archivos del arnés** (regla `harness-files`): cambiar `CLAUDE.md`, `AGENTS.md`,
+  `.claude/settings.json`, `.claude/rules/` o `docs/rules.md` pide confirmación, si
+  el archivo ya existe. Crear uno nuevo no la pide. El proyecto puede proteger más
+  archivos con `protectedFiles`.
+- **Comprobaciones** (regla `checks`): el proyecto registra sus comprobaciones en
+  `checks`, cada una con un nombre y un comando. `scripts/run-checks.mjs` las corre
+  todas y guarda el resultado. Antes de un punto de guardado, el `guard` pide
+  confirmación si alguna falló, si no se han corrido o si hubo cambios después.
+- **Inicio de sesión** (`scripts/session-start.mjs`): en un proyecto con arnés, le
+  recuerda al asistente el flujo de trabajo y el comando de las comprobaciones.
+  Vive en el plugin; no depende de ningún archivo del proyecto.
+- También detecta escrituras con redirección (`>` y `>>`) y programas que editan en
+  el lugar.
+- Probado dentro de Claude Code: en un proyecto con arnés y sin reglas en
+  `CLAUDE.md`, un pedido normal cargó la skill `work` sin invocarla.
+
 ### Lo que esta versión todavía no hace
 
 - **Gastar dinero:** no trae patrones por defecto, porque no hay una forma genérica
@@ -92,7 +112,15 @@ Construida y probada el 2026-12-02 (`plugins/starter/scripts/`, pruebas en
 - **Pedir confirmación** se probó en las pruebas automáticas, pero no en una
   conversación real con la persona delante.
 
+## Comprobado en uso real
+
+2026-12-02:
+
+- El pedido de confirmación aparece en pantalla como un cuadro de permiso (visto al
+  crear el archivo de protecciones del nivel Local).
+- El modo automático de Claude Code no se salta las protecciones: con ese modo
+  activo, una acción que el `guard` manda a confirmar no se ejecuta sola.
+
 ## Por verificar
 
-- Cómo se ve el pedido de confirmación en una conversación real.
 - El comportamiento en Windows.

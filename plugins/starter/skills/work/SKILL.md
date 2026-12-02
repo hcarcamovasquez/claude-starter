@@ -112,7 +112,10 @@ Tú planificas y revisas; los subagentes ejecutan.
 
 ## Paso 6. Comprueba de verdad
 
-- Corre las pruebas del proyecto, si existen.
+- Corre las comprobaciones del proyecto con el comando que se indicó al iniciar la
+  conversación. Si alguna falla por tu cambio, arréglalo. Si fallaba desde antes,
+  dilo y no lo escondas.
+- Si el proyecto no tiene comprobaciones registradas, corre sus pruebas, si existen.
 - Echa a andar lo que cambiaste y mira que hace lo pedido.
 - Si es algo que se ve en pantalla y tienes una herramienta de navegador, míralo
   ahí. Si no la tienes, dile a la persona exactamente qué abrir, qué hacer y qué
@@ -156,6 +159,9 @@ Poco texto y útil:
   índice.
 - **Los problemas vistos de paso** quedan como incidencias nuevas, si hay base de
   incidencias. Si no, menciónalos al final en una lista corta.
+- **Si el trabajo trajo una regla nueva** ("esto siempre se hace así", "esto nunca
+  se toca"), no la escribas como texto en `CLAUDE.md`. Usa la skill `rules` para
+  crearla con el mecanismo más fuerte que sirva.
 - **Si se creó una pieza nueva** (una carpeta de documentación, un script, una
   regla), agrega su fila en "Dónde buscar" de `CLAUDE.md`.
 - No anotes lo que ya se ve en el código o en el historial de cambios.

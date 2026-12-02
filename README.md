@@ -29,8 +29,9 @@ acompaña más; el experto lo ajusta para que trabaje como él quiere.
    lo que ya existe en el proyecto, pero la decisión es de la persona.
 2. **Autonomía configurable.** Puede pedir confirmación en cada paso o hacer todo el
    trabajo de forma automática; depende de cómo se configure.
-3. **Reglas fuertes.** Lo que nunca debe pasar está protegido por reglas que no se
-   saltan por accidente.
+3. **Reglas fuertes.** Toda regla tiene un mecanismo que la hace cumplir: un
+   permiso, una protección o una comprobación. Un texto en un archivo de
+   instrucciones no es una regla.
 4. **Agnóstico a la tecnología.** No asume lenguaje, framework, nube, base de datos,
    gestor de paquetes ni sistema operativo. Lo que depende del stack se deduce del
    proyecto o se pregunta.

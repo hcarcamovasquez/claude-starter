@@ -241,3 +241,144 @@ test('detecta secretos sin ignorar en un repositorio real', () => {
   writeFileSync(path.join(dir, '.gitignore'), '.env\n');
   assert.equal(runGuard(input).stdout, '');
 });
+
+// ---------- Archivos del arnés ----------
+
+test('cambiar un archivo del arnés que ya existe pide confirmación', () => {
+  const edit = (file_path, exists) =>
+    evaluate({ tool_name: 'Edit', tool_input: { file_path } }, undefined, { exists: () => exists });
+  for (const p of ['/p/CLAUDE.md', '/p/AGENTS.md', '/p/.claude/settings.json', '/p/.claude/rules/estilo.md', '/p/docs/rules.md']) {
+    assert.equal(edit(p, true).rule, 'harness-files', p);
+    assert.equal(edit(p, true).decision, 'ask', p);
+  }
+  // Crear uno nuevo no pide confirmación.
+  assert.equal(edit('/p/CLAUDE.md', false).decision, 'allow');
+  // Leerlos nunca pide confirmación.
+  assert.equal(file('Read', '/p/CLAUDE.md').decision, 'allow');
+  // Los ajustes personales no son del arnés compartido.
+  assert.equal(edit('/p/.claude/settings.local.json', true).decision, 'allow');
+  assert.equal(edit('/p/src/app.js', true).decision, 'allow');
+});
+
+test('cambiar archivos del arnés desde la terminal pide confirmación', () => {
+  expectAll(
+    ['rm CLAUDE.md', 'sed -i "" "s/a/b/" CLAUDE.md', 'echo "regla" >> CLAUDE.md', 'mv otro.md .claude/rules/nuevo.md', 'echo x > docs/rules.md'],
+    'ask',
+    'harness-files',
+  );
+  expectAll(['cat CLAUDE.md', 'grep regla docs/rules.md', 'git add CLAUDE.md'], 'allow');
+  assert.equal(bash('echo "{}" > .claude/starter-guard.json').rule, 'guard-config');
+});
+
+test('el proyecto puede proteger más archivos', () => {
+  const { config } = mergeConfig({ protectedFiles: ['tools/checks/**'] });
+  const result = evaluate({ tool_name: 'Edit', tool_input: { file_path: 'tools/checks/textos.mjs' } }, config, { exists: () => true });
+  assert.equal(result.rule, 'harness-files');
+});
+
+// ---------- Comprobaciones ----------
+
+test('guardar pide confirmación si las comprobaciones no pasaron', () => {
+  const { config } = mergeConfig({ checks: [{ name: 'Pruebas', command: 'true' }] });
+  const commit = (state) => bash('git commit -m "avance"', config, { checksState: state });
+  assert.equal(commit({ status: 'passed' }).decision, 'allow');
+  assert.equal(commit({ status: 'failed', failed: ['Pruebas'] }).rule, 'checks');
+  assert.match(commit({ status: 'failed', failed: ['Pruebas'] }).reason, /Pruebas/);
+  assert.equal(commit({ status: 'stale' }).decision, 'ask');
+  assert.equal(commit({ status: 'missing' }).decision, 'ask');
+  assert.equal(commit(undefined).decision, 'ask');
+  // Sin comprobaciones configuradas, guardar no pide nada.
+  assert.equal(bash('git commit -m "avance"').decision, 'allow');
+  // Otros comandos de git no se ven afectados.
+  assert.equal(bash('git status', config, { checksState: { status: 'failed', failed: ['Pruebas'] } }).decision, 'allow');
+});
+
+test('las comprobaciones mal escritas se avisan y se ignoran', () => {
+  const { config, warnings } = mergeConfig({ checks: [{ name: 'Sin comando' }] });
+  assert.equal(config.checks.length, 0);
+  assert.equal(warnings.length, 1);
+});
+
+const SCRIPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../plugins/starter/scripts');
+
+function project(config) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'guard-'));
+  spawnSync('git', ['init', '-q'], { cwd: dir });
+  mkdirSync(path.join(dir, '.claude'));
+  if (config) writeFileSync(path.join(dir, '.claude/starter-guard.json'), JSON.stringify(config));
+  return dir;
+}
+
+test('el corredor de comprobaciones y el guard trabajan juntos', () => {
+  const dir = project({ checks: [{ name: 'Existe app', command: 'node -e "require(\'fs\').accessSync(\'app.js\')"' }] });
+  const run = () => spawnSync('node', [path.join(SCRIPTS, 'run-checks.mjs'), dir], { encoding: 'utf8' });
+  const commit = () => runGuard({ tool_name: 'Bash', tool_input: { command: 'git commit -m x' }, cwd: dir });
+
+  // Nunca se corrieron: pide confirmación.
+  assert.match(commit().json.hookSpecificOutput.permissionDecisionReason, /todavía no se han corrido/);
+
+  // Falla: lo dice el corredor y lo recuerda el guard.
+  const failing = run();
+  assert.equal(failing.status, 1);
+  assert.match(failing.stdout, /FALLA  Existe app/);
+  assert.match(commit().json.hookSpecificOutput.permissionDecisionReason, /Existe app/);
+
+  // Pasa: el guard deja guardar.
+  writeFileSync(path.join(dir, 'app.js'), '');
+  const passing = run();
+  assert.equal(passing.status, 0);
+  assert.match(passing.stdout, /Todas las comprobaciones pasan/);
+  assert.equal(commit().stdout, '');
+});
+
+test('el corredor avisa si no hay comprobaciones', () => {
+  const result = spawnSync('node', [path.join(SCRIPTS, 'run-checks.mjs'), project()], { encoding: 'utf8' });
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /no tiene comprobaciones/);
+});
+
+// ---------- Inicio de sesión ----------
+
+test('al iniciar recuerda el flujo solo en proyectos con arnés', () => {
+  const start = (dir) =>
+    spawnSync('node', [path.join(SCRIPTS, 'session-start.mjs')], {
+      input: JSON.stringify({ cwd: dir, source: 'startup' }),
+      encoding: 'utf8',
+      env: { ...process.env, CLAUDE_PROJECT_DIR: '' },
+    });
+  const withHarness = JSON.parse(start(project({})).stdout);
+  assert.equal(withHarness.hookSpecificOutput.hookEventName, 'SessionStart');
+  assert.match(withHarness.hookSpecificOutput.additionalContext, /starter:work/);
+  assert.ok(withHarness.hookSpecificOutput.additionalContext.length < 10000);
+  assert.equal(start(mkdtempSync(path.join(tmpdir(), 'guard-'))).stdout, '');
+});
+
+// ---------- Niveles y archivos liberados ----------
+
+test('el proyecto puede liberar un archivo del arnés', () => {
+  const { config } = mergeConfig({ unprotectedFiles: ['CLAUDE.md'] });
+  const edit = (file_path) => evaluate({ tool_name: 'Edit', tool_input: { file_path } }, config, { exists: () => true });
+  assert.equal(edit('/p/CLAUDE.md').decision, 'allow');
+  assert.equal(edit('/p/docs/rules.md').decision, 'ask');
+});
+
+test('el nivel Local se aplica encima del nivel Proyecto', () => {
+  const projectLevel = { rules: { publish: 'deny' }, publishCommands: ['^make salida'], checks: [{ name: 'A', command: 'a' }] };
+  const localLevel = { rules: { 'harness-files': 'allow' }, checks: [{ name: 'B', command: 'b' }] };
+  const { config } = mergeConfig(projectLevel, localLevel);
+  assert.equal(config.rules.publish, 'deny'); // lo del proyecto se mantiene
+  assert.equal(config.rules['harness-files'], 'allow'); // lo local gana donde opina
+  assert.deepEqual(config.publishCommands, ['^make salida']);
+  assert.deepEqual(config.checks.map((c) => c.name), ['A', 'B']); // las listas se suman
+  assert.equal(mergeConfig({ rules: { publish: 'deny' } }, { rules: { publish: 'ask' } }).config.rules.publish, 'ask');
+});
+
+test('el programa lee el nivel Local y también lo protege', () => {
+  const dir = project({ rules: { publish: 'deny' } });
+  const push = () => runGuard({ tool_name: 'Bash', tool_input: { command: 'git push' }, cwd: dir });
+  assert.equal(push().json.hookSpecificOutput.permissionDecision, 'deny');
+  writeFileSync(path.join(dir, '.claude/starter-guard.local.json'), JSON.stringify({ rules: { publish: 'ask' } }));
+  assert.equal(push().json.hookSpecificOutput.permissionDecision, 'ask');
+  const edit = runGuard({ tool_name: 'Edit', tool_input: { file_path: path.join(dir, '.claude/starter-guard.local.json') }, cwd: dir });
+  assert.match(edit.json.hookSpecificOutput.permissionDecisionReason, /Cambiar las protecciones/);
+});
