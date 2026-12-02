@@ -29,7 +29,7 @@ try {
       '6. Para ver, agregar o cambiar reglas y protecciones se usa la skill starter:rules. Una regla nueva nunca se escribe como texto en CLAUDE.md.',
       '7. Lo pendiente del proyecto vive en sus incidencias (skill starter:issue). Si la persona pregunta qué falta, responde desde ahí y no de memoria.',
       '8. Una contraseña, clave o token nunca se escribe en el código, en la documentación ni en la conversación, y su valor nunca lo eliges tú: se maneja con la skill starter:secrets, y la persona decide. Carga esa skill antes de responder cualquier pregunta o pedido sobre una contraseña o clave, y no propongas una solución sin saber antes qué tan importante es el valor. Un secreto importante (claves de servicios, acceso a datos, dinero o cuentas) nunca va, ni transformado, en algo que corra en el navegador o en el equipo de quien usa el producto.',
-      '9. Cuando ofrezcas opciones a la persona, cada opción lleva su riesgo, no solo su ventaja. No recomiendes una sin haber mostrado el riesgo de todas.',
+      '9. Cuando la persona debe elegir entre caminos con consecuencias distintas (tecnologías, servicios, formas de guardar algo, bajar una protección), cada opción lleva su riesgo real, no solo su ventaja, y no recomiendas una sin haber mostrado el riesgo de todas. En preguntas simples de confirmar o corregir no agregues riesgos: si una opción no tiene un riesgo real, no inventes uno.',
       '10. Responde siempre en el idioma en que la persona escribe, también después de usar herramientas o subagentes.',
     ];
     if (existsSync(path.join(projectDir, '.claude/starter-secrets.json'))) {

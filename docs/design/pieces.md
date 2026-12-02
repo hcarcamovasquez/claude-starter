@@ -96,10 +96,10 @@ Cada guía es un plugin pequeño aparte, dentro de este mismo repositorio.
 Al 2026-12-02.
 
 - Construidas: `setup`, `new-project`, `adopt-project`, `work`, `rules`,
-  `brainstorm`, `issue`, `improve`, `decide`, `secrets`, `browser-task`; los subagentes `explorer`,
+  `brainstorm`, `issue`, `improve`, `decide`, `secrets`, `browser-task`, `build-piece`; los subagentes `explorer`,
   `researcher`, `implementer` y `reviewer`; el `guard`, las comprobaciones y el
   aviso de inicio.
-- Pendientes: `build-piece` y las guías de uso.
+- Pendientes: las guías de uso.
 
 ## Abierto
 

@@ -70,12 +70,10 @@ mejoras para parecer útil.
 | Una preferencia de la persona | Su archivo de preferencias |
 | Algo vive en el nivel equivocado | Moverlo de nivel |
 
-Sobre las piezas de base del plugin: no se editan dentro del plugin, porque una
-actualización las pisaría. Se crea una versión propia en el proyecto
-(`.claude/skills/`, `.claude/agents/`) o en la base personal (`~/.claude/`), que
-tiene prioridad. Para quitar un subagente del flujo se usa una regla de permisos.
-Antes de crear una skill o un subagente, consulta la documentación oficial actual
-de Claude Code sobre su formato.
+Las piezas nuevas (una skill, un subagente o un hook) se crean con la skill
+`build-piece`, que consulta el formato vigente y las prueba. Las piezas de base del
+plugin no se editan dentro del plugin, porque una actualización las pisaría: esa
+misma skill explica cómo adaptar cada una.
 
 ## Paso 3. Propón
 
