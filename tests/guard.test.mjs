@@ -445,3 +445,19 @@ test('secretos: buscar un texto que parece nombre de archivo no es leer un secre
   assert.equal(run('grep -e clave .env').decision, 'deny');
   assert.equal(run("sed -n 1,5p .env").decision, 'deny');
 });
+
+test('navegador: apagada por defecto; encendida distingue mirar de cambiar la página', () => {
+  const run = (tool_name, tool_input = {}, config = DEFAULT_CONFIG) => evaluate({ tool_name, tool_input }, config, {});
+  assert.equal(run('mcp__claude-in-chrome__form_input').decision, 'allow'); // por defecto no interviene
+  const { config } = mergeConfig({ rules: { browser: 'deny' } });
+  const on = (tool_name, tool_input) => run(tool_name, tool_input, config).decision;
+  assert.equal(on('mcp__claude-in-chrome__read_page'), 'allow');
+  assert.equal(on('mcp__claude-in-chrome__navigate', { url: 'https://example.com' }), 'allow');
+  assert.equal(on('mcp__claude-in-chrome__computer', { action: 'screenshot' }), 'allow');
+  assert.equal(on('mcp__claude-in-chrome__computer', { action: 'left_click' }), 'deny');
+  assert.equal(on('mcp__claude-in-chrome__computer', { action: 'type', text: 'hola' }), 'deny');
+  assert.equal(on('mcp__claude-in-chrome__form_input'), 'deny');
+  assert.equal(on('mcp__playwright__browser_click'), 'deny');
+  assert.equal(on('mcp__playwright__browser_snapshot'), 'allow');
+  assert.equal(on('mcp__memory__write_note'), 'allow'); // no es un navegador
+});

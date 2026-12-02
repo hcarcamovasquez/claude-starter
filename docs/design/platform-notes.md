@@ -138,3 +138,53 @@ https://code.claude.com/docs/en/settings y https://code.claude.com/docs/en/memor
 - La página de hooks no se leyó completa: confirmar nombres exactos de eventos.
 - La referencia completa de claves de aislamiento.
 - Si un plugin puede traer un `settings.json` propio y qué claves se respetan.
+
+## Manejar un navegador
+
+Consultado el 2026-12-02 en https://code.claude.com/docs/en/chrome ,
+https://code.claude.com/docs/en/desktop , https://code.claude.com/docs/en/mcp ,
+https://code.claude.com/docs/en/permissions , https://code.claude.com/docs/en/hooks
+y https://code.claude.com/docs/en/security
+
+- **Extensión oficial para navegadores basados en Chromium.** Se activa con
+  `claude --chrome` o `/chrome`. Usa las sesiones ya iniciadas de la persona. Ante
+  una página de inicio de sesión o una verificación, se detiene y pide a la persona
+  que lo haga. Pide permiso por sitio. Requiere un plan directo de Anthropic e
+  iniciar sesión; no funciona con clave de API ni en WSL.
+- **Navegador integrado de la app de escritorio.** Perfil limpio, sin las sesiones
+  de la persona. Para sitios que requieren su identidad, la documentación remite a
+  la extensión.
+- **Servidores de herramientas externos (MCP).** Se agregan en tres alcances:
+  local, proyecto (`.mcp.json`) y usuario. Un plugin puede traer uno. La
+  documentación no recomienda ninguno de navegador en particular.
+- **Permisos:** las herramientas de un servidor se nombran `mcp__servidor__herramienta`
+  y aceptan reglas de permitir, preguntar y negar.
+- **Hooks:** un hook previo puede interceptar herramientas de un servidor con un
+  patrón como `mcp__servidor__.*`. Probado el 2026-12-02 con la conexión oficial al
+  navegador, sin persona delante: responder "negar" bloquea la herramienta;
+  responder "preguntar" no la frenó.
+- **Instrucciones maliciosas en páginas:** la documentación advierte que ningún
+  sistema es inmune y recomienda revisar lo que se aprueba y no entregar contenido
+  no confiable directamente.
+
+## Instalar Claude Code y separar su configuración
+
+Consultado el 2026-12-02 en https://code.claude.com/docs/en/setup ,
+https://code.claude.com/docs/en/env-vars y
+https://code.claude.com/docs/en/authentication
+
+- **Instalación recomendada:** el instalador nativo. En macOS, Linux y WSL:
+  `curl -fsSL https://claude.ai/install.sh | bash`. En Windows con PowerShell:
+  `irm https://claude.ai/install.ps1 | iex`. Existen además otras vías por gestores
+  de paquetes.
+- **Comprobar:** `claude --version` y `claude doctor`. El programa queda en
+  `~/.local/bin/claude`.
+- **Configuración separada:** la variable `CLAUDE_CONFIG_DIR` cambia la carpeta de
+  configuración (por defecto `~/.claude`). Ahí quedan los ajustes, el historial,
+  los plugins y el archivo global. La documentación la presenta como la forma de
+  usar varias cuentas a la vez, con un alias. No vale en los ajustes de proyecto ni
+  locales.
+- **Cada carpeta de configuración pide iniciar sesión de nuevo.**
+- **El programa es uno solo:** una configuración separada no instala otra copia, y
+  una actualización vale para todas.
+- No hay perfiles con nombre: esa variable es el mecanismo oficial.

@@ -53,6 +53,7 @@ Al hablar con la persona usa siempre el nombre en simple.
 | Cambiar las protecciones | `guard-config` | Pregunta |
 | Cambiar las instrucciones y reglas del arnés | `harness-files` | Pregunta |
 | Guardar sin comprobar | `checks` | Pregunta |
+| Actuar en un sitio web | `browser` | Apagada. Solo sirve en "Bloquear": en las acciones del navegador, "Pregunta" no frena |
 
 Valores: "Bloquea" es `deny`, "Pregunta" es `ask` y "Deja pasar" es `allow`.
 

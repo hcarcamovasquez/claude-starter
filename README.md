@@ -92,6 +92,26 @@ Instrucciones del proyecto, skills, subagentes, hooks, reglas, permisos y ajuste
 herramientas y scripts de terminal (bash, zsh, PowerShell o cmd según el sistema
 operativo) y la base de conocimiento.
 
+## Instalar Claude Code y trabajar con ambientes separados
+
+El script `scripts/install.sh` (macOS, Linux y WSL), `scripts/install.ps1`
+(Windows con PowerShell) o `scripts/install.cmd` (Windows con CMD o doble clic)
+revisa si Claude Code está instalado, ofrece instalarlo y ofrece crear un
+ambiente.
+
+Un ambiente es una configuración completa y separada de Claude Code: sus propios
+ajustes, plugins, historial, memoria e inicio de sesión. Sirve para trabajar con
+distintas empresas o proyectos sin que se mezclen, con la misma cuenta o con otra.
+Cada ambiente tiene su propio comando, con el nombre que elijas.
+
+```
+sh scripts/install.sh                  # pregunta paso a paso
+sh scripts/install.sh --new empresa-a  # crea el ambiente
+sh scripts/install.sh --new empresa-a --command NOMBRE  # con el comando que elijas
+sh scripts/install.sh --list           # muestra los ambientes
+sh scripts/install.sh --remove empresa-a
+```
+
 ## Cómo se construye
 
 Es un proyecto original. No copia la estructura de ningún otro proyecto: se diseña

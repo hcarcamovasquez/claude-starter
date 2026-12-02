@@ -1,0 +1,187 @@
+# Instala Claude Code si falta y crea ambientes aislados. Para Windows.
+#
+# Un ambiente es una configuración completa y separada de Claude Code: sus propios
+# ajustes, plugins, historial, memoria e inicio de sesión. Sirve para trabajar con
+# distintas empresas o proyectos sin que se mezclen, con la misma cuenta o con otra.
+# Cada ambiente tiene su propio comando.
+#
+# Uso:
+#   install.ps1                  pregunta paso a paso
+#   install.ps1 -New NOMBRE      crea el ambiente NOMBRE, con el comando claude-NOMBRE
+#   install.ps1 -New NOMBRE -Command COMANDO
+#                                crea el ambiente NOMBRE y lo abre con COMANDO
+#   install.ps1 -List            muestra los ambientes creados
+#   install.ps1 -Remove NOMBRE   quita el ambiente NOMBRE
+#
+# Mecanismo oficial: la variable CLAUDE_CONFIG_DIR.
+# https://code.claude.com/docs/en/env-vars
+
+param(
+  [string]$New,
+  [string]$Command,
+  [switch]$List,
+  [string]$Remove
+)
+
+$ErrorActionPreference = "Stop"
+$BinDir = if ($env:STARTER_BIN_DIR) { $env:STARTER_BIN_DIR } else { Join-Path $env:USERPROFILE ".local\bin" }
+$Mark = "rem claude-starter: ambiente"
+
+function Fail($text) { Write-Host $text -ForegroundColor Red; exit 1 }
+function Confirm-Yes($question) { return (Read-Host "$question (s/n)") -match '^(s|si|sí)$' }
+function Get-ConfigDir($name) { return Join-Path $env:USERPROFILE ".claude-$name" }
+function Get-CommandFile($command) { return Join-Path $BinDir "$command.cmd" }
+function Test-Command($command) { return ($command -match '^[A-Za-z0-9_][A-Za-z0-9_-]{0,39}$') -and ($command -ne 'claude') }
+function Find-Command($name) {
+  if (-not (Test-Path -LiteralPath $BinDir)) { return $null }
+  foreach ($item in Get-ChildItem -LiteralPath $BinDir -Filter "*.cmd") {
+    if (Select-String -LiteralPath $item.FullName -Pattern "^$Mark $([regex]::Escape($name))$" -Quiet) { return $item.FullName }
+  }
+  return $null
+}
+function Test-Name($name) { return $name -cmatch '^[a-z0-9]([a-z0-9-]{0,28}[a-z0-9])?$' }
+function Test-Ours($file) {
+  return (Test-Path -LiteralPath $file) -and [bool](Select-String -LiteralPath $file -Pattern "^$Mark" -Quiet)
+}
+
+function Confirm-Claude {
+  $found = Get-Command claude -ErrorAction SilentlyContinue
+  if ($found) {
+    Write-Host "Claude Code ya está instalado: $(& claude --version 2>$null)"
+    return $true
+  }
+  Write-Host "Claude Code no está instalado en este equipo."
+  if (-not (Confirm-Yes "¿Instalo Claude Code?")) {
+    Write-Host "No se instaló nada."
+    return $false
+  }
+  Write-Host "Descargando el instalador oficial desde https://claude.ai/install.ps1"
+  Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression
+  $env:Path = "$(Join-Path $env:USERPROFILE '.local\bin');$env:Path"
+  if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
+    Fail "La instalación terminó, pero no encuentro el comando claude. Abre una terminal nueva y vuelve a ejecutar este script."
+  }
+  Write-Host "Instalado: $(& claude --version 2>$null)"
+  return $true
+}
+
+function New-Environment($name, $command) {
+  if (-not (Test-Name $name)) { Fail "Nombre no válido: `"$name`". Usa minúsculas, números y guiones, por ejemplo: empresa-a" }
+  if (-not $command) { $command = "claude-$name" }
+  if (-not (Test-Command $command)) { Fail "Comando no válido: `"$command`". Usa letras, números y guiones, sin espacios, y que no sea `"claude`"." }
+  $dir = Get-ConfigDir $name
+  $file = Get-CommandFile $command
+
+  $existing = Find-Command $name
+  if ($existing) {
+    Write-Host "El ambiente `"$name`" ya existe. No se cambió nada."
+    Write-Host "  Comando: $([IO.Path]::GetFileNameWithoutExtension($existing))"
+    Write-Host "  Configuración: $dir"
+    return
+  }
+  if (Test-Path -LiteralPath $file) { Fail "Ya existe un archivo llamado $command en $BinDir. Elige otro comando." }
+  if (Get-Command $command -ErrorAction SilentlyContinue) {
+    Fail "Ya existe otro comando llamado $command en este equipo. Elige otro."
+  }
+
+  New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
+  if (Test-Path -LiteralPath $dir) {
+    Write-Host "La carpeta $dir ya existe: se usa tal como está."
+  } else {
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+  }
+
+  $lines = @(
+    "@echo off",
+    "$Mark $name",
+    "rem Abre Claude Code con la configuración separada de este ambiente.",
+    "set `"CLAUDE_CONFIG_DIR=%USERPROFILE%\.claude-$name`"",
+    "claude %*"
+  )
+  Set-Content -LiteralPath $file -Value $lines -Encoding Ascii
+
+  Write-Host ""
+  Write-Host "Ambiente `"$name`" creado."
+  Write-Host "  Comando:        $command"
+  Write-Host "  Configuración:  $dir"
+  Write-Host ""
+  Write-Host "Qué queda separado: los ajustes, los plugins, el historial, la memoria y el inicio de sesión."
+  Write-Host "Qué se comparte: el programa Claude Code y sus actualizaciones."
+  Write-Host ""
+  Write-Host "La primera vez, $command te pedirá iniciar sesión. Puedes usar la misma"
+  Write-Host "cuenta de siempre o una distinta: el ambiente queda aislado igual."
+  Write-Host "Tu configuración de siempre (comando claude) no se tocó."
+  if (-not (($env:Path -split ';') -contains $BinDir)) {
+    Write-Host ""
+    Write-Host "Aviso: la carpeta $BinDir no está en tu PATH, así que la terminal todavía no"
+    Write-Host "encuentra el comando. Agrégala a tu PATH o ejecuta: $file"
+  }
+}
+
+function Show-Environments {
+  $found = $false
+  if (Test-Path -LiteralPath $BinDir) {
+    foreach ($item in Get-ChildItem -LiteralPath $BinDir -Filter "*.cmd") {
+      $line = Select-String -LiteralPath $item.FullName -Pattern "^$Mark (.+)$" | Select-Object -First 1
+      if (-not $line) { continue }
+      $name = $line.Matches[0].Groups[1].Value
+      $dir = Get-ConfigDir $name
+      $state = if (Test-Path -LiteralPath $dir) { $dir } else { "$dir (la carpeta no existe)" }
+      if (-not $found) { Write-Host "Ambientes:" }
+      Write-Host "  $name   comando: $($item.BaseName)   $state"
+      $found = $true
+    }
+  }
+  if (-not $found) { Write-Host "No hay ambientes creados." }
+}
+
+function Remove-Environment($name) {
+  if (-not (Test-Name $name)) { Fail "Nombre no válido: `"$name`"." }
+  $dir = Get-ConfigDir $name
+  $file = Find-Command $name
+  if (-not $file) { Fail "No existe un ambiente llamado `"$name`" creado por este script." }
+  $command = [IO.Path]::GetFileNameWithoutExtension($file)
+
+  if (-not (Confirm-Yes "¿Quito el comando $command?")) {
+    Write-Host "No se cambió nada."
+    return
+  }
+  Remove-Item -LiteralPath $file -Force
+  Write-Host "Se quitó el comando $command."
+
+  if (Test-Path -LiteralPath $dir) {
+    Write-Host ""
+    Write-Host "La carpeta $dir guarda la sesión, los ajustes, los plugins y el historial de"
+    Write-Host "este ambiente. Borrarla no se puede deshacer."
+    $typed = Read-Host "Para borrarla, escribe el nombre del ambiente ($name). Para conservarla, deja vacío"
+    if ($typed -ceq $name) {
+      Remove-Item -LiteralPath $dir -Recurse -Force
+      Write-Host "Se borró $dir."
+    } else {
+      Write-Host "Se conservó $dir."
+    }
+  }
+}
+
+if ($List) {
+  Show-Environments
+} elseif ($Remove) {
+  Remove-Environment $Remove
+} elseif ($New) {
+  if (Confirm-Claude) { New-Environment $New $Command }
+} else {
+  if (-not (Confirm-Claude)) { exit 0 }
+  Write-Host ""
+  Write-Host "Un ambiente es una configuración completa y separada de Claude Code: sus propios"
+  Write-Host "ajustes, plugins, historial, memoria e inicio de sesión. Sirve para trabajar con"
+  Write-Host "distintas empresas o proyectos sin que se mezclen, con la misma cuenta o con otra."
+  Show-Environments
+  Write-Host ""
+  if (-not (Confirm-Yes "¿Creo un ambiente nuevo?")) {
+    Write-Host "No se creó ningún ambiente."
+    exit 0
+  }
+  $name = Read-Host "Nombre del ambiente, en minúsculas y sin espacios (por ejemplo: empresa-a)"
+  $command = Read-Host "Comando para abrirlo (deja vacío para usar claude-$name)"
+  New-Environment $name $command
+}

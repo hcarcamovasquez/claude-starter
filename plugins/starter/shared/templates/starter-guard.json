@@ -6,7 +6,8 @@
     "spend": "ask",
     "guard-config": "ask",
     "harness-files": "ask",
-    "checks": "ask"
+    "checks": "ask",
+    "browser": "allow"
   },
   "checks": [],
   "secretFiles": [],

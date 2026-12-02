@@ -17,6 +17,9 @@ export const DEFAULT_CONFIG = {
     'guard-config': 'ask',
     'harness-files': 'ask',
     checks: 'ask',
+    // Apagada por defecto: Claude Code no respeta "ask" en las herramientas de
+    // navegador (probado). Solo "deny" las frena.
+    browser: 'allow',
   },
   secretFiles: [],
   notSecretFiles: [],
@@ -55,6 +58,11 @@ const MESSAGES = {
     title: 'Cambiar las reglas del arnés',
     advice:
       'Las instrucciones, reglas y permisos del proyecto no cambian en silencio. Confirma solo si conoces el cambio y estás de acuerdo.',
+  },
+  browser: {
+    title: 'Actuar en un sitio web',
+    advice:
+      'Lo que se hace en un sitio puede no tener vuelta atrás. Confirma solo si quieres que esta acción se haga en la página.',
   },
   checks: {
     title: 'Guardar sin comprobar',
@@ -500,6 +508,27 @@ function toDecision(best) {
 // context.pendingFiles: archivos nuevos o modificados que git aún no ha guardado.
 // context.exists(ruta): dice si un archivo ya existe.
 // context.checksState: { status: 'passed' | 'failed' | 'stale' | 'missing', failed: [] }
+// ---------- Navegador ----------
+
+// Servidores de herramientas que manejan un navegador.
+const BROWSER_SERVER = /chrome|browser|playwright|puppeteer|devtools|selenium|webdriver/i;
+// Herramientas que cambian algo en la página: hacer clic, escribir, enviar, subir.
+const BROWSER_WRITE_TOOL = /click|type|fill|press|key|select|upload|drag|drop|evaluate|javascript|script|form_input|submit|check|dialog/i;
+// Acciones de la herramienta genérica de pantalla que solo miran.
+const BROWSER_LOOK_ACTION = /^(screenshot|scroll|scroll_to|zoom|wait|hover|mouse_move|cursor_position)$/i;
+
+// Devuelve una frase que describe la acción si cambia algo en una página web.
+export function browserWrite(tool, toolInput = {}) {
+  const match = /^mcp__(.+?)__(.+)$/.exec(String(tool ?? ''));
+  if (!match || !BROWSER_SERVER.test(match[1])) return null;
+  const name = match[2];
+  if (/^computer$/i.test(name)) {
+    const action = String(toolInput.action ?? '');
+    return BROWSER_LOOK_ACTION.test(action) ? null : `la acción "${action || 'desconocida'}"`;
+  }
+  return BROWSER_WRITE_TOOL.test(name) ? `la herramienta "${name}"` : null;
+}
+
 export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
   const tool = input?.tool_name;
   const toolInput = input?.tool_input ?? {};
@@ -526,6 +555,8 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
         );
       }
     }
+  } else if (browserWrite(tool, toolInput)) {
+    findings.push(finding('browser', `Esto cambia algo en una página web (${browserWrite(tool, toolInput)}).`));
   } else if (['Read', 'Edit', 'Write', 'NotebookEdit'].includes(tool)) {
     const filePath = String(toolInput.file_path ?? toolInput.notebook_path ?? '');
     if (isSecretPath(filePath, config)) {
