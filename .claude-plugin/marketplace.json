@@ -1,0 +1,14 @@
+{
+  "name": "claude-starter",
+  "description": "Arnés de trabajo para Claude Code y sus guías de uso",
+  "owner": {
+    "name": "hcarcamovasquez"
+  },
+  "plugins": [
+    {
+      "name": "starter",
+      "source": "./plugins/starter",
+      "description": "Arnés de trabajo: configuración inicial y protecciones"
+    }
+  ]
+}

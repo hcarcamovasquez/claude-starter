@@ -60,9 +60,39 @@ se comporten distinto.
 - En Windows nativo no hay aislamiento del sistema, así que la protección de
   secretos es menor. Se avisa con honestidad.
 
-## Por verificar al construir
+## Primera versión construida
 
-- Nombres exactos de los eventos y del formato de respuesta de los hooks.
-- La sintaxis de las reglas de permisos para "preguntar" y "negar".
-- Nombre y ubicación del archivo de configuración del proyecto.
-- Cómo se detecta que un cambio es "grande".
+Construida y probada el 2026-12-02 (`plugins/starter/scripts/`, pruebas en
+`tests/guard.test.mjs`).
+
+- La configuración del proyecto vive en `.claude/starter-guard.json`. Permite
+  cambiar el nivel de cada regla (`allow`, `ask`, `deny`) y agregar patrones
+  propios de comandos y de archivos de secretos.
+- Si no hay nada que objetar, el `guard` no responde nada y Claude Code sigue con
+  sus permisos normales. Nunca aprueba una acción por su cuenta.
+- Si la configuración está rota, usa las protecciones por defecto. Si el propio
+  `guard` falla, pide confirmación en vez de dejar pasar.
+- Borrar todo el equipo o la carpeta personal se bloquea siempre, aunque la regla
+  esté apagada.
+- Probado dentro de Claude Code en un proyecto vacío: un comando normal pasa, y
+  leer un archivo de secretos se bloquea tanto desde la terminal como desde la
+  herramienta de lectura.
+
+### Lo que esta versión todavía no hace
+
+- **Gastar dinero:** no trae patrones por defecto, porque no hay una forma genérica
+  de reconocer un comando que cuesta dinero. La regla funciona con los patrones que
+  se agreguen en la configuración al elegir cada servicio.
+- **Romper sin vuelta atrás:** cubre los comandos que descartan trabajo, pero no
+  ofrece un punto de guardado antes de un cambio grande. El `guard` no sabe qué tan
+  grande es un cambio; eso lo sabe la skill `work`, y ahí se resolverá.
+- **Mensajes solo en español.** No siguen el idioma elegido en `setup`.
+- **El script de secretos** que mencionan los mensajes aún no existe (skill
+  `secrets`).
+- **Pedir confirmación** se probó en las pruebas automáticas, pero no en una
+  conversación real con la persona delante.
+
+## Por verificar
+
+- Cómo se ve el pedido de confirmación en una conversación real.
+- El comportamiento en Windows.
