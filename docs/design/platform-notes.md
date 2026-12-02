@@ -55,6 +55,29 @@ Consecuencia: los secretos se protegen con tres capas a la vez (regla de permiso
 protección del arnés y aislamiento donde exista), y se avisa con honestidad que en
 Windows nativo la protección es menor.
 
+### Detalle del aislamiento
+
+Consultado el 2026-12-02 en https://code.claude.com/docs/en/sandboxing
+
+- Viene desactivado. Se activa con `sandbox.enabled` o con `/sandbox`.
+- Funciona en macOS sin instalar nada; en Linux y WSL2 necesita dos programas
+  adicionales; no funciona en Windows nativo ni en WSL1.
+- `sandbox.filesystem.denyRead` niega leer rutas a los comandos de terminal **y a
+  todos los programas que esos comandos lancen**. Un programa propio que necesite
+  cargar el archivo de secretos también queda bloqueado, salvo que se lo excluya
+  del aislamiento (`sandbox.excludedCommands`), y entonces corre con acceso completo.
+- La herramienta de lectura de archivos no obedece al aislamiento: obedece a las
+  reglas de permisos.
+- La terminal del asistente hereda las variables de entorno de la persona,
+  incluidos los secretos que tenga ahí. `sandbox.credentials` permite quitar
+  variables o archivos concretos.
+- No existe una función oficial que oculte secretos en la salida de un comando.
+
+Consecuencia: negar la lectura del archivo de secretos con el aislamiento choca con
+cualquier programa que deba cargarlo. La protección de secretos del arnés se apoya
+en permisos, en el `guard` y en un programa propio que carga los secretos y los
+oculta en la salida. El aislamiento queda como opción avanzada.
+
 ## Skills
 
 Fuente: https://code.claude.com/docs/en/skills

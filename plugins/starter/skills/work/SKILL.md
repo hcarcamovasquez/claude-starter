@@ -44,6 +44,13 @@ escriba la persona. Si ella responde "hazlo tú" o algo parecido:
   antes, en una o dos líneas.
 - Una pregunta a la vez. Si tienes una herramienta para ofrecer opciones, úsala.
 
+## Contraseñas y claves
+
+Si el pedido incluye una contraseña, una clave o un token, sea del tipo que sea,
+su valor se maneja con la skill `secrets` antes de planificar. No lo elijas tú, no
+lo escribas en el código ni en el plan, y no decidas por tu cuenta que no es un
+secreto.
+
 ## Paso 1. Entiende el pedido y busca contexto
 
 - Lee `CLAUDE.md` y sigue su tabla "Dónde buscar" hacia lo que tenga que ver con el

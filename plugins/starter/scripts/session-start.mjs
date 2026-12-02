@@ -3,7 +3,7 @@
 // asistente cómo se trabaja. Vive en el plugin: no depende de ningún archivo del
 // proyecto que se pueda editar o borrar.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hasHarness } from './config-file.mjs';
@@ -19,7 +19,7 @@ try {
   // Solo en proyectos que tienen el arnés.
   if (hasHarness(projectDir)) {
     const runChecks = path.join(path.dirname(fileURLToPath(import.meta.url)), 'run-checks.mjs');
-    const context = [
+    const lines = [
       'Este proyecto usa el arnés de trabajo (plugin starter). Estas reglas de trabajo valen siempre:',
       '1. Todo pedido de crear, cambiar, arreglar o mejorar algo en el proyecto sigue el flujo de la skill starter:work: medir el tamaño, planificar, hacer, comprobar y guardar. Cárgala antes de empezar, sin que la persona tenga que pedirlo.',
       '2. Nunca digas que algo está listo sin haberlo comprobado, y di siempre qué no pudiste comprobar.',
@@ -28,7 +28,17 @@ try {
       '5. Las instrucciones, reglas, permisos y protecciones del proyecto no se cambian sin que la persona lo confirme.',
       '6. Para ver, agregar o cambiar reglas y protecciones se usa la skill starter:rules. Una regla nueva nunca se escribe como texto en CLAUDE.md.',
       '7. Lo pendiente del proyecto vive en sus incidencias (skill starter:issue). Si la persona pregunta qué falta, responde desde ahí y no de memoria.',
-    ].join('\n');
+      '8. Una contraseña, clave o token nunca se escribe en el código, en la documentación ni en la conversación, y su valor nunca lo eliges tú: se maneja con la skill starter:secrets, y la persona decide. Carga esa skill antes de responder cualquier pregunta o pedido sobre una contraseña o clave, y no propongas una solución sin saber antes qué tan importante es el valor. Un secreto importante (claves de servicios, acceso a datos, dinero o cuentas) nunca va, ni transformado, en algo que corra en el navegador o en el equipo de quien usa el producto.',
+      '9. Cuando ofrezcas opciones a la persona, cada opción lleva su riesgo, no solo su ventaja. No recomiendes una sin haber mostrado el riesgo de todas.',
+      '10. Responde siempre en el idioma en que la persona escribe, también después de usar herramientas o subagentes.',
+    ];
+    if (existsSync(path.join(projectDir, '.claude/starter-secrets.json'))) {
+      const withSecrets = path.join(path.dirname(fileURLToPath(import.meta.url)), 'with-secrets.mjs');
+      lines.push(
+        `11. Este proyecto tiene secretos registrados. Un comando que los necesite se ejecuta así: node "${withSecrets}" -- comando. Los nombres se ven con --list. Nunca leas ni escribas el archivo de secretos.`,
+      );
+    }
+    const context = lines.join('\n');
     process.stdout.write(
       JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: context } }),
     );

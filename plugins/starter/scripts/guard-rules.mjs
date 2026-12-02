@@ -40,7 +40,7 @@ const MESSAGES = {
   secrets: {
     title: 'Exponer contraseñas o claves',
     advice:
-      'El asistente no lee secretos. Usa el script de secretos para ejecutar comandos que los necesiten, o pide a la persona que edite el archivo.',
+      'El asistente no lee secretos. Para ejecutar un comando que los necesite, usa el programa de secretos (skill starter:secrets). Para cambiar un valor, pide a la persona que edite el archivo.',
   },
   spend: {
     title: 'Gastar dinero',
@@ -267,6 +267,7 @@ const READERS = new Set([
 ]);
 
 // Programas que solo miran: no publican aunque el texto diga "deploy".
+const PATTERN_FIRST = new Set(['grep', 'egrep', 'fgrep', 'rg', 'ag', 'ack', 'findstr', 'select-string', 'sed', 'awk']);
 const LOOKERS = new Set([...READERS, 'ls', 'dir', 'find', 'echo', 'printf', 'cd', 'mkdir', 'touch', 'stat', 'test', 'which', 'man']);
 
 const GIT_OPTIONS_WITH_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace']);
@@ -409,7 +410,11 @@ function checkSegment(segment, config) {
   }
 
   // --- Secretos ---
-  const secretPaths = args.flatMap(pathPieces).filter((p) => isSecretPath(p, config));
+  // En un buscador, el primer argumento que no es opción es el texto buscado, no
+  // un archivo: "grep 'import.meta.env' src" no lee ningún archivo de secretos.
+  const patternAt = PATTERN_FIRST.has(cmd) ? args.findIndex((a) => !a.startsWith('-')) : -1;
+  const fileArgs = args.filter((_, index) => index !== patternAt);
+  const secretPaths = fileArgs.flatMap(pathPieces).filter((p) => isSecretPath(p, config));
   if (secretPaths.length > 0) {
     const names = secretPaths.join(', ');
     if (READERS.has(cmd)) {

@@ -15,6 +15,8 @@ elección entre tecnologías, herramientas o servicios.
 - **Que exista una guía de uso para una opción no cuenta a favor de elegirla.**
 - **Honestidad.** Si un dato no está en una fuente oficial, dilo. No inventes
   precios, límites ni características.
+- **Cada opción lleva su riesgo,** no solo su ventaja. No recomiendes una sin
+  haber mostrado el riesgo de todas.
 - **El dinero cuenta.** Toda opción se presenta con su costo al partir, al crecer y
   si algo sale mal.
 

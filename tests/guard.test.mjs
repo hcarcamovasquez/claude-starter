@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -381,4 +381,67 @@ test('el programa lee el nivel Local y también lo protege', () => {
   assert.equal(push().json.hookSpecificOutput.permissionDecision, 'ask');
   const edit = runGuard({ tool_name: 'Edit', tool_input: { file_path: path.join(dir, '.claude/starter-guard.local.json') }, cwd: dir });
   assert.match(edit.json.hookSpecificOutput.permissionDecisionReason, /Cambiar las protecciones/);
+});
+
+// ---------- Programa de secretos ----------
+
+import { parseEnvFile, maskText } from '../plugins/starter/scripts/with-secrets.mjs';
+
+const SECRETS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../plugins/starter/scripts');
+const withSecrets = (dir, args) =>
+  spawnSync('node', [path.join(SECRETS_DIR, 'with-secrets.mjs'), ...args], { cwd: dir, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: '' } });
+
+test('secretos: lee el archivo y tapa los valores', () => {
+  const values = parseEnvFile('A=uno-dos\nexport B="tres cuatro"\n# nota\nC=\nD=x # comentario\n');
+  assert.deepEqual(values, { A: 'uno-dos', B: 'tres cuatro', C: '', D: 'x' });
+  assert.equal(maskText('clave uno-dos y uno-dos-largo', ['uno-dos', 'uno-dos-largo']), 'clave *** y ***');
+  assert.equal(maskText('abc', ['abc']), 'abc'); // muy corto: no se tapa
+});
+
+test('secretos: registra nombres sin valores y no pisa los que existen', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'secrets-'));
+  writeFileSync(path.join(dir, '.env'), 'YA=valor-existente');
+  assert.equal(withSecrets(dir, ['--init', 'YA', 'NUEVO']).status, 0);
+  assert.equal(readFileSync(path.join(dir, '.env'), 'utf8'), 'YA=valor-existente\nNUEVO=\n');
+  const list = withSecrets(dir, ['--list']);
+  assert.deepEqual(list.stdout.trim().split('\n'), ['YA', 'NUEVO']);
+  const check = withSecrets(dir, ['--check']);
+  assert.equal(check.status, 1);
+  assert.match(check.stdout, /NUEVO: falta el valor/);
+  assert.doesNotMatch(list.stdout + check.stdout, /valor-existente/);
+});
+
+test('secretos: el comando recibe los valores y la salida no los muestra', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'secrets-'));
+  writeFileSync(path.join(dir, '.env'), 'TOKEN=muy-secreto-123\n');
+  const run = withSecrets(dir, ['--', 'node', '-e', 'console.log("t=" + process.env.TOKEN); console.error("e=" + process.env.TOKEN); process.exit(7)']);
+  assert.equal(run.status, 7);
+  assert.equal(run.stdout, 't=***\n');
+  assert.equal(run.stderr, 'e=***\n');
+});
+
+test('secretos: el respaldo sin Node hace lo mismo', { skip: process.platform === 'win32' }, () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'secrets-'));
+  writeFileSync(path.join(dir, '.env'), 'TOKEN=muy-secreto-123\nOTRO="con espacio"\n');
+  const sh = (args) => spawnSync('sh', [path.join(SECRETS_DIR, 'fallback/with-secrets.sh'), ...args], { cwd: dir, encoding: 'utf8' });
+  assert.deepEqual(sh(['--list']).stdout.trim().split('\n'), ['TOKEN', 'OTRO']);
+  const run = sh(['--', 'sh', '-c', 'echo "t=$TOKEN o=$OTRO"; exit 5']);
+  assert.equal(run.status, 5);
+  assert.equal(run.stdout, 't=*** o=***\n');
+});
+
+test('secretos: el guard deja pasar al programa y sigue bloqueando la lectura directa', () => {
+  const run = (command) => evaluate({ tool_name: 'Bash', tool_input: { command } }, DEFAULT_CONFIG, {});
+  assert.equal(run('node /plugin/scripts/with-secrets.mjs -- pnpm test').decision, 'allow');
+  assert.equal(run('sh scripts/with-secrets.sh -- node app.js').decision, 'allow');
+  assert.equal(run('cat .env').decision, 'deny');
+});
+
+test('secretos: buscar un texto que parece nombre de archivo no es leer un secreto', () => {
+  const run = (command) => evaluate({ tool_name: 'Bash', tool_input: { command } }, DEFAULT_CONFIG, {});
+  assert.equal(run('grep -rnE "password|VITE_|import\\.meta\\.env" src index.html').decision, 'allow');
+  assert.equal(run("rg '.env' docs").decision, 'allow');
+  assert.equal(run('grep -rn clave .env').decision, 'deny');
+  assert.equal(run('grep -e clave .env').decision, 'deny');
+  assert.equal(run("sed -n 1,5p .env").decision, 'deny');
 });
