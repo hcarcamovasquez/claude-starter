@@ -21,6 +21,22 @@ resumen al final.
 - **Publicar siempre pide confirmación,** sea cual sea la autonomía elegida.
 - **El asistente no lee secretos.**
 
+## Si la persona no quiere escribir código
+
+Con el estilo "Aprender haciendo", Claude Code deja partes del trabajo para que las
+escriba la persona. Si ella responde "hazlo tú" o algo parecido:
+
+1. Hazlo de inmediato, sin insistir ni explicar por qué convenía que lo hiciera ella.
+2. **No le dejes más partes en lo que queda de la conversación.**
+3. En ese mismo momento, una sola vez, ofrece cambiar el estilo.
+
+   **Pregunta: ¿Quieres que desde ahora lo haga todo yo?**
+   Opciones: "Sí, cambia el estilo" y "No, déjalo así".
+
+   Si acepta, cambia `outputStyle` a `Explanatory` en el mismo nivel donde está
+   guardado hoy (muestra el archivo y el cambio), y avisa que se aplica por
+   completo al iniciar una conversación nueva.
+
 ## Cómo preguntar
 
 - Usa el texto exacto de cada pregunta y opción.
