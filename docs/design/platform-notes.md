@@ -82,7 +82,35 @@ Fuente: https://code.claude.com/docs/en/plugin-marketplaces
 - Instalar: `claude plugin marketplace add <ruta o repo>` y
   `claude plugin install <plugin>@<marketplace>`.
 
+## Ajustes que Claude Code ya trae
+
+Consultado el 2026-12-02. Fuentes: https://code.claude.com/docs/en/permission-modes,
+https://code.claude.com/docs/en/output-styles,
+https://code.claude.com/docs/en/settings y https://code.claude.com/docs/en/memory
+
+- **Autonomía:** `permissions.defaultMode`. Modos: `default` (pregunta casi todo),
+  `acceptEdits` (edita archivos sin preguntar), `plan` (propone un plan sin
+  editar), `auto` (un revisor automático decide en vez de la persona), `dontAsk`
+  (niega lo que requeriría preguntar) y `bypassPermissions` (todo sin preguntar;
+  solo para entornos aislados). `auto` y `bypassPermissions` no funcionan si se
+  ponen en los ajustes del proyecto: solo a nivel personal.
+- **Idioma:** clave `language`, texto libre, en cualquier nivel.
+- **Cuánto explicar:** clave `outputStyle`. Estilos integrados: Default,
+  Proactive, Concise, Explanatory y Learning. Un plugin puede traer estilos propios.
+- **Reglas personales:** los archivos en `~/.claude/rules/` se cargan en todos los
+  proyectos. No tienen prioridad sobre las del proyecto ni al revés: si se
+  contradicen, Claude puede seguir cualquiera.
+- **Tamaño:** se recomienda que las instrucciones siempre cargadas no pasen de
+  200 líneas.
+- **Escribir fuera del proyecto** (por ejemplo, en `~/.claude/`) pide aprobación a
+  la persona.
+- **Preguntas en una skill:** si la skill corre en un subagente no ve la
+  conversación; un cuestionario debe ir en la conversación principal.
+
 ## Por verificar al construir
+
+- Si una skill puede usar la herramienta de preguntas de opción múltiple.
+- La lista completa de rutas protegidas.
 
 - La página de hooks no se leyó completa: confirmar nombres exactos de eventos.
 - La referencia completa de claves de aislamiento.
