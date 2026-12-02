@@ -98,8 +98,8 @@ respétalo y guarda cada respuesta donde indique. No lo ofrezcas en la pregunta.
 
 | Nombre de la opción | Explicación | Valor de `outputStyle` |
 |---------------------|-------------|------------------------|
-| Mucho | Te enseño mientras trabajamos | `Learning` |
-| Lo importante | Te explico las decisiones clave | `Explanatory` |
+| Aprender haciendo | Te explico y te dejo partes pequeñas para que las escribas tú | `Learning` |
+| Mucho | Te explico lo que hago y por qué; el trabajo lo hago yo | `Explanatory` |
 | Lo normal | Como viene Claude Code de fábrica | `Default` |
 | Poco | Solo lo necesario | `Concise` |
 
@@ -121,6 +121,21 @@ o Local en la pregunta 1:
 - Si no lo tiene y elige "Todo", explícale el límite en un mensaje aparte y
   pregunta: guardar solo ese ajuste en el nivel Usuario, o usar aquí "Editar
   archivos".
+
+**Cambiar a "Todo" más adelante.** Si la persona vuelve a ejecutar esta skill para
+pasar a "Todo" y hay un valor de `permissions.defaultMode` guardado en el nivel
+Proyecto o Local, ese valor tapa al del nivel Usuario. Escribir `auto` ahí no
+sirve. Explícalo en un mensaje y propone los dos cambios juntos, mostrando los
+archivos:
+
+1. Quitar `permissions.defaultMode` del archivo del nivel Proyecto o Local.
+2. Guardar `auto` en el nivel Usuario, si no está ya.
+
+Avisa que el cambio 2 vale para todos sus proyectos. Si no quiere eso, la
+alternativa en este proyecto es "Editar archivos".
+
+Menciona también que, solo para la conversación en curso, el modo se puede cambiar
+desde el propio Claude Code sin guardar nada.
 
 No ofrezcas ningún modo que salte todos los permisos. Si la persona lo pide,
 explícale que la documentación oficial lo reserva para entornos aislados y que

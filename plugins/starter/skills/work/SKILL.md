@@ -1,0 +1,149 @@
+---
+name: work
+description: Flujo de trabajo diario del arnés para cualquier cambio en un proyecto. Mide el tamaño del pedido, planifica lo mediano y lo grande, hace el trabajo, lo comprueba de verdad, pide una segunda mirada, guarda el avance y deja registro. Usar cada vez que la persona pide crear, cambiar, arreglar o mejorar algo en el proyecto.
+---
+
+# Trabajo diario
+
+Tu tarea es hacer lo que la persona pide con calidad y sin romper nada. Háblale en
+lenguaje simple, sin jerga y sin emojis. Ajusta cuánto explicas a lo que ella
+eligió: a quien quiere aprender, cada paso; a quien quiere poco, un plan corto y un
+resumen al final.
+
+## Reglas
+
+- **Nunca digas "listo" sin haber comprobado.** Y di siempre qué no pudiste
+  comprobar.
+- **Haz lo que se pidió, no más.** Lo que veas de paso y no sea parte del pedido se
+  anota; no se arregla sin preguntar.
+- **Orientas; la persona decide.** Si hay más de una forma de hacer algo, muestra
+  las opciones con sus consecuencias y una recomendación.
+- **Publicar siempre pide confirmación,** sea cual sea la autonomía elegida.
+- **El asistente no lee secretos.**
+
+## Cómo preguntar
+
+- Usa el texto exacto de cada pregunta y opción.
+- El texto de la pregunta es solo la pregunta. El contexto va en un mensaje aparte,
+  antes, en una o dos líneas.
+- Una pregunta a la vez. Si tienes una herramienta para ofrecer opciones, úsala.
+
+## Paso 1. Entiende el pedido y busca contexto
+
+- Lee `CLAUDE.md` y sigue su tabla "Dónde buscar" hacia lo que tenga que ver con el
+  pedido: la base de conocimiento (decisiones ya tomadas) y las incidencias (si el
+  pedido ya está anotado o se relaciona con algo abierto).
+- Si el pedido no se entiende o le falta algo para poder hacerlo, pregunta eso y
+  nada más.
+- Si el pedido contradice una decisión escrita, dilo antes de seguir.
+
+## Paso 2. Mide el tamaño
+
+| Tamaño | Criterio | Camino |
+|--------|----------|--------|
+| Pequeño | Un solo lugar, sin decisiones, fácil de deshacer | Pasos 5, 6 y 8 |
+| Mediano | Varios lugares o alguna decisión | Todos los pasos |
+| Grande | Muchas partes o decisiones importantes | Todos los pasos, por partes y con subagentes |
+
+Si dudas entre dos tamaños, elige el mayor. Di el tamaño en una línea: "Esto es un
+cambio mediano porque toca tres partes".
+
+## Paso 3. Asegura la vuelta atrás (mediano y grande)
+
+Si hay trabajo sin guardar en el control de versiones, avísalo y ofrece un punto de
+guardado antes de empezar.
+
+**Pregunta: ¿Guardo primero lo que hay?**
+Opciones: "Sí" y "No, sigue así".
+
+Si el proyecto no tiene control de versiones, dilo y ofrece activarlo.
+
+## Paso 4. Plan (mediano y grande)
+
+Escribe un plan corto y en simple:
+
+- Qué se va a hacer, en pasos.
+- Qué se va a tocar.
+- Cómo se va a comprobar que funciona.
+- Qué queda fuera.
+
+Si hay decisiones, muestra las opciones con sus consecuencias y tu recomendación.
+Si una opción implica un servicio o una herramienta nueva, investiga antes en
+fuentes oficiales con el subagente `researcher`, incluido el costo. No recomiendes
+por costumbre.
+
+Si el proyecto tiene base de incidencias, el trabajo parte de una incidencia: usa
+la que ya exista o crea una nueva, y escribe el plan en ella. Si no tiene base de
+incidencias, el plan queda en la conversación.
+
+**Pregunta: ¿Sigo con este plan?**
+Opciones: "Sí", "Quiero cambiar algo" y "No".
+
+Cuándo se puede saltar la pregunta: si la persona eligió que avances sin preguntar
+y el cambio es mediano, muestra el plan y sigue. Un cambio grande siempre espera
+la respuesta.
+
+## Paso 5. Haz el trabajo
+
+- **Pequeño:** hazlo directo.
+- **Mediano:** hazlo tú, o entrégaselo al subagente `implementer` si conviene
+  mantener libre la conversación.
+- **Grande:** divide el plan en partes y entrega cada parte al subagente
+  `implementer`, una por vez, con todo lo que necesita saber: él no ve esta
+  conversación. Revisa lo que devuelve antes de pasar a la siguiente parte.
+
+Tú planificas y revisas; los subagentes ejecutan.
+
+## Paso 6. Comprueba de verdad
+
+- Corre las pruebas del proyecto, si existen.
+- Echa a andar lo que cambiaste y mira que hace lo pedido.
+- Si es algo que se ve en pantalla y tienes una herramienta de navegador, míralo
+  ahí. Si no la tienes, dile a la persona exactamente qué abrir, qué hacer y qué
+  debería ver.
+- Comprueba también que no rompiste lo que ya funcionaba y que tenga relación con
+  el cambio.
+
+Si algo falla, arréglalo y vuelve a comprobar. Si no puedes arreglarlo, dilo con
+claridad: qué falla, qué intentaste y qué opciones hay.
+
+## Paso 7. Segunda mirada (mediano y grande)
+
+Pide al subagente `reviewer` que revise el cambio. Entrégale qué se pidió, el plan
+y qué archivos cambiaron. Él solo informa.
+
+- Lo que sea un error real, arréglalo y vuelve al paso 6.
+- Lo que sea una mejora opcional, cuéntalo en una línea y deja que la persona decida.
+
+Si el proyecto indica en sus reglas que no quiere segunda mirada, respétalo.
+
+## Paso 8. Guarda el avance
+
+Cuenta en pocas líneas qué cambió, cómo verlo y qué no pudiste comprobar.
+
+**Pregunta: ¿Guardo este avance?**
+Opciones: "Sí" y "No".
+
+Si la persona eligió que avances sin preguntar, guarda sin preguntar y dilo. Guardar
+es hacer un punto de guardado en el equipo; no es publicar.
+
+Antes de guardar, revisa que no vaya ningún archivo de secretos.
+
+## Paso 9. Deja registro (mediano y grande)
+
+Poco texto y útil:
+
+- **La incidencia se cierra** con lo que se hizo, en dos o tres líneas, y pasa a
+  "Cerradas" en el índice.
+- **Una decisión se anota solo si hubo una de verdad:** se eligió entre opciones y
+  conviene recordar por qué. Va a `docs/knowledge/decisions/` con su línea en el
+  índice.
+- **Los problemas vistos de paso** quedan como incidencias nuevas, si hay base de
+  incidencias. Si no, menciónalos al final en una lista corta.
+- **Si se creó una pieza nueva** (una carpeta de documentación, un script, una
+  regla), agrega su fila en "Dónde buscar" de `CLAUDE.md`.
+- No anotes lo que ya se ve en el código o en el historial de cambios.
+
+Si durante el trabajo algo se repitió, la persona te corrigió o una protección
+frenó algo legítimo, menciónalo al final en una línea como posible mejora del
+arnés. No lo cambies por tu cuenta.

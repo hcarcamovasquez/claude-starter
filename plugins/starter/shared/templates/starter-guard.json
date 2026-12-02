@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "data-loss": "ask",
+    "publish": "ask",
+    "secrets": "deny",
+    "spend": "ask",
+    "guard-config": "ask"
+  },
+  "secretFiles": [],
+  "notSecretFiles": [],
+  "dataLossCommands": [],
+  "publishCommands": [],
+  "spendCommands": []
+}

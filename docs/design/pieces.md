@@ -31,7 +31,8 @@ Se actualizan para todos los proyectos.
 
 Las crean las skills; el proyecto las adapta y guarda.
 
-- Las instrucciones del proyecto.
+- Las instrucciones del proyecto (`CLAUDE.md`): pequeñas, con lo puntual y un mapa
+  de dónde buscar lo demás. Ver `pieces/project-base.md`.
 - Los permisos y la configuración del `guard`.
 - Las reglas propias.
 - `docs/knowledge/`: la base de conocimiento.

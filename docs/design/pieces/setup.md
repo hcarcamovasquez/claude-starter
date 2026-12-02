@@ -42,7 +42,7 @@ prueba cambie todos sus proyectos.
 
 | Pregunta | Opciones | Ajuste que se usa |
 |----------|----------|-------------------|
-| ¿Cuánto quieres que te explique? | Enséñame mientras trabajamos / Explícame lo importante / Lo normal / Lo mínimo | `outputStyle`: Learning, Explanatory, Default, Concise |
+| ¿Cuánto quieres que te explique? | Aprender haciendo / Mucho / Lo normal / Poco | `outputStyle`: Learning, Explanatory, Default, Concise |
 | ¿Cuánto quieres que haga solo? | Pregúntame cada paso / Edita solo, pregunta antes de ejecutar / Avanza solo con revisión automática | `permissions.defaultMode`: `default`, `acceptEdits`, `auto` |
 | ¿En qué idioma trabajamos? | Texto libre | `language` |
 | ¿Tienes preferencias? (opcional) | Tecnologías, servicios o costumbres | Archivo de preferencias del nivel |
