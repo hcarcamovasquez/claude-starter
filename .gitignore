@@ -1,0 +1,14 @@
+# Configuración del editor
+.idea/
+.vscode/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Ajustes personales de Claude Code
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Respaldos generados
+*.zip
