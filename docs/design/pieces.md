@@ -99,7 +99,10 @@ Al 2026-12-02.
   `brainstorm`, `issue`, `improve`, `decide`, `secrets`, `browser-task`, `build-piece`; los subagentes `explorer`,
   `researcher`, `implementer` y `reviewer`; el `guard`, las comprobaciones y el
   aviso de inicio.
-- Mod `usage-band`, como plugin aparte: franja con modelo, contexto y cuota.
+- Mod `usage-band`, como plugin aparte: franja con modelo, contexto y cuota, y
+  aviso cuando queda poco.
+- Mod `working-words`, como plugin aparte: expresiones chilenas mientras Claude
+  Code trabaja.
 - Pendientes: las guías de uso.
 
 ## Abierto

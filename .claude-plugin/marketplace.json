@@ -14,6 +14,11 @@
       "name": "usage-band",
       "source": "./plugins/usage-band",
       "description": "Franja siempre visible con el modelo, el contexto que queda y la cuota usada"
+    },
+    {
+      "name": "working-words",
+      "source": "./plugins/working-words",
+      "description": "Cambia las palabras que aparecen mientras Claude Code trabaja por expresiones chilenas"
     }
   ]
 }

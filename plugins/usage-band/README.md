@@ -14,6 +14,9 @@ Modelo: Fable 5.2  |  Contexto: queda 63% (630 mil de 1 M)  |  Cuota 5 h: queda 
 
 ## Cómo se comporta
 
+- **Cuando queda poco:** si a una parte le queda menos de 20 %, se destaca con
+  color. Si le queda menos de 10 %, además aparece un aviso breve, una sola vez
+  cada vez que baja de ese punto.
 - Se actualiza sola cada vez que cambian las cifras.
 - La cuota aparece después de la primera respuesta de la sesión, que es cuando
   Claude Code la conoce.

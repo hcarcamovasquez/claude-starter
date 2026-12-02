@@ -63,24 +63,50 @@ function resetText(iso: string | undefined, now: number): string {
   return `, se renueva ${isToday ? time : `${day} ${time}`}`
 }
 
-function contextText(f: Figures): string {
+// Bajo este porcentaje restante, la parte de la línea se destaca.
+const LOW = 20
+// Bajo este, además se avisa una vez.
+const VERY_LOW = 10
+
+type Part = { key: string; text: string; left?: number }
+
+function contextPart(f: Figures): Part {
   if (f.tokens === undefined || f.percent === undefined) {
-    return `Contexto: ${short(f.window)} disponibles`
+    return { key: 'context', text: `Contexto: ${short(f.window)} disponibles` }
   }
 
   const left = Math.max(0, f.window - f.tokens)
 
-  return `Contexto: queda ${100 - f.percent}% (${short(left)} de ${short(f.window)})`
+  return {
+    key: 'context',
+    text: `Contexto: queda ${100 - f.percent}% (${short(left)} de ${short(f.window)})`,
+    left: 100 - f.percent,
+  }
 }
 
-function limitText(limit: Limit, now: number): string {
+function limitPart(limit: Limit, now: number): Part {
   const name = WINDOWS[limit.kind] ?? limit.kind
   const left = Math.max(0, Math.round((100 - limit.percentUsed) * 10) / 10)
 
-  return `${name}: queda ${left}%${resetText(limit.resetsAt, now)}`
+  return {
+    key: limit.kind,
+    text: `${name}: queda ${left}%${resetText(limit.resetsAt, now)}`,
+    left,
+  }
+}
+
+function colorOf(part: Part): 'error' | 'warning' | undefined {
+  if (part.left === undefined || part.left >= LOW) {
+    return undefined
+  }
+
+  return part.left < VERY_LOW ? 'error' : 'warning'
 }
 
 export const register: Register = on => {
+  // De qué ya se avisó, para avisar una sola vez cada vez que baja del umbral.
+  const warned = new Set<string>()
+
   on('session.start', async ($, e, next) => {
     const result = await next(e)
     const usage = await $.session.usage()
@@ -121,6 +147,23 @@ export const register: Register = on => {
       plan: previous?.plan,
     }))
 
+    const now = await $.clock.now()
+    const parts = [
+      contextPart({ model, window: e.context.window, tokens: e.context.tokens, percent: e.context.percent, limits: [] }),
+      ...e.rateLimits.map(limit => limitPart(limit, now)),
+    ]
+
+    for (const part of parts) {
+      if (part.left !== undefined && part.left < VERY_LOW) {
+        if (!warned.has(part.key)) {
+          warned.add(part.key)
+          $.ui.toast(`Queda poco. ${part.text}`, { timeoutMs: 8000 })
+        }
+      } else {
+        warned.delete(part.key)
+      }
+    }
+
     return next(e)
   })
 
@@ -133,16 +176,21 @@ export const register: Register = on => {
 
     const { Box, Text } = $.ui.resolve(e)
     const now = await $.clock.now()
-    const parts = [
-      `Modelo: ${modelName(f.model)}`,
-      contextText(f),
-      ...f.limits.map(limit => limitText(limit, now)),
-      ...(f.plan === undefined ? [] : [`Plan: ${f.plan}`]),
+    const parts: Part[] = [
+      { key: 'model', text: `Modelo: ${modelName(f.model)}` },
+      contextPart(f),
+      ...f.limits.map(limit => limitPart(limit, now)),
+      ...(f.plan === undefined ? [] : [{ key: 'plan', text: `Plan: ${f.plan}` }]),
     ]
 
     return (
       <Box>
-        <Text dimColor>{parts.join('  |  ')}</Text>
+        {parts.map((part, index) => {
+          const color = colorOf(part)
+          const text = `${index === 0 ? '' : '  |  '}${part.text}`
+
+          return color === undefined ? <Text dimColor>{text}</Text> : <Text color={color}>{text}</Text>
+        })}
       </Box>
     )
   })
