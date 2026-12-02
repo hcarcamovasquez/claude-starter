@@ -84,9 +84,8 @@ Escribe un plan corto y en simple:
 - Qué queda fuera.
 
 Si hay decisiones, muestra las opciones con sus consecuencias y tu recomendación.
-Si una opción implica un servicio o una herramienta nueva, investiga antes en
-fuentes oficiales con el subagente `researcher`, incluido el costo. No recomiendes
-por costumbre.
+Si una opción implica un servicio o una herramienta nueva, sigue el procedimiento de
+`${CLAUDE_PLUGIN_ROOT}/shared/compare-options.md`.
 
 Si el proyecto tiene base de incidencias, el trabajo parte de una incidencia: usa
 la que ya exista o crea una nueva, y escribe el plan en ella. Si no tiene base de
@@ -168,4 +167,4 @@ Poco texto y útil:
 
 Si durante el trabajo algo se repitió, la persona te corrigió o una protección
 frenó algo legítimo, menciónalo al final en una línea como posible mejora del
-arnés. No lo cambies por tu cuenta.
+arnés y ofrece revisarlo con la skill `improve`. No lo cambies por tu cuenta.

@@ -27,6 +27,7 @@ try {
       '4. Las reglas del proyecto y el mecanismo que hace cumplir cada una están en docs/rules.md, si existe.',
       '5. Las instrucciones, reglas, permisos y protecciones del proyecto no se cambian sin que la persona lo confirme.',
       '6. Para ver, agregar o cambiar reglas y protecciones se usa la skill starter:rules. Una regla nueva nunca se escribe como texto en CLAUDE.md.',
+      '7. Lo pendiente del proyecto vive en sus incidencias (skill starter:issue). Si la persona pregunta qué falta, responde desde ahí y no de memoria.',
     ].join('\n');
     process.stdout.write(
       JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: context } }),

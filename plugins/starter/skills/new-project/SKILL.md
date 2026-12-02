@@ -73,41 +73,15 @@ válida.
 Si en la 8 elige "Un monto fijo", pregunta el monto. Pregunta también, en simple, si
 ese presupuesto puede crecer si el proyecto funciona.
 
-## Paso 3. Investiga
+## Paso 3. Investiga, presenta los caminos y recomienda
 
-Usa el subagente `researcher` para investigar las opciones en fuentes oficiales. No
-uses lo que recuerdas de precios y límites: cambian.
+Sigue el procedimiento de `${CLAUDE_PLUGIN_ROOT}/shared/compare-options.md`, pasos
+1 a 4. Aquí cada opción es un "camino": un conjunto de tecnologías y servicios que
+cubre todo lo que el proyecto necesita. Llámalos "Camino A", "Camino B" y "Camino C".
 
-Pídele opciones que respondan a las necesidades de la persona, incluyendo siempre lo
-que ella ya usa o prefiere. Dale las respuestas del paso 2 como contexto.
+Dale al subagente `researcher` las respuestas del paso 2 como contexto.
 
-Si no puedes investigar (sin acceso a internet), dilo con claridad: explica que los
-costos no están confirmados y ofrece seguir con esa advertencia o esperar.
-
-## Paso 4. Presenta dos o tres caminos
-
-Un "camino" es un conjunto de tecnologías y servicios que cubre todo lo que el
-proyecto necesita. Preséntalos por lo que significan para la persona, no por sus
-nombres:
-
-| | Camino A | Camino B | Camino C |
-|-|----------|----------|----------|
-| En simple | | | |
-| Costo al partir | | | |
-| Costo al crecer | | | |
-| Si algo sale mal | | | |
-| Encontrar ayuda | | | |
-| Ver algo funcionando | | | |
-| Cambiarse después | | | |
-| Con qué está hecho | | | |
-
-- "Si algo sale mal" dice qué tan fácil es que la cuenta se dispare y qué topes o
-  alertas existen.
-- Marca con claridad cada dato que no tenga fuente oficial.
-- Después de la tabla, da **una recomendación con su porqué**, ligada a las
-  respuestas de la persona. Por ejemplo: "Te recomiendo el camino A porque trabajas
-  solo y no quieres gastar al partir".
-- Que exista una guía de uso para una tecnología no cuenta a favor de elegirla.
+## Paso 4. La persona elige
 
 **Pregunta: ¿Qué camino eliges?**
 

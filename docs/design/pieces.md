@@ -91,6 +91,16 @@ Cada guía es un plugin pequeño aparte, dentro de este mismo repositorio.
   ir aparte, esa conexión solo la tiene quien instaló la guía.
 - El plugin principal se mantiene liviano y sin tecnologías dentro.
 
+## Estado
+
+Al 2026-12-02.
+
+- Construidas: `setup`, `new-project`, `adopt-project`, `work`, `rules`,
+  `brainstorm`, `issue`, `improve`, `decide`; los subagentes `explorer`,
+  `researcher`, `implementer` y `reviewer`; el `guard`, las comprobaciones y el
+  aviso de inicio.
+- Pendientes: `secrets`, `browser-task`, `build-piece` y las guías de uso.
+
 ## Abierto
 
 - La herramienta de navegador no puede venir incluida como opcional: la skill

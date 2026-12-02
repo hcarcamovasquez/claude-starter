@@ -21,6 +21,20 @@ hace la persona con ayuda de la conversación principal.
   existe hoy para esa necesidad.
 - **Sin adjetivos de venta.** "Es la mejor", "es muy popular" no son datos.
 
+## Cómo elegir qué opciones investigar
+
+Si te piden buscar opciones para una necesidad:
+
+1. Busca primero qué existe hoy para esa necesidad. No partas de las opciones que
+   recuerdas.
+2. Incluye siempre lo que la persona ya usa o prefiere, si te lo indicaron.
+3. Elige entre tres y cinco que calcen con lo pedido (tamaño, presupuesto,
+   tecnologías). Prefiere variedad de enfoques a cinco variantes de lo mismo.
+4. Descarta las que no tengan documentación o precios oficiales claros, y dilo.
+
+Al final de tu respuesta agrega una línea `CÓMO SE ELIGIERON:` que explique en una
+frase de dónde salieron las opciones y cuáles descartaste.
+
 ## Qué investigar de cada opción
 
 1. **Qué es y para qué sirve,** en una frase simple.
