@@ -8,16 +8,21 @@ rem   install.cmd -New NOMBRE -Command COMANDO
 rem                                crea el ambiente y lo abre con COMANDO
 rem   install.cmd -List            muestra los ambientes creados
 rem   install.cmd -Remove NOMBRE   quita el ambiente NOMBRE
+rem   install.cmd -Install         deja el script en el equipo, como el comando claude-envs
+rem   install.cmd -Uninstall       quita el comando claude-envs
 rem
-rem Este archivo solo abre install.ps1, que hace el trabajo. Usa PowerShell, que
-rem viene con Windows: no hay que instalar nada.
+rem Este archivo solo abre install.ps1, que hace el trabajo. Si install.ps1 esta en
+rem la misma carpeta, usa ese. Si no, lo descarga, asi que este archivo sirve solo.
+rem Usa PowerShell, que viene con Windows: no hay que instalar nada.
 
-if not exist "%~dp0install.ps1" (
-  echo Falta el archivo install.ps1. Debe estar en la misma carpeta que install.cmd.
-  exit /b 1
+set "SELF_URL=https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.ps1"
+
+if exist "%~dp0install.ps1" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" %*
+) else (
+  echo Descargando el script desde %SELF_URL%
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-RestMethod -Uri $env:SELF_URL))) %*"
 )
-
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" %*
 set "RESULT=%ERRORLEVEL%"
 
 rem Si se abrio con doble clic, la ventana espera antes de cerrarse.

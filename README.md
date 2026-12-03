@@ -133,7 +133,7 @@ una protección también pide confirmación.
 
 ## Instalar Claude Code y trabajar con ambientes
 
-El repositorio trae un script que revisa si Claude Code está instalado, ofrece
+Hay un script que revisa si Claude Code está instalado, ofrece
 instalarlo con su instalador oficial y ofrece crear un ambiente.
 
 Un ambiente es una configuración completa y separada de Claude Code: sus propios
@@ -141,20 +141,67 @@ ajustes, plugins, historial, memoria e inicio de sesión. Sirve para trabajar co
 distintas empresas o proyectos sin que se mezclen, con la misma cuenta o con otra.
 Cada ambiente tiene su propio comando, con el nombre que elijas.
 
-Descarga el repositorio y ejecuta el script de tu sistema:
+No hace falta descargar el repositorio. Hay dos formas, y las dos hacen lo mismo.
 
-| Sistema | Script |
-|---------|--------|
-| macOS, Linux y WSL | `sh scripts/install.sh` |
-| Windows con PowerShell | `scripts/install.ps1` |
-| Windows con CMD o doble clic | `scripts/install.cmd` |
+### Ejecutarlo directo
+
+Copia la línea de tu sistema en la terminal y el script pregunta paso a paso.
+
+**macOS, Linux y WSL**
 
 ```
-sh scripts/install.sh                                   # pregunta paso a paso
-sh scripts/install.sh --new empresa-a                   # crea el ambiente
-sh scripts/install.sh --new empresa-a --command NOMBRE  # con el comando que elijas
-sh scripts/install.sh --list                            # muestra los ambientes
-sh scripts/install.sh --remove empresa-a                # lo quita, con confirmación
+curl -fsSL https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.sh | sh
+```
+
+**Windows, en PowerShell o en CMD**
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.ps1 | iex"
+```
+
+### Descargarlo y abrirlo
+
+| Sistema | Archivo | Cómo se abre |
+|---------|---------|--------------|
+| Windows | [install.cmd](https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.cmd) | Con doble clic. Sirve solo: descarga lo que le falta |
+| macOS, Linux y WSL | [install.sh](https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.sh) | En la terminal: `sh ~/Downloads/install.sh` |
+
+Para descargar, haz clic derecho sobre el enlace y elige "Guardar enlace como". Con
+un clic normal el navegador muestra el archivo en vez de guardarlo, lo que sirve
+para leerlo antes. Windows puede mostrar un aviso al abrir un archivo descargado
+de internet.
+
+### Dejarlo instalado en el equipo
+
+Al terminar, el script ofrece quedarse en tu equipo como el comando `claude-envs`.
+Así, la próxima vez no hay que descargar nada:
+
+```
+claude-envs                                   # pregunta paso a paso
+claude-envs --new empresa-a                   # crea el ambiente
+claude-envs --new empresa-a --command NOMBRE  # con el comando que elijas
+claude-envs --list                            # muestra los ambientes
+claude-envs --remove empresa-a                # lo quita, con confirmación
+claude-envs --install                         # lo actualiza a la última versión
+claude-envs --uninstall                       # quita el comando; los ambientes quedan
+```
+
+En Windows las opciones se escriben `-New`, `-Command`, `-List`, `-Remove`,
+`-Install` y `-Uninstall`.
+
+Antes de instalar o quitar algo, el script siempre pregunta.
+
+### Sin preguntas, en una línea
+
+Las mismas opciones sirven al ejecutarlo directo:
+
+```
+curl -fsSL https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.sh | sh -s -- --new empresa-a
+curl -fsSL https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.sh | sh -s -- --install
+```
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.ps1))) -New empresa-a"
 ```
 
 ## Estado
@@ -170,7 +217,8 @@ GitHub está probada con `starter`. Las guías `design-guide`, `web-structure` y
 
 **Sin probar todavía:**
 
-- Windows: los scripts `install.ps1`, `install.cmd` y `with-secrets.ps1`.
+- Windows: los scripts `install.ps1`, `install.cmd` y `with-secrets.ps1`; ejecutar
+  el script sin descargar el repositorio; y dejarlo instalado como `claude-envs`.
 - Guardar secretos en el llavero del sistema.
 - De la guía de git: `gather`, `release`, `learn`, `rescue` y todo lo que usa
   GitHub.

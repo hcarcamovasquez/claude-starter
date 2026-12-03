@@ -1,4 +1,5 @@
 # Instala Claude Code si falta y crea ambientes aislados. Para Windows.
+# claude-starter: instalador
 #
 # Un ambiente es una configuración completa y separada de Claude Code: sus propios
 # ajustes, plugins, historial, memoria e inicio de sesión. Sirve para trabajar con
@@ -12,6 +13,12 @@
 #                                crea el ambiente NOMBRE y lo abre con COMANDO
 #   install.ps1 -List            muestra los ambientes creados
 #   install.ps1 -Remove NOMBRE   quita el ambiente NOMBRE
+#   install.ps1 -Install         deja este script en el equipo, como el comando claude-envs
+#   install.ps1 -Uninstall       quita el comando claude-envs
+#
+# Sin descargar el repositorio, desde PowerShell o CMD:
+#   powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.ps1 | iex"
+# Se abre en un PowerShell aparte para que, al terminar, no cierre tu ventana.
 #
 # Mecanismo oficial: la variable CLAUDE_CONFIG_DIR.
 # https://code.claude.com/docs/en/env-vars
@@ -20,18 +27,25 @@ param(
   [string]$New,
   [string]$Command,
   [switch]$List,
-  [string]$Remove
+  [string]$Remove,
+  [switch]$Install,
+  [switch]$Uninstall
 )
 
 $ErrorActionPreference = "Stop"
 $BinDir = if ($env:STARTER_BIN_DIR) { $env:STARTER_BIN_DIR } else { Join-Path $env:USERPROFILE ".local\bin" }
 $Mark = "rem claude-starter: ambiente"
+# Este mismo script: la marca que lo identifica, de dónde se descarga y el comando
+# con que queda en el equipo.
+$SelfMark = "claude-starter: instalador"
+$SelfUrl = if ($env:STARTER_SELF_URL) { $env:STARTER_SELF_URL } else { "https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.ps1" }
+$SelfCommand = "claude-envs"
 
 function Fail($text) { Write-Host $text -ForegroundColor Red; exit 1 }
 function Confirm-Yes($question) { return (Read-Host "$question (s/n)") -match '^(s|si|sí)$' }
 function Get-ConfigDir($name) { return Join-Path $env:USERPROFILE ".claude-$name" }
 function Get-CommandFile($command) { return Join-Path $BinDir "$command.cmd" }
-function Test-Command($command) { return ($command -match '^[A-Za-z0-9_][A-Za-z0-9_-]{0,39}$') -and ($command -ne 'claude') }
+function Test-Command($command) { return ($command -match '^[A-Za-z0-9_][A-Za-z0-9_-]{0,39}$') -and ($command -ne 'claude') -and ($command -ne $SelfCommand) }
 function Find-Command($name) {
   if (-not (Test-Path -LiteralPath $BinDir)) { return $null }
   foreach ($item in Get-ChildItem -LiteralPath $BinDir -Filter "*.cmd") {
@@ -111,11 +125,78 @@ function New-Environment($name, $command) {
   Write-Host "La primera vez, $command te pedirá iniciar sesión. Puedes usar la misma"
   Write-Host "cuenta de siempre o una distinta: el ambiente queda aislado igual."
   Write-Host "Tu configuración de siempre (comando claude) no se tocó."
+  Show-PathNotice $file
+}
+
+# Avisa si la terminal todavía no va a encontrar un comando recién creado.
+function Show-PathNotice($file) {
   if (-not (($env:Path -split ';') -contains $BinDir)) {
     Write-Host ""
     Write-Host "Aviso: la carpeta $BinDir no está en tu PATH, así que la terminal todavía no"
     Write-Host "encuentra el comando. Agrégala a tu PATH o ejecuta: $file"
   }
+}
+
+function Get-SelfScript { return Join-Path $BinDir "$SelfCommand.ps1" }
+function Get-SelfWrapper { return Join-Path $BinDir "$SelfCommand.cmd" }
+function Test-SelfFile($file) {
+  return (Test-Path -LiteralPath $file) -and [bool](Select-String -LiteralPath $file -Pattern "^(#|rem) $SelfMark$" -Quiet)
+}
+function Test-SelfInstalled { return (Test-SelfFile (Get-SelfScript)) -and (Test-SelfFile (Get-SelfWrapper)) }
+
+# Deja este script en el equipo como un comando, para usarlo después sin
+# descargarlo de nuevo. Si ya estaba, lo actualiza.
+function Install-Self {
+  $script = Get-SelfScript
+  $wrapper = Get-SelfWrapper
+  foreach ($file in @($script, $wrapper)) {
+    if ((Test-Path -LiteralPath $file) -and -not (Test-SelfFile $file)) {
+      Fail "Ya existe un archivo llamado $([IO.Path]::GetFileName($file)) en $BinDir que no creó este script. No se cambió nada."
+    }
+  }
+  # Si el script se ejecuta desde un archivo, se copia ese archivo. Si llegó
+  # directo desde internet, se descarga.
+  if ($PSCommandPath) {
+    $text = [IO.File]::ReadAllText($PSCommandPath, [Text.Encoding]::UTF8)
+  } else {
+    $text = [string](Invoke-RestMethod -Uri $SelfUrl)
+  }
+  if ($text -notmatch "(?m)^# $SelfMark\r?$") { Fail "Lo descargado no es este script. No se cambió nada." }
+
+  New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
+  # Con la marca de codificación al inicio, para que Windows lea bien los acentos.
+  [IO.File]::WriteAllText($script, $text.TrimStart([char]0xFEFF), (New-Object Text.UTF8Encoding $true))
+  $lines = @(
+    "@echo off",
+    "rem $SelfMark",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0$SelfCommand.ps1`" %*"
+  )
+  Set-Content -LiteralPath $wrapper -Value $lines -Encoding Ascii
+
+  Write-Host ""
+  Write-Host "Listo: este script quedó en tu equipo como el comando $SelfCommand."
+  Write-Host "  $SelfCommand                 pregunta paso a paso"
+  Write-Host "  $SelfCommand -New NOMBRE     crea un ambiente"
+  Write-Host "  $SelfCommand -List           muestra los ambientes"
+  Write-Host "  $SelfCommand -Install        lo actualiza a la última versión"
+  Show-PathNotice $wrapper
+}
+
+function Uninstall-Self {
+  if (-not (Test-SelfInstalled)) {
+    Write-Host "El comando $SelfCommand no está instalado. No se cambió nada."
+    return
+  }
+  Remove-Item -LiteralPath (Get-SelfScript) -Force
+  Remove-Item -LiteralPath (Get-SelfWrapper) -Force
+  Write-Host "Se quitó el comando $SelfCommand. Los ambientes creados siguen como estaban."
+}
+
+# En el modo paso a paso, ofrece dejar el script en el equipo si todavía no está.
+function Show-SelfOffer {
+  if (Test-SelfInstalled) { return }
+  Write-Host ""
+  if (Confirm-Yes "¿Dejo este instalador en tu equipo, como el comando $SelfCommand, para usarlo después?") { Install-Self }
 }
 
 function Show-Environments {
@@ -163,7 +244,11 @@ function Remove-Environment($name) {
   }
 }
 
-if ($List) {
+if ($Install) {
+  Install-Self
+} elseif ($Uninstall) {
+  Uninstall-Self
+} elseif ($List) {
   Show-Environments
 } elseif ($Remove) {
   Remove-Environment $Remove
@@ -179,9 +264,11 @@ if ($List) {
   Write-Host ""
   if (-not (Confirm-Yes "¿Creo un ambiente nuevo?")) {
     Write-Host "No se creó ningún ambiente."
+    Show-SelfOffer
     exit 0
   }
   $name = Read-Host "Nombre del ambiente, en minúsculas y sin espacios (por ejemplo: empresa-a)"
   $command = Read-Host "Comando para abrirlo (deja vacío para usar claude-$name)"
   New-Environment $name $command
+  Show-SelfOffer
 }
