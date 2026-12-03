@@ -57,6 +57,10 @@ ofrece revisar los costos en fuentes oficiales antes de seguir. Luego ve al paso
 Diez preguntas cortas. Avisa que son rápidas y que "No sé" siempre es una respuesta
 válida.
 
+Si la persona trae la idea en un enlace, un documento o una conversación pegada,
+sigue primero `shared/idea-sources.md` del arnés. Después haz solo las preguntas que
+eso no responda, y confirma en una línea las que diste por respondidas.
+
 | N. | Pregunta | Opciones |
 |----|----------|----------|
 | 1 | ¿Qué quieres construir? | Respuesta libre |

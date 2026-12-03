@@ -8,6 +8,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hasHarness } from './config-file.mjs';
 
+// Vale en cualquier carpeta, tenga o no el arnés.
+const SIMPLE =
+  'Con el plugin starter instalado: la persona puede no tener conocimientos técnicos. No le pidas elegir entre skills, comandos o herramientas, ni se los nombres, salvo que pregunte por ellos: elige tú la que corresponde y úsala. Cuando algo falla o falta, no la dejes pensando qué hacer: resuélvelo con lo que tengas disponible y, si necesitas algo de ella, pídele un solo paso concreto, con las instrucciones exactas. Las preguntas se reservan para decisiones que de verdad son suyas.';
+
 try {
   let input = {};
   try {
@@ -46,9 +50,16 @@ try {
         '16. Este proyecto trabaja con una rama por cambio (.claude/git-guide.json). Ningún cambio se guarda directo en la rama principal ni en la de integración: primero se crea la rama del cambio, con nombre en inglés. Unir una rama a su destino se confirma siempre con la persona.',
       );
     }
+    lines.push(SIMPLE);
     const context = lines.join('\n');
     process.stdout.write(
       JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: context } }),
+    );
+  } else {
+    // Sin arnés todavía (una carpeta vacía, una idea nueva): solo cómo hablarle a
+    // la persona, que es justo cuando llega alguien sin experiencia.
+    process.stdout.write(
+      JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: SIMPLE } }),
     );
   }
 } catch {

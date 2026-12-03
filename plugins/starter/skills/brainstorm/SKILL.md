@@ -32,6 +32,10 @@ página. Háblale en lenguaje simple, sin jerga y sin emojis.
 Si la persona no contó su idea todavía, pídesela con sus palabras, sin formato. No
 la interrumpas con preguntas hasta que termine.
 
+Si la idea llega en un enlace, un documento o una conversación pegada, sigue
+`shared/idea-sources.md` del arnés: cómo leerlo y cómo separar lo que la persona ya
+decidió de lo que otro propuso.
+
 Devuélvele la idea en una o dos frases para confirmar que la entendiste.
 
 ## Paso 2. Cuatro preguntas

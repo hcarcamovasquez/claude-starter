@@ -351,7 +351,11 @@ test('al iniciar recuerda el flujo solo en proyectos con arnés', () => {
   assert.match(withHarness.hookSpecificOutput.additionalContext, /starter:work/);
   assert.match(withHarness.hookSpecificOutput.additionalContext, /Tener instalada una guía no es una recomendación/);
   assert.ok(withHarness.hookSpecificOutput.additionalContext.length < 10000);
-  assert.equal(start(mkdtempSync(path.join(tmpdir(), 'guard-'))).stdout, '');
+  assert.match(withHarness.hookSpecificOutput.additionalContext, /No le pidas elegir entre skills/);
+  // Sin arnés solo dice cómo hablarle a la persona, no las reglas de trabajo.
+  const without = JSON.parse(start(mkdtempSync(path.join(tmpdir(), 'guard-'))).stdout).hookSpecificOutput.additionalContext;
+  assert.match(without, /No le pidas elegir entre skills/);
+  assert.doesNotMatch(without, /starter:work/);
 });
 
 // ---------- Niveles y archivos liberados ----------

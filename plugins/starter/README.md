@@ -36,6 +36,7 @@ que necesitas con tus palabras. No hace falta recordar nombres de skills.
 | Guardar una contraseña o una clave | "necesito guardar una clave" | `secrets` |
 | Ordenar los documentos del proyecto | "actualiza las notas del proyecto" | `notes` |
 | Resolver algo en un sitio web | "entra a este sitio y..." | `browser-task` |
+| Que lea un enlace que no carga | Se usa sola cuando un enlace llega vacío | `read-link` |
 | Mejorar el arnés | "revisa qué se puede mejorar" | `improve` |
 | Crear una pieza nueva de Claude Code | "crea una skill para..." | `build-piece` |
 
