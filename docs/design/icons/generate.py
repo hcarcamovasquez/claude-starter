@@ -6,6 +6,8 @@ G={
  'starter': '<path d="M36 20 H22 V80 H36" {S} stroke="{c}" stroke-width="10"/><path d="M64 20 H78 V80 H64" {S} stroke="{c}" stroke-width="10"/><circle cx="50" cy="50" r="11" fill="{c}"/>',
  # Una rama que sale del tronco y vuelve.
  'git-guide': '<path d="M32 22 V78" {S} stroke="{c}" stroke-width="9"/><path d="M32 40 C32 54 68 46 68 60" {S} stroke="{c}" stroke-width="9"/><circle cx="32" cy="22" r="9" fill="{c}"/><circle cx="32" cy="78" r="9" fill="{c}"/><circle cx="68" cy="62" r="9" fill="{c}"/>',
+ # Una caja grande que contiene tres más chicas: varias piezas en un mismo lugar.
+ 'monorepo-guide': '<rect x="14" y="14" width="72" height="72" rx="10" {S} stroke="{c}" stroke-width="8"/><rect x="28" y="28" width="19" height="19" rx="3" fill="{c}"/><rect x="53" y="28" width="19" height="19" rx="3" fill="{c}"/><rect x="28" y="53" width="44" height="19" rx="3" fill="{c}"/>',
  # Una nube con una red de puntos unidos: piezas repartidas que trabajan juntas.
  'cloudflare-guide': '<path d="M28 72 C14 72 10 54 24 50 C22 34 44 26 52 40 C64 30 84 40 78 56 C92 58 90 72 76 72 Z" {S} stroke="{c}" stroke-width="8"/><circle cx="38" cy="58" r="5" fill="{c}"/><circle cx="52" cy="52" r="5" fill="{c}"/><circle cx="66" cy="60" r="5" fill="{c}"/><path d="M38 58 L52 52 L66 60" {S} stroke="{c}" stroke-width="3"/>',
  # Un círculo y un cuadrado: forma y proporción.
@@ -23,7 +25,7 @@ G={
  # Comillas: las palabras.
  'working-words': '<path d="M20 60 C20 42 28 32 42 28 L44 36 C36 40 34 46 34 50 H44 V72 H20 Z" fill="{c}"/><path d="M56 60 C56 42 64 32 78 28 L80 36 C72 40 70 46 70 50 H80 V72 H56 Z" fill="{c}"/>',
 }
-COLORS={'starter':'#17494d','cloudflare-guide':'#3d5a6c','git-guide':'#7a2e3a','design-guide':'#c98a1b','web-structure':'#2f5d8a','seo-guide':'#4a7a3a','usage-band':'#6b5b3e','harness-commands':'#2b2b33','work-sounds':'#b0456b','working-words':'#d52b1e'}
+COLORS={'starter':'#17494d','monorepo-guide':'#5b4a7a','cloudflare-guide':'#3d5a6c','git-guide':'#7a2e3a','design-guide':'#c98a1b','web-structure':'#2f5d8a','seo-guide':'#4a7a3a','usage-band':'#6b5b3e','harness-commands':'#2b2b33','work-sounds':'#b0456b','working-words':'#d52b1e'}
 def svg(name, direction):
     if direction=='a':
         bg, fg = COLORS[name], '#f6f3ee'

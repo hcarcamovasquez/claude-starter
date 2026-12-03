@@ -54,6 +54,11 @@
       "name": "cloudflare-guide",
       "source": "./plugins/cloudflare-guide",
       "description": "Guía para construir sobre Cloudflare cuando el proyecto ya lo usa o la persona lo eligió: qué pieza usar, dónde guardar cada dato, Durable Objects, nombres, costos y publicación"
+    },
+    {
+      "name": "monorepo-guide",
+      "source": "./plugins/monorepo-guide",
+      "description": "Guía para ordenar un proyecto con varias aplicaciones y paquetes en un mismo repositorio, cuando ya trabaja así o la persona lo eligió: apps, packages, nombres, bases de datos, migraciones y pruebas"
     }
   ]
 }

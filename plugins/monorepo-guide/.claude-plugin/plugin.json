@@ -1,0 +1,8 @@
+{
+  "name": "monorepo-guide",
+  "description": "Guía para ordenar un proyecto con varias aplicaciones y paquetes en un mismo repositorio, cuando el proyecto ya trabaja así o la persona lo eligió: qué va en apps y qué en packages, nombres, bases de datos, migraciones y pruebas, con una comprobación de la estructura",
+  "author": {
+    "name": "hcarcamovasquez"
+  },
+  "license": "MIT"
+}
