@@ -22,5 +22,6 @@
   "publishCommands": [],
   "spendCommands": [],
   "buildCommands": [],
-  "rootEntries": []
+  "rootEntries": [],
+  "ignoredGuides": []
 }

@@ -106,6 +106,10 @@ Si el proyecto tiene base de incidencias, el trabajo parte de una incidencia: us
 la que ya exista o crea una nueva, y escribe el plan en ella. Si no tiene base de
 incidencias, el plan queda en la conversación.
 
+Si el cambio toca una tecnología que tiene guía instalada y el proyecto la usa,
+sigue `${CLAUDE_PLUGIN_ROOT}/shared/guides.md`: planifica con la skill de esa guía
+antes de escribir el plan.
+
 El plan se escribe en la sección "Plan" de la incidencia antes de empezar, no solo
 en la conversación: una incidencia en curso sin plan escrito no pasa la
 comprobación de las notas. Di en el plan qué requerimientos cubre.

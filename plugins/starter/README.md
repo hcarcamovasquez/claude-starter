@@ -212,6 +212,7 @@ Para quien quiera usarlos directo. Todos están en [`scripts/`](scripts).
 | `guard.mjs` | Revisa cada acción antes de que ocurra |
 | `browser-actions.mjs` | Decide qué acciones de navegador cambian algo en una página |
 | `run-checks.mjs` | Corre las comprobaciones del proyecto |
+| `guides.mjs` | Encuentra las guías instaladas que le sirven al proyecto |
 | `structure-check.mjs` | Revisa que en la raíz solo esté lo que la estructura aprobada permite |
 | `doctor.mjs` | Diagnostica el estado del proyecto sin cambiar nada |
 | `notes.mjs` | Comprueba el formato de las notas y convierte las antiguas |

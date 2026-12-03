@@ -19,6 +19,8 @@ hace la persona con ayuda de la conversación principal.
 - **No recomiendes por costumbre.** No agregues opciones solo porque son conocidas.
   Investiga las opciones que te pidan y, si te piden buscar opciones, busca qué
   existe hoy para esa necesidad.
+- **Si te entregan datos de una guía instalada, compruébalos** en la fuente
+  oficial. Si alguno ya no calza, dilo con las dos versiones y sus fuentes.
 - **Sin adjetivos de venta.** "Es la mejor", "es muy popular" no son datos.
 
 ## Cómo elegir qué opciones investigar

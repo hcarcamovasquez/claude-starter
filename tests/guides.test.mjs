@@ -1,0 +1,52 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { installedGuides, missingGuideChecks } from '../plugins/starter/scripts/guides.mjs';
+
+const SCRIPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../plugins/starter/scripts');
+
+function project(files) {
+  const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'gd-')));
+  for (const [name, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    writeFileSync(path.join(dir, name), typeof content === 'string' ? content : JSON.stringify(content));
+  }
+  return dir;
+}
+const names = (list) => list.map((g) => g.name).sort();
+
+test('guías: encuentra las del catálogo que dicen cuándo aplican', () => {
+  assert.deepEqual(names(installedGuides()), ['cloudflare-guide', 'monorepo-guide']);
+});
+
+test('guías: una guía aplica solo si el proyecto ya usa esa tecnología', () => {
+  assert.deepEqual(names(missingGuideChecks(project({ 'index.html': '' }), [])), []);
+  assert.deepEqual(names(missingGuideChecks(project({ 'apps/api/wrangler.jsonc': '{}' , 'apps/api/x.ts': '' }), [])), ['cloudflare-guide', 'monorepo-guide']);
+  assert.deepEqual(names(missingGuideChecks(project({ 'wrangler.toml': '' }), [])), ['cloudflare-guide']);
+  // Lo que está en dependencias no cuenta.
+  assert.deepEqual(names(missingGuideChecks(project({ 'node_modules/x/wrangler.json': '{}' }), [])), []);
+});
+
+test('guías: no avisa si la comprobación ya está registrada o la guía se dejó de lado', () => {
+  const dir = project({ 'wrangler.jsonc': '{}', 'pnpm-workspace.yaml': '' });
+  const checks = [{ name: 'Cloudflare', command: 'node "{{plugin:cloudflare-guide}}/scripts/config-check.mjs"' }];
+  assert.deepEqual(names(missingGuideChecks(dir, checks)), ['monorepo-guide']);
+  assert.deepEqual(names(missingGuideChecks(dir, checks, ['monorepo-guide'])), []);
+});
+
+test('guías: al correr las comprobaciones se avisa de la guía que falta, sin fallar', () => {
+  const guard = (extra) => ({ checks: [{ name: 'Nada', command: 'node -e ""' }], ...extra });
+  const run = (dir) => spawnSync('node', [path.join(SCRIPTS, 'run-checks.mjs'), dir], { encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: '' } });
+  const missing = run(project({ 'apps/api/wrangler.jsonc': '{}', '.claude/starter-guard.json': guard({}) }));
+  assert.equal(missing.status, 0);
+  assert.match(missing.stdout, /usa Cloudflare y la guía cloudflare-guide está instalada, pero su comprobación no está registrada/);
+  assert.match(missing.stdout, /guía monorepo-guide/);
+  const ignored = run(project({ 'apps/api/wrangler.jsonc': '{}', '.claude/starter-guard.json': guard({ ignoredGuides: ['cloudflare-guide', 'monorepo-guide'] }) }));
+  assert.doesNotMatch(ignored.stdout, /Aviso/);
+  const plain = run(project({ 'index.html': '', '.claude/starter-guard.json': guard({}) }));
+  assert.doesNotMatch(plain.stdout, /Aviso/);
+});

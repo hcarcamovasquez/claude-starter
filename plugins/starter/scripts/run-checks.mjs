@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { loadConfig } from './config-file.mjs';
 import { writeStamp } from './checks-state.mjs';
+import { missingGuideChecks } from './guides.mjs';
 
 const STARTER_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 
@@ -38,7 +39,19 @@ const projectDir = path.resolve(process.argv[2] || process.env.CLAUDE_PROJECT_DI
 const { config, warnings } = loadConfig(projectDir);
 for (const warning of warnings) console.error(`Aviso: ${warning}`);
 
+// Guías instaladas que le sirven al proyecto y no tienen su comprobación aquí.
+function guideNotes() {
+  try {
+    for (const guide of missingGuideChecks(projectDir, config.checks, config.ignoredGuides)) {
+      console.log(`Aviso: este proyecto usa ${guide.label} y la guía ${guide.name} está instalada, pero su comprobación no está registrada. Se agrega con: node "{{plugin:${guide.name}}}/${guide.check}". Si el proyecto no va a seguir esa guía, anótala en ignoredGuides.`);
+    }
+  } catch {
+    // Un problema al buscar guías no detiene las comprobaciones.
+  }
+}
+
 if (config.checks.length === 0) {
+  guideNotes();
   console.log('Este proyecto no tiene comprobaciones configuradas.');
   process.exit(0);
 }
@@ -64,6 +77,7 @@ for (const check of config.checks) {
 }
 
 writeStamp(projectDir, failed);
+guideNotes();
 console.log('');
 console.log(
   failed.length === 0

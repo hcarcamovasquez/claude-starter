@@ -46,6 +46,8 @@ export const DEFAULT_CONFIG = {
   buildCommands: [],
   // Lo que puede haber en la raíz del proyecto, según la estructura aprobada.
   rootEntries: [],
+  // Guías instaladas que este proyecto decidió no seguir.
+  ignoredGuides: [],
 };
 
 const MESSAGES = {
@@ -166,6 +168,7 @@ const LIST_KEYS = [
   'spendCommands',
   'buildCommands',
   'rootEntries',
+  'ignoredGuides',
 ];
 
 // ---------- Archivos de secretos ----------

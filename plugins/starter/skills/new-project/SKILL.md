@@ -79,6 +79,10 @@ Sigue el procedimiento de `${CLAUDE_PLUGIN_ROOT}/shared/compare-options.md`, pas
 1 a 4. Aquí cada opción es un "camino": un conjunto de tecnologías y servicios que
 cubre todo lo que el proyecto necesita. Llámalos "Camino A", "Camino B" y "Camino C".
 
+Si la persona ya eligió una tecnología que tiene guía instalada, sigue
+`${CLAUDE_PLUGIN_ROOT}/shared/guides.md`: lee los datos de esa guía y dáselos al
+investigador como punto de partida.
+
 Dale al subagente `researcher` la definición aprobada como contexto. Compara solo
 lo que la persona no haya elegido ya.
 
@@ -102,6 +106,12 @@ costos, las fuentes con fecha y las señales para revisarla. Agrega su línea al
 índice. Si el camino incluye servicios pagados, agrega a
 `.claude/starter-guard.json`, en `spendCommands`, los comandos que crean o amplían
 recursos con costo, y explica en simple qué quedó protegido.
+
+**Prepara las guías que correspondan.** Con las tecnologías ya elegidas, usa la
+skill de preparación de cada guía instalada que aplique, como indica
+`${CLAUDE_PLUGIN_ROOT}/shared/guides.md`. Ahí se acuerdan los nombres y las
+prácticas que el proyecto va a seguir, y queda registrada la comprobación de cada
+guía. Hazlo antes de mostrar la estructura, porque la guía dice cómo armarla.
 
 Después muestra, antes de crear nada:
 
