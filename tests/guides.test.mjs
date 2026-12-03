@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { installedGuides, missingGuideChecks } from '../plugins/starter/scripts/guides.mjs';
+import { installedGuides, missingGuideChecks, installedPluginDir } from '../plugins/starter/scripts/guides.mjs';
 
 const SCRIPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../plugins/starter/scripts');
 
@@ -63,4 +63,21 @@ test('guías: al iniciar la sesión, una guía sin preparar es un pendiente hast
   const ignored = start(project({ 'wrangler.jsonc': '{}', '.claude/starter-guard.json': guard({ ignoredGuides: ['cloudflare-guide'] }) }));
   assert.doesNotMatch(ignored, /PENDIENTE DE GUÍAS/);
   assert.doesNotMatch(start(project({ 'index.html': '', '.claude/starter-guard.json': guard({}) })), /PENDIENTE DE GUÍAS/);
+});
+
+test('guías: de un plugin instalado se usa la versión en uso, no la más reciente por fecha', () => {
+  const base = project({
+    'plugins/cache/m/starter/bbb/.claude-plugin/plugin.json': {},
+    'plugins/cache/m/guia/aaa/.claude-plugin/plugin.json': {},
+    'plugins/cache/m/guia/bbb/.claude-plugin/plugin.json': {},
+    'plugins/cache/m/guia/ccc/.claude-plugin/plugin.json': {},
+  });
+  const cache = path.join(base, 'plugins/cache/m');
+  const starter = path.join(cache, 'starter/bbb');
+  // Sin registro: la misma versión que el arnés, aunque otra carpeta sea más nueva.
+  assert.equal(installedPluginDir('guia', starter), path.join(cache, 'guia/bbb'));
+  // Con registro: manda lo que dice Claude Code.
+  writeFileSync(path.join(base, 'plugins/installed_plugins.json'), JSON.stringify({ plugins: { 'guia@m': [{ installPath: path.join(cache, 'guia/aaa') }] } }));
+  assert.equal(installedPluginDir('guia', starter), path.join(cache, 'guia/aaa'));
+  assert.equal(installedPluginDir('otra', starter), null);
 });

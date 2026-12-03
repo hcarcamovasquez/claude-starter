@@ -6,12 +6,12 @@
 // Uso: node run-checks.mjs [carpeta del proyecto]
 
 import { fileURLToPath } from 'node:url';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { loadConfig } from './config-file.mjs';
 import { writeStamp } from './checks-state.mjs';
-import { missingGuideChecks } from './guides.mjs';
+import { missingGuideChecks, installedPluginDir } from './guides.mjs';
 
 const STARTER_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 
@@ -22,16 +22,8 @@ const STARTER_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/
 function pluginRoot(name) {
   const beside = path.join(STARTER_ROOT, '..', name);
   if (existsSync(path.join(beside, '.claude-plugin'))) return path.resolve(beside);
-  const installed = path.join(STARTER_ROOT, '..', '..', name);
-  try {
-    const versions = readdirSync(installed)
-      .map((dir) => path.join(installed, dir))
-      .filter((dir) => existsSync(path.join(dir, '.claude-plugin')))
-      .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
-    if (versions.length > 0) return path.resolve(versions[0]);
-  } catch {
-    // No está instalado.
-  }
+  const installed = installedPluginDir(name);
+  if (installed) return installed;
   return path.join(STARTER_ROOT, '..', `plugin-no-instalado-${name}`);
 }
 

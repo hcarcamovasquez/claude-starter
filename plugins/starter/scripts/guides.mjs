@@ -15,6 +15,37 @@ import path from 'node:path';
 const STARTER_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 const SKIP = new Set(['node_modules', 'dist', 'build', '.git']);
 
+// La carpeta de la versión en uso de un plugin instalado. Las versiones viejas
+// quedan en el equipo, así que no basta con tomar la más reciente por fecha:
+// primero el registro de Claude Code, después la misma versión que el arnés.
+export function installedPluginDir(name, starterRoot = STARTER_ROOT) {
+  const cache = path.join(starterRoot, '..', '..');
+  const own = path.join(cache, name);
+  const valid = (dir) => typeof dir === 'string' && existsSync(path.join(dir, '.claude-plugin'));
+  try {
+    const registry = JSON.parse(readFileSync(path.join(cache, '..', '..', 'installed_plugins.json'), 'utf8'));
+    const entries = Object.entries(registry.plugins ?? registry)
+      .filter(([key]) => key.split('@')[0] === name)
+      .flatMap(([, value]) => (Array.isArray(value) ? value : [value]));
+    const inCache = entries.map((e) => e?.installPath).filter((dir) => valid(dir) && path.resolve(dir).startsWith(path.resolve(own)));
+    if (inCache.length > 0) return path.resolve(inCache[0]);
+  } catch {
+    // Sin registro legible: se sigue con lo que hay en disco.
+  }
+  const same = path.join(own, path.basename(starterRoot));
+  if (valid(same)) return same;
+  try {
+    const versions = readdirSync(own)
+      .map((dir) => path.join(own, dir))
+      .filter(valid)
+      .sort((x, y) => statSync(y).mtimeMs - statSync(x).mtimeMs);
+    if (versions.length > 0) return path.resolve(versions[0]);
+  } catch {
+    // No está instalado.
+  }
+  return null;
+}
+
 function readGuide(dir, name) {
   try {
     const guide = JSON.parse(readFileSync(path.join(dir, 'guide.json'), 'utf8'));
@@ -46,11 +77,8 @@ export function installedGuides(starterRoot = STARTER_ROOT) {
   const installed = path.join(starterRoot, '..', '..');
   for (const name of list(installed)) {
     if (found.has(name)) continue;
-    const versions = list(path.join(installed, name))
-      .map((v) => path.join(installed, name, v))
-      .filter((dir) => existsSync(path.join(dir, 'guide.json')))
-      .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
-    const guide = versions.length > 0 ? readGuide(versions[0], name) : null;
+    const dir = installedPluginDir(name, starterRoot);
+    const guide = dir ? readGuide(dir, name) : null;
     if (guide) found.set(name, guide);
   }
   return [...found.values()];
