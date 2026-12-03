@@ -563,3 +563,26 @@ test('escribir archivos: un bloque de programa dentro de un comando recibe un re
   assert.equal(writesWithBlock("node - <<'EOF'\nconsole.log(1)\nEOF"), false);
   assert.equal(writesWithBlock("python3 - <<'EOF'\nimport json\nd=json.load(open('a'))\nprint(d)\nprint(1)\nprint(2)\nEOF"), false);
 });
+
+test('publicar y gastar: pedir la ayuda de una herramienta no pregunta', () => {
+  const config = mergeConfig({ spendCommands: ['wrangler d1 create'] }).config ?? mergeConfig({ spendCommands: ['wrangler d1 create'] });
+  const ask = (command) => evaluate({ tool_name: 'Bash', tool_input: { command } }, config, {}).decision;
+  assert.equal(ask('npx wrangler deploy --help 2>&1 | grep -iE "provision|--env" ; npx wrangler d1 create --help 2>&1 | grep -i location'), 'allow');
+  assert.equal(ask('npx wrangler d1 create atenda-db-main'), 'ask');
+  assert.equal(ask('npx wrangler deploy --env qa'), 'ask');
+  assert.equal(ask('npx wrangler deploy --message "--help"'), 'ask');
+});
+
+test('publicar y gastar: la palabra dentro de un texto que el comando escribe no pregunta', () => {
+  const merged = mergeConfig({ spendCommands: ['wrangler d1 create'] });
+  const config = merged.config ?? merged;
+  const ask = (command) => evaluate({ tool_name: 'Bash', tool_input: { command } }, config, {}).decision;
+  const plan = "python3 - <<'EOF'\np='docs/issues/0012.md'\ns=open(p).read()\ns=s.replace('x','2. Crear las bases con wrangler d1 create\\n4. wrangler deploy --env qa')\nopen(p,'w').write(s)\nEOF\ngrep -n status docs/issues/0012.md";
+  assert.equal(ask(plan), 'allow');
+  assert.equal(ask("cat > nota.md <<EOF\nwrangler d1 create atenda-db\nEOF"), 'allow');
+  // Si el comando lo hace de verdad, pregunta, esté antes o después del bloque.
+  assert.equal(ask(plan + '\nnpx wrangler d1 create atenda-db-qa'), 'ask');
+  // Un bloque entregado a un intérprete de comandos sí se ejecuta.
+  assert.equal(ask("bash <<'EOF'\nnpx wrangler d1 create atenda-db-qa\nEOF"), 'ask');
+  assert.equal(ask("cat <<'EOF' | sh\nwrangler deploy\nEOF"), 'ask');
+});

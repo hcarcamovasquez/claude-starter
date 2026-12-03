@@ -377,7 +377,15 @@ function isDangerousTarget(target) {
 }
 
 // where: la carpeta a la que el comando se movió antes con cd, si se sabe.
+// Pedir la ayuda de una herramienta (--help) solo muestra texto: no publica ni
+// crea nada, aunque el comando nombre "deploy" o cree recursos.
 function checkSegment(segment, config, where = '') {
+  const found = inspectSegment(segment, config, where);
+  const onlyHelp = stripPrefix(tokenize(segment)).some((t) => !t.quoted && t.text === '--help');
+  return onlyHelp ? found.filter((f) => f.rule !== 'publish' && f.rule !== 'spend') : found;
+}
+
+function inspectSegment(segment, config, where = '') {
   const found = [];
   const tokens = stripPrefix(tokenize(segment));
   if (tokens.length === 0) return found;
@@ -654,6 +662,24 @@ function toDecision(best) {
 // el mod que pregunta.
 export { browserWrite };
 
+// Quita el texto que va dentro de un bloque (<<EOF ... EOF) cuando ese bloque
+// es contenido para un programa o un archivo, no comandos. Un bloque que se
+// entrega a un intérprete de comandos (sh, bash...) se deja: eso sí se ejecuta.
+export function withoutBlocks(command) {
+  const out = [];
+  let closing = null;
+  for (const line of String(command).split('\n')) {
+    if (closing !== null) {
+      if (line.trim() === closing) closing = null;
+      continue;
+    }
+    out.push(line);
+    const open = line.match(/<<-?\s*(['"]?)([A-Za-z_][\w]*)\1/);
+    if (open && !/(^|[\s|;&(])(sh|bash|zsh|ksh|dash|fish|pwsh|powershell)(\s|$)/.test(line)) closing = open[2];
+  }
+  return out.join('\n');
+}
+
 export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
   const tool = input?.tool_name;
   const toolInput = input?.tool_input ?? {};
@@ -671,6 +697,14 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
         continue;
       }
       findings.push(...checkSegment(segment, config, where));
+    }
+    // Publicar y gastar cuentan solo si el comando lo hace de verdad, no si la
+    // palabra aparece en un texto que el comando escribe (un plan, una nota).
+    const plain = withoutBlocks(command);
+    if (plain !== command) {
+      const executed = splitSegments(plain).flatMap((segment) => checkSegment(segment, config, ''));
+      const stays = (f) => (f.rule !== 'publish' && f.rule !== 'spend') || executed.some((e) => e.rule === f.rule);
+      findings.splice(0, findings.length, ...findings.filter(stays));
     }
     if (config.checks.length > 0 && isCommit(command)) {
       const state = context.checksState ?? { status: 'missing' };
