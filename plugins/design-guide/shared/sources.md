@@ -29,7 +29,6 @@ vuelve a la fuente: estos patrones cambian con cada generación de modelos.
 |--------|-----------|
 | Vercel, Web Interface Guidelines: https://vercel.com/design/guidelines | Una lista de decisiones de calidad de interfaz. No habla de IA |
 | W3C, pautas de accesibilidad WCAG 2.2: https://www.w3.org/WAI/WCAG22/Understanding/ | Las medidas de `accessibility.md` |
-| Galería de plantillas de Framer: https://www.framer.com/marketplace/templates/ | El estudio de `quality-patterns.md` |
 
 ## Lo que no se encontró
 

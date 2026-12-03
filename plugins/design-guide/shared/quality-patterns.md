@@ -1,9 +1,9 @@
 # Lo que se repite en las páginas de calidad
 
-Observaciones de un estudio de siete plantillas de la galería de Framer
-(https://www.framer.com/marketplace/templates/, vistas el 2026-12-02): portafolios,
-restaurantes, una de consultoría y una de producto digital. Seis se miraron en el
-navegador, con capturas y midiendo su código.
+Observaciones de un estudio de siete plantillas comerciales de sitios web
+(vistas el 2026-12-02): portafolios, restaurantes, una de consultoría y una de
+producto digital. Seis se miraron en el navegador, con capturas y midiendo su
+código.
 
 Cómo leer esto: son patrones que se repiten en esas páginas, no reglas. Sirven
 para proponer direcciones y para revisar, nunca para copiar una plantilla. Las
