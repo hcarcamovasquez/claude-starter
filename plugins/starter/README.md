@@ -1,0 +1,179 @@
+# starter
+
+El arnés de trabajo para Claude Code. Acompaña a construir cualquier tipo de
+aplicación, paso a paso y en lenguaje simple, y pone protecciones para que no se
+pierda trabajo, no se publique por error y no se expongan contraseñas.
+
+Sirve igual para quien no sabe programar y para quien sí: cada persona elige
+cuánto quiere que le expliquen y cuánto quiere que Claude haga solo. No depende de
+ninguna tecnología.
+
+## Instalar
+
+```
+/plugin install starter --marketplace hcarcamovasquez/claude-starter
+```
+
+Las protecciones necesitan Node.js. Sin Node.js las skills funcionan, pero las
+protecciones no se activan.
+
+## Empezar
+
+Abre Claude Code en la carpeta de tu proyecto, o en una carpeta vacía, y pide lo
+que necesitas con tus palabras. No hace falta recordar nombres de skills.
+
+| Si quieres... | Di algo como... | Skill |
+|---------------|-----------------|-------|
+| Ajustar el arnés a tu gusto | "configura el arnés" | `setup` |
+| Pensar una idea antes de que exista un proyecto | "tengo una idea, ayúdame a pensarla" | `brainstorm` |
+| Empezar un proyecto desde cero | "quiero crear un proyecto nuevo" | `new-project` |
+| Usar el arnés en un proyecto que ya existe | "adopta este proyecto" | `adopt-project` |
+| Hacer un cambio | "quiero agregar..." o "arregla..." | `work` |
+| Pedir ayuda cuando algo no funciona | "ayuda, algo no funciona" | `help` |
+| Elegir entre opciones | "¿qué me conviene usar para...?" | `decide` |
+| Anotar algo pendiente o roto | "anota que falta..." | `issue` |
+| Ver o cambiar las protecciones | "muéstrame las protecciones" | `rules` |
+| Guardar una contraseña o una clave | "necesito guardar una clave" | `secrets` |
+| Ordenar los documentos del proyecto | "actualiza las notas del proyecto" | `notes` |
+| Resolver algo en un sitio web | "entra a este sitio y..." | `browser-task` |
+| Mejorar el arnés | "revisa qué se puede mejorar" | `improve` |
+| Crear una pieza nueva de Claude Code | "crea una skill para..." | `build-piece` |
+
+## Cómo trabaja
+
+Cada cambio sigue el mismo flujo, más corto o más largo según su tamaño:
+
+1. **Entender** el pedido y buscar lo que ya existe.
+2. **Medir** si es pequeño, mediano o grande.
+3. **Asegurar la vuelta atrás** con un punto de guardado.
+4. **Planificar** y mostrar el plan antes de tocar nada.
+5. **Hacer** el trabajo.
+6. **Comprobar** de verdad: correr las pruebas y echar a andar el proyecto.
+7. **Segunda mirada** de un subagente que no hizo el cambio.
+8. **Guardar** el avance.
+9. **Dejar registro** de lo decidido.
+
+Trae cuatro subagentes para repartir el trabajo sin llenar la conversación:
+
+| Subagente | Qué hace |
+|-----------|----------|
+| `explorer` | Lee el proyecto y resume, sin cambiar nada |
+| `researcher` | Busca opciones en fuentes oficiales y devuelve hechos con su fuente y fecha |
+| `implementer` | Ejecuta un plan ya aprobado |
+| `reviewer` | Revisa un cambio hecho y busca errores; solo informa |
+
+## Las protecciones
+
+Antes de cada acción de Claude, un programa del arnés la revisa. Si la acción toca
+una de estas cosas, pide confirmación o la bloquea. Nunca aprueba nada por su
+cuenta, y si el programa falla, pide confirmación.
+
+| Protección | Cuándo actúa | De entrada |
+|------------|--------------|------------|
+| `data-loss` | Un comando que puede borrar o perder datos o trabajo | Pregunta |
+| `publish` | Publicar o tocar producción | Pregunta |
+| `secrets` | Leer un archivo de contraseñas o claves | Bloquea |
+| `spend` | Algo que gasta dinero | Pregunta |
+| `guard-config` | Cambiar las propias protecciones | Pregunta |
+| `harness-files` | Cambiar los archivos del arnés en el proyecto | Pregunta |
+| `checks` | Guardar sin que pasen las comprobaciones | Pregunta |
+| `main-branch` | Guardar directo en una rama protegida | Pregunta, si el proyecto declara ramas protegidas |
+| `agent-work` | Cerrar un cambio con trabajo de agentes sin reunir | Pregunta, si hay ramas de agentes pendientes |
+| `browser` | Actuar en un sitio web con las herramientas de navegador | Apagada |
+
+Cada una se puede dejar en preguntar, bloquear o permitir. Cambiar una protección
+también pide confirmación. Se piden con la skill `rules`.
+
+Un límite conocido: en las herramientas de navegador, Claude Code respeta el
+bloqueo pero no la pregunta. Por eso `browser` viene apagada y solo sirve para
+bloquear.
+
+### Dos niveles
+
+| Qué | Proyecto: todos los que trabajen aquí | Local: solo yo, solo aquí |
+|-----|---------------------------------------|---------------------------|
+| Permisos | `.claude/settings.json` | `.claude/settings.local.json` |
+| Protecciones y comprobaciones | `.claude/starter-guard.json` | `.claude/starter-guard.local.json` |
+| Registro de reglas | `docs/rules.md` | No se registra |
+
+El nivel Local se aplica encima del nivel Proyecto y no va al control de versiones.
+
+### Toda regla tiene un mecanismo
+
+Una regla escrita en un archivo de instrucciones depende de que alguien la lea. En
+el arnés cada regla tiene algo que la hace cumplir, del más fuerte al más débil:
+
+1. **Permiso:** no se puede saltar.
+2. **Protección:** bloquea o pide confirmación antes de actuar.
+3. **Comprobación:** un programa revisa el proyecto y falla si no se cumple.
+4. **Orientación:** solo texto, cuando nada de lo anterior sirve.
+
+## Las comprobaciones
+
+Son los programas del proyecto que revisan el trabajo: sus pruebas, su
+construcción, lo que cada proyecto tenga. Se registran en `checks` de
+`.claude/starter-guard.json` y corren antes de cada punto de guardado.
+
+Una comprobación que usa un programa del arnés se escribe con `{{starter}}`, y una
+que usa un programa de otra guía del catálogo con `{{plugin:nombre}}`. Así funciona
+en cualquier equipo, sin rutas fijas.
+
+## Contraseñas y claves
+
+- Toda contraseña o clave es un secreto y va fuera del proyecto.
+- Claude nunca elige ni escribe el valor: lo pone la persona.
+- Los comandos que necesitan un secreto se ejecutan con un programa que se lo
+  entrega sin que pase por la conversación y lo tapa si aparece en la salida.
+- Se guardan en un archivo aparte o en el llavero del sistema.
+
+## Lo que crea en un proyecto
+
+Solo lo que la persona acepta, y nunca reemplaza un archivo sin mostrar la
+diferencia.
+
+| Archivo o carpeta | Para qué |
+|-------------------|----------|
+| `CLAUDE.md` | Lo esencial del proyecto y un mapa de dónde buscar. Corto, sin reglas |
+| `.claude/starter-guard.json` | Las protecciones y las comprobaciones |
+| `.claude/settings.json` | Los permisos de base |
+| `docs/rules.md` | El registro de las reglas, cada una con su mecanismo |
+| `docs/knowledge/` | Las decisiones y lo aprendido, con su porqué |
+| `docs/issues/` | Lo que hay que atender: requerimientos, errores, vulnerabilidades |
+
+Los documentos de `docs/` son notas con un bloque de propiedades y enlaces entre
+sí, fáciles de buscar con cualquier aplicación de notas.
+
+## Principios de código
+
+Todo el código sigue los principios SOLID, explicados en simple en
+[`shared/code-principles.md`](shared/code-principles.md): primero se decide la
+estructura y después se escribe, se busca antes de crear, y una variante se
+construye sobre la pieza base en vez de copiarla. Se revisan en el plan y en la
+segunda mirada.
+
+## Los programas
+
+Para quien quiera usarlos directo. Todos están en [`scripts/`](scripts).
+
+| Programa | Qué hace |
+|----------|----------|
+| `guard.mjs` | Revisa cada acción antes de que ocurra |
+| `run-checks.mjs` | Corre las comprobaciones del proyecto |
+| `doctor.mjs` | Diagnostica el estado del proyecto sin cambiar nada |
+| `notes.mjs` | Comprueba el formato de las notas y convierte las antiguas |
+| `with-secrets.mjs` | Ejecuta un comando entregándole los secretos |
+| `fallback/with-secrets.sh` y `.ps1` | Lo mismo, para un equipo sin Node.js |
+
+## Qué no hace
+
+- No aprueba acciones por su cuenta.
+- No elige tecnologías por la persona.
+- No lee ni escribe contraseñas.
+- No publica ni guarda sin que se lo pidan, salvo que la persona haya elegido que
+  avance sola, y aun así publicar siempre se confirma.
+
+## Estado
+
+Probado en uso real en macOS. Falta probar el programa de secretos para Windows,
+el llavero del sistema, `adopt-project` de principio a fin y `browser-task` en un
+sitio ajeno.
