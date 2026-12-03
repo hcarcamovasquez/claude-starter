@@ -168,8 +168,22 @@ Sin probar todavía:
 - De la guía de git: `gather`, `release`, `learn`, `rescue` y lo que usa GitHub.
 - `adopt-project` de principio a fin, y `browser-task` en un sitio ajeno.
 
-Si algo falla, abre una incidencia en
-[GitHub](https://github.com/hcarcamovasquez/claude-starter/issues).
+## Participar
+
+- ¿Algo falla o tienes una idea? Abre una
+  [incidencia](https://github.com/hcarcamovasquez/claude-starter/issues/new/choose).
+- ¿Quieres proponer un cambio? Lee [cómo contribuir](CONTRIBUTING.md).
+- ¿Encontraste un problema de seguridad? Sigue [SECURITY.md](SECURITY.md).
+- Todos los espacios del proyecto siguen el [código de conducta](CODE_OF_CONDUCT.md).
+
+## Apoyar el proyecto
+
+Es gratis y lo seguirá siendo. Si te sirvió y quieres apoyarlo, puedes invitarme un
+café: [buymeacoffee.com/hcarcamovasquez](https://buymeacoffee.com/hcarcamovasquez)
+
+<a href="https://buymeacoffee.com/hcarcamovasquez">
+  <img src=".github/assets/buymeacoffee-qr.png" alt="Código QR para invitar un café en buymeacoffee.com/hcarcamovasquez" width="180">
+</a>
 
 ## Por dentro
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Problema de seguridad
+    url: https://github.com/hcarcamovasquez/claude-starter/security/advisories/new
+    about: Una protección que se puede saltar o un secreto expuesto. Se avisa en privado, no en una incidencia.
+  - name: Documentación de Claude Code
+    url: https://code.claude.com/docs/en/overview
+    about: Dudas sobre Claude Code que no son de este proyecto.

@@ -1,0 +1,33 @@
+name: Proponer una guía nueva
+description: Una guía que todavía no existe. Para mejorar una que ya existe, usa "Idea o mejora".
+labels: ["guia"]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: De qué sería la guía
+    validations:
+      required: true
+  - type: textarea
+    id: mistakes
+    attributes:
+      label: Qué errores evitaría
+      description: Los que cometiste tú o viste cometer a un asistente con esa tecnología.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Qué podría revisar de forma automática
+      description: Una guía trae una comprobación. Cuenta qué se podría revisar sin que nadie lo mire a mano.
+  - type: textarea
+    id: sources
+    attributes:
+      label: Documentación oficial
+      description: Las direcciones de la documentación de quien hace esa tecnología.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Ayuda
+      options:
+        - label: Puedo ayudar a escribirla o a probarla

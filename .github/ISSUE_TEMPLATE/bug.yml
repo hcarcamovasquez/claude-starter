@@ -1,0 +1,67 @@
+name: Algo no funciona
+description: Un error, una protección que frena algo legítimo o una que deja pasar algo que no debía.
+labels: ["error"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. No pegues contraseñas, claves ni datos privados.
+        Si es un problema de seguridad, no uses esta plantilla: sigue SECURITY.md.
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Dónde pasó
+      options:
+        - starter (el arnés)
+        - git-guide
+        - design-guide
+        - web-structure
+        - seo-guide
+        - cloudflare-guide
+        - monorepo-guide
+        - Un complemento (usage-band, harness-commands, work-sounds, working-words)
+        - El instalador o los ambientes
+        - No lo sé
+    validations:
+      required: true
+  - type: textarea
+    id: asked
+    attributes:
+      label: Qué pediste
+      description: Con tus palabras, lo que le escribiste a Claude o lo que estabas haciendo.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qué esperabas
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: Qué pasó
+      description: Si apareció una ventana o un mensaje, copia el texto tal cual.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Sistema
+      options:
+        - macOS
+        - Windows
+        - Linux
+        - WSL
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Claude Code
+      description: Sale con "claude --version" en la terminal.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Algo más
+      description: Cualquier dato que ayude a repetir el problema.

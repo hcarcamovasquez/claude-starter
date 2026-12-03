@@ -1,0 +1,49 @@
+name: Idea o mejora
+description: Algo que el arnés, una guía o un complemento debería hacer, hacer distinto o dejar de hacer.
+labels: ["idea"]
+body:
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Sobre qué es
+      options:
+        - starter (el arnés)
+        - git-guide
+        - design-guide
+        - web-structure
+        - seo-guide
+        - cloudflare-guide
+        - monorepo-guide
+        - Un complemento (usage-band, harness-commands, work-sounds, working-words)
+        - El instalador o los ambientes
+        - El proyecto en general
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qué problema resuelve
+      description: Cuenta la situación real que te llevó a pensarlo. Sirve más que la solución.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Qué propones
+    validations:
+      required: true
+  - type: textarea
+    id: mechanism
+    attributes:
+      label: Cómo se haría cumplir
+      description: Si propones una regla, qué la haría cumplir (un permiso, una protección, una comprobación). Si no lo sabes, déjalo en blanco.
+  - type: dropdown
+    id: who
+    attributes:
+      label: A quién le sirve más
+      options:
+        - A quien no sabe programar
+        - A quien sí sabe
+        - A los dos
+    validations:
+      required: true
