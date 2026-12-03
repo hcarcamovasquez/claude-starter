@@ -17,8 +17,9 @@ Un mod para Claude Code que toca un sonido corto en dos momentos:
 
 ## Los sonidos
 
-Son dos tonos simples generados para este mod, en `sounds/`: `done.wav` (dos
-notas que suben) y `waiting.wav` (dos notas iguales). Se pueden reemplazar por
+Son dos sonidos de campana suave generados para este mod, en `sounds/`:
+`done.wav` (tres campanas que suben) y `waiting.wav` (dos campanas que bajan, como
+un timbre). Se pueden reemplazar por
 otros archivos con el mismo nombre.
 
 Los tiempos se cambian al comienzo de `hooks/register.ts`.
