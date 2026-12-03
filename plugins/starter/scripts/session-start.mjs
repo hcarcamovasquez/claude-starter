@@ -6,7 +6,8 @@
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hasHarness, readDefinition } from './config-file.mjs';
+import { hasHarness, readDefinition, loadConfig } from './config-file.mjs';
+import { missingGuideChecks } from './guides.mjs';
 
 // Vale en cualquier carpeta, tenga o no el arnés.
 // Lo que vale mientras no hay una definición aprobada de lo que se construye.
@@ -57,6 +58,20 @@ try {
     }
     if (readDefinition(projectDir)?.status === 'pending') {
       lines.push(`Este proyecto todavía no tiene su definición aprobada. ${DEFINE_FIRST}`);
+    }
+    // Una guía instalada que le sirve al proyecto y no está preparada es una
+    // tarea pendiente: se repite en cada sesión hasta que se prepare o se descarte.
+    try {
+      const config = loadConfig(projectDir).config ?? loadConfig(projectDir);
+      const missing = missingGuideChecks(projectDir, config.checks ?? [], config.ignoredGuides ?? []);
+      if (missing.length > 0 && readDefinition(projectDir)?.status !== 'pending') {
+        const list = missing.map((g) => `${g.name} (el proyecto usa ${g.label})`).join(', ');
+        lines.push(
+          `PENDIENTE DE GUÍAS: este proyecto ya usa tecnologías que tienen guía instalada y sin preparar: ${list}. Antes de empezar el próximo cambio, y sin esperar a que la persona lo pida, dile en una frase simple qué guía es y para qué sirve, y pregúntale si quiere que el proyecto la siga. Si dice que sí, usa la skill de preparación de esa guía (setup), que acuerda las prácticas y registra su comprobación. Si dice que no, anota el nombre de la guía en ignoredGuides de .claude/starter-guard.json. No lo dejes pasar ni elijas por ella: solo esas dos salidas cierran este pendiente.`,
+        );
+      }
+    } catch {
+      // Un problema al buscar guías no detiene el inicio de la sesión.
     }
     lines.push(SIMPLE);
     const context = lines.join('\n');

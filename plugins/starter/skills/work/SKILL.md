@@ -119,6 +119,21 @@ no escribas código: usa primero la skill `define`. Y si durante el trabajo deci
 algo que la persona no dijo, anótalo en el momento, como supuesto en
 `docs/knowledge/requirements.md` o como decisión con `decided_by: asistente`.
 
+**Muestra el plan completo en la conversación, en el mismo mensaje y justo antes
+de preguntar.** Haberlo escrito en la incidencia no cuenta como haberlo mostrado:
+la persona no ve el archivo, ve tu mensaje. Va en palabras simples y en este orden:
+
+1. Qué va a poder hacer o ver la persona cuando termine.
+2. Los pasos, uno por línea, cada uno con lo que se hace y para qué. Sin nombres
+   de carpetas ni de archivos, salvo que la persona sea técnica.
+3. Qué queda fuera y en qué incidencia llega.
+4. Lo que supusiste por tu cuenta, cada supuesto en su línea, para que lo confirme
+   o lo corrija.
+5. Cómo se va a comprobar.
+6. Qué necesita de la persona, o "nada".
+
+Nunca preguntes por un plan que la persona no tiene a la vista.
+
 **Pregunta: ¿Sigo con este plan?**
 Opciones: "Sí", "Quiero cambiar algo" y "No".
 

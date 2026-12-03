@@ -50,3 +50,17 @@ test('guías: al correr las comprobaciones se avisa de la guía que falta, sin f
   const plain = run(project({ 'index.html': '', '.claude/starter-guard.json': guard({}) }));
   assert.doesNotMatch(plain.stdout, /Aviso/);
 });
+
+test('guías: al iniciar la sesión, una guía sin preparar es un pendiente hasta prepararla o descartarla', () => {
+  const start = (dir) =>
+    spawnSync('node', [path.join(SCRIPTS, 'session-start.mjs')], { input: JSON.stringify({ cwd: dir }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: '' } }).stdout;
+  const guard = (extra) => ({ checks: [], ...extra });
+  const pending = start(project({ 'apps/api/wrangler.jsonc': '{}', '.claude/starter-guard.json': guard({}) }));
+  assert.match(pending, /PENDIENTE DE GUÍAS/);
+  assert.match(pending, /cloudflare-guide \(el proyecto usa Cloudflare\)/);
+  const ready = start(project({ 'wrangler.jsonc': '{}', '.claude/starter-guard.json': guard({ checks: [{ name: 'CF', command: 'node "{{plugin:cloudflare-guide}}/scripts/config-check.mjs"' }] }) }));
+  assert.doesNotMatch(ready, /PENDIENTE DE GUÍAS/);
+  const ignored = start(project({ 'wrangler.jsonc': '{}', '.claude/starter-guard.json': guard({ ignoredGuides: ['cloudflare-guide'] }) }));
+  assert.doesNotMatch(ignored, /PENDIENTE DE GUÍAS/);
+  assert.doesNotMatch(start(project({ 'index.html': '', '.claude/starter-guard.json': guard({}) })), /PENDIENTE DE GUÍAS/);
+});

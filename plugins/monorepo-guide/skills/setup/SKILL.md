@@ -82,8 +82,10 @@ aprobación de la persona para cada parte.
 1. Corre `node "${CLAUDE_PLUGIN_ROOT}/scripts/structure-check.mjs"` y muestra el
    resultado.
 2. Si el proyecto usa el arnés `starter`:
-   - ofrece registrarla entre sus comprobaciones, con
-     `node "{{plugin:monorepo-guide}}/scripts/structure-check.mjs"`;
+   - regístrala entre sus comprobaciones, con
+     `node "{{plugin:monorepo-guide}}/scripts/structure-check.mjs"`. Es parte de
+     seguir la guía: lo que la persona no quiera revisar se apaga en la
+     configuración de la guía, no dejando la comprobación fuera;
    - anota en `rootEntries` de `.claude/starter-guard.json` lo que puede haber en
      la raíz;
    - guarda la estructura como una decisión, con su porqué.

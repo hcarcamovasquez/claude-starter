@@ -82,8 +82,10 @@ Corre la comprobación y muestra el resultado:
 node "${CLAUDE_PLUGIN_ROOT}/scripts/config-check.mjs"
 ```
 
-Si el proyecto usa el arnés `starter`, ofrece registrarla entre sus
-comprobaciones, con este comando, para que corra antes de cada punto de guardado:
+Si el proyecto usa el arnés `starter`, regístrala entre sus comprobaciones,
+con este comando, para que corra antes de cada punto de guardado. Es parte de
+seguir la guía: lo que la persona no quiera revisar se apaga en la configuración
+de la guía, no dejando la comprobación fuera.
 
 ```
 node "{{plugin:cloudflare-guide}}/scripts/config-check.mjs"

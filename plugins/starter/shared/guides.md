@@ -35,7 +35,11 @@ no se vuelve a ofrecer.
 
 ## Cómo se hace cumplir
 
-Al correr las comprobaciones del proyecto, el arnés avisa si hay una guía
-instalada que le sirve al proyecto y cuya comprobación no está registrada. Es un
-aviso, no una falla: se resuelve registrando la comprobación o anotando la guía en
-`ignoredGuides`.
+Mientras haya una guía instalada que le sirve al proyecto y que no esté preparada
+ni descartada, el arnés lo dice al iniciar cada sesión como un pendiente, y lo
+repite como aviso al correr las comprobaciones. Solo hay dos formas de cerrarlo:
+
+- Preparar la guía con su skill de preparación, que registra su comprobación.
+- Anotar la guía en `ignoredGuides`, porque la persona dijo que no la quiere seguir.
+
+Eso lo decide la persona. No se deja pasar ni se elige por ella.
