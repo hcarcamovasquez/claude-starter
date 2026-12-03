@@ -178,12 +178,29 @@ Sin probar todavía:
 
 ## Apoyar el proyecto
 
-Es gratis y lo seguirá siendo. Si te sirvió y quieres apoyarlo, puedes invitarme un
-café: [buymeacoffee.com/hcarcamovasquez](https://buymeacoffee.com/hcarcamovasquez)
+Hecho por Humberto Cárcamo ([@hcarcamovasquez](https://github.com/hcarcamovasquez)),
+en su tiempo libre. Es gratis y lo seguirá siendo.
 
-<a href="https://buymeacoffee.com/hcarcamovasquez">
-  <img src=".github/assets/buymeacoffee-qr.png" alt="Código QR para invitar un café en buymeacoffee.com/hcarcamovasquez" width="180">
-</a>
+Si te ahorró tiempo o te ayudó a construir algo, puedes invitarme un café. Cada uno
+ayuda a seguir probando, corrigiendo y sumando guías.
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://buymeacoffee.com/hcarcamovasquez">
+        <img src=".github/assets/buymeacoffee-qr.png" alt="Código QR para invitar un café a Humberto Cárcamo" width="160">
+      </a>
+    </td>
+    <td>
+      <strong><a href="https://buymeacoffee.com/hcarcamovasquez">Invítame un café</a></strong><br>
+      buymeacoffee.com/hcarcamovasquez<br><br>
+      Escanea el código con el teléfono o abre el enlace.
+    </td>
+  </tr>
+</table>
+
+Otras formas de apoyar que no cuestan nada: darle una estrella al repositorio,
+contar qué te falló o qué fue confuso, y compartirlo con alguien a quien le sirva.
 
 ## Por dentro
 
