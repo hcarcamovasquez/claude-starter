@@ -10,6 +10,7 @@ rem   install.cmd -List            muestra los ambientes creados
 rem   install.cmd -Remove NOMBRE   quita el ambiente NOMBRE
 rem   install.cmd -Install         deja el script en el equipo, como el comando starter-envs
 rem   install.cmd -Uninstall       quita el comando starter-envs
+rem   install.cmd -Help            muestra la ayuda
 rem
 rem Este archivo solo abre install.ps1, que hace el trabajo. Si install.ps1 esta en
 rem la misma carpeta, usa ese. Si no, lo descarga, asi que este archivo sirve solo.

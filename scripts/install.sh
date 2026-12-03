@@ -16,6 +16,7 @@
 #   install.sh --remove NOMBRE  quita el ambiente NOMBRE
 #   install.sh --install        deja este script en el equipo, como el comando starter-envs
 #   install.sh --uninstall      quita el comando starter-envs
+#   install.sh --help           muestra esta ayuda
 #
 # Sin descargar el repositorio:
 #   curl -fsSL https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.sh | sh
@@ -168,6 +169,28 @@ WRAPPER
   path_notice "$file"
 }
 
+# El nombre con que la persona ejecutó el script: el comando instalado o el archivo.
+self_name() { if from_file && [ "${0##*/}" = "$SELF_CMD" ]; then printf '%s' "$SELF_CMD"; else printf 'install.sh'; fi; }
+
+show_help() {
+  me="$(self_name)"
+  say "Instala Claude Code si falta y crea ambientes: configuraciones separadas de"
+  say "Claude Code, cada una con sus ajustes, plugins, historial e inicio de sesión."
+  say ""
+  say "Uso:"
+  say "  $me                                 pregunta paso a paso"
+  say "  $me --new NOMBRE                    crea el ambiente; se abre con claude-NOMBRE"
+  say "  $me --new NOMBRE --command COMANDO  crea el ambiente; se abre con COMANDO"
+  say "  $me --list                          muestra los ambientes creados"
+  say "  $me --remove NOMBRE                 quita un ambiente; pregunta antes de borrar"
+  say "  $me --install                       deja este script como el comando $SELF_CMD, o lo actualiza"
+  say "  $me --uninstall                     quita el comando $SELF_CMD; los ambientes quedan"
+  say "  $me --help                          muestra esta ayuda"
+  say ""
+  say "Ejemplo: $me --new empresa-a --command ea"
+  say "Más detalle: https://github.com/hcarcamovasquez/claude-starter/tree/main/scripts"
+}
+
 # Avisa si la terminal todavía no va a encontrar un comando recién creado.
 path_notice() {
   case ":$PATH:" in
@@ -208,7 +231,9 @@ install_self() {
   say "  $SELF_CMD                 pregunta paso a paso"
   say "  $SELF_CMD --new NOMBRE    crea un ambiente"
   say "  $SELF_CMD --list          muestra los ambientes"
+  say "  $SELF_CMD --remove NOMBRE quita un ambiente"
   say "  $SELF_CMD --install       lo actualiza a la última versión"
+  say "  $SELF_CMD --help          muestra todas las opciones"
   path_notice "$target"
 }
 
@@ -304,15 +329,20 @@ case "${1:-}" in
       check_claude || exit 0
       new_env "$2" "$4"
     else
-      fail "Uso: install.sh --new NOMBRE [--command COMANDO]"
+      fail "Uso: $(self_name) --new NOMBRE [--command COMANDO]. Todas las opciones: $(self_name) --help"
     fi
     ;;
   --list) list_envs ;;
   --remove)
-    [ $# -eq 2 ] || fail "Uso: install.sh --remove NOMBRE"
+    [ $# -eq 2 ] || fail "Uso: $(self_name) --remove NOMBRE. Los nombres se ven con: $(self_name) --list"
     remove_env "$2"
     ;;
   --install) install_self ;;
   --uninstall) uninstall_self ;;
-  *) fail "Uso: install.sh [--new NOMBRE [--command COMANDO] | --list | --remove NOMBRE | --install | --uninstall]" ;;
+  --help | -h | help) show_help ;;
+  *)
+    printf '%s\n\n' "No conozco la opción \"$1\"." >&2
+    show_help >&2
+    exit 1
+    ;;
 esac

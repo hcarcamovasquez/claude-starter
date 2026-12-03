@@ -15,6 +15,7 @@
 #   install.ps1 -Remove NOMBRE   quita el ambiente NOMBRE
 #   install.ps1 -Install         deja este script en el equipo, como el comando starter-envs
 #   install.ps1 -Uninstall       quita el comando starter-envs
+#   install.ps1 -Help            muestra esta ayuda
 #
 # Sin descargar el repositorio, desde PowerShell o CMD:
 #   powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.ps1 | iex"
@@ -29,7 +30,8 @@ param(
   [switch]$List,
   [string]$Remove,
   [switch]$Install,
-  [switch]$Uninstall
+  [switch]$Uninstall,
+  [switch]$Help
 )
 
 $ErrorActionPreference = "Stop"
@@ -137,6 +139,25 @@ function Show-PathNotice($file) {
   }
 }
 
+function Show-Help {
+  $me = if ($PSCommandPath -and ([IO.Path]::GetFileNameWithoutExtension($PSCommandPath) -eq $SelfCommand)) { $SelfCommand } else { "install.ps1" }
+  Write-Host "Instala Claude Code si falta y crea ambientes: configuraciones separadas de"
+  Write-Host "Claude Code, cada una con sus ajustes, plugins, historial e inicio de sesión."
+  Write-Host ""
+  Write-Host "Uso:"
+  Write-Host "  $me                               pregunta paso a paso"
+  Write-Host "  $me -New NOMBRE                   crea el ambiente; se abre con claude-NOMBRE"
+  Write-Host "  $me -New NOMBRE -Command COMANDO  crea el ambiente; se abre con COMANDO"
+  Write-Host "  $me -List                         muestra los ambientes creados"
+  Write-Host "  $me -Remove NOMBRE                quita un ambiente; pregunta antes de borrar"
+  Write-Host "  $me -Install                      deja este script como el comando $SelfCommand, o lo actualiza"
+  Write-Host "  $me -Uninstall                    quita el comando $SelfCommand; los ambientes quedan"
+  Write-Host "  $me -Help                         muestra esta ayuda"
+  Write-Host ""
+  Write-Host "Ejemplo: $me -New empresa-a -Command ea"
+  Write-Host "Más detalle: https://github.com/hcarcamovasquez/claude-starter/tree/main/scripts"
+}
+
 function Get-SelfScript { return Join-Path $BinDir "$SelfCommand.ps1" }
 function Get-SelfWrapper { return Join-Path $BinDir "$SelfCommand.cmd" }
 function Test-SelfFile($file) {
@@ -178,7 +199,9 @@ function Install-Self {
   Write-Host "  $SelfCommand                 pregunta paso a paso"
   Write-Host "  $SelfCommand -New NOMBRE     crea un ambiente"
   Write-Host "  $SelfCommand -List           muestra los ambientes"
+  Write-Host "  $SelfCommand -Remove NOMBRE  quita un ambiente"
   Write-Host "  $SelfCommand -Install        lo actualiza a la última versión"
+  Write-Host "  $SelfCommand -Help           muestra todas las opciones"
   Show-PathNotice $wrapper
 }
 
@@ -244,7 +267,9 @@ function Remove-Environment($name) {
   }
 }
 
-if ($Install) {
+if ($Help) {
+  Show-Help
+} elseif ($Install) {
   Install-Self
 } elseif ($Uninstall) {
   Uninstall-Self

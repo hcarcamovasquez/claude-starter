@@ -51,10 +51,27 @@ starter-envs --list                            # muestra los ambientes
 starter-envs --remove empresa-a                # lo quita, con confirmación
 starter-envs --install                         # lo actualiza a la última versión
 starter-envs --uninstall                       # quita el comando; los ambientes quedan
+starter-envs --help                            # muestra todas las opciones
 ```
 
 En Windows las opciones se escriben `-New`, `-Command`, `-List`, `-Remove`,
-`-Install` y `-Uninstall`.
+`-Install`, `-Uninstall` y `-Help`.
+
+## Quitar un ambiente
+
+```
+starter-envs --remove empresa-a
+```
+
+El script pregunta dos cosas por separado:
+
+1. Si quita el comando del ambiente. Con eso solo, la carpeta con la sesión, los
+   ajustes, los plugins y el historial se conserva, y el ambiente se puede volver a
+   crear con el mismo nombre.
+2. Si borra también esa carpeta. Para eso hay que escribir el nombre del ambiente
+   completo; con la respuesta vacía, se conserva. Borrarla no se puede deshacer.
+
+Solo quita ambientes creados por este script.
 
 ## El nombre del ambiente y su comando
 

@@ -169,3 +169,21 @@ test('instalador: paso a paso ofrece dejarse en el equipo, y solo con un sí', {
   assert.match(yes.stdout, /quedó en tu equipo como el comando starter-envs/);
   assert.ok(existsSync(installed));
 });
+
+test('instalador: la ayuda lista todas las opciones, y una opción desconocida la muestra', { skip }, () => {
+  const { env, run } = machine();
+  const help = run(['--help']);
+  assert.equal(help.status, 0);
+  for (const option of ['--new', '--command', '--list', '--remove', '--install', '--uninstall', '--help']) {
+    assert.ok(help.stdout.includes(option), option);
+  }
+  assert.match(help.stdout, /install\.sh --remove NOMBRE/);
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const unknown = run(['--borrar']);
+  assert.notEqual(unknown.status, 0);
+  assert.match(unknown.stderr, /No conozco la opción "--borrar"/);
+  assert.match(unknown.stderr, /--remove NOMBRE/);
+  // Desde el comando instalado, la ayuda usa su nombre.
+  run(['--install']);
+  assert.match(spawnSync('starter-envs', ['--help'], { env, encoding: 'utf8' }).stdout, /starter-envs --remove NOMBRE/);
+});

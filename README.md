@@ -110,13 +110,22 @@ Todo lo que hace el arnés, sus protecciones y cómo se comporta está en
 - Claude Code, versión 2.1.275 o posterior.
 - Node.js, para las protecciones del arnés.
 
-¿No tienes Claude Code? Esta línea lo instala y, si quieres, crea ambientes
-separados para distintas empresas o proyectos. Va en la terminal de macOS, Linux o
-WSL; la de Windows y el detalle están en [`scripts/`](scripts).
+¿No tienes Claude Code? Esta línea lo instala y, si quieres, crea ambientes:
+configuraciones separadas de Claude Code para distintas empresas o proyectos. Va en
+la terminal de macOS, Linux o WSL; la de Windows está en [`scripts/`](scripts).
 
 ```
 curl -fsSL https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.sh | sh
 ```
+
+Al terminar ofrece quedarse en tu equipo como el comando `starter-envs`:
+
+| Para... | Escribe |
+|---------|---------|
+| Crear un ambiente | `starter-envs --new empresa-a` |
+| Ver los que tienes | `starter-envs --list` |
+| Quitar uno | `starter-envs --remove empresa-a` |
+| Ver todas las opciones | `starter-envs --help` |
 
 ## Actualizar
 
