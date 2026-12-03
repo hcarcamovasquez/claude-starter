@@ -177,7 +177,10 @@ function Install-Self {
   }
   # Si el script se ejecuta desde un archivo, se copia ese archivo. Si llegó
   # directo desde internet, se descarga.
-  if ($PSCommandPath) {
+  # Si quien se ejecuta es el propio comando instalado también se descarga:
+  # copiarse a sí mismo no actualizaría nada.
+  $isInstalledCopy = $PSCommandPath -and ((Split-Path -Parent $PSCommandPath) -eq $BinDir) -and ((Split-Path -Leaf $PSCommandPath) -eq "$SelfCommand.ps1")
+  if ($PSCommandPath -and -not $isInstalledCopy) {
     $text = [IO.File]::ReadAllText($PSCommandPath, [Text.Encoding]::UTF8)
   } else {
     $text = [string](Invoke-RestMethod -Uri $SelfUrl)

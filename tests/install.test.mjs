@@ -128,7 +128,7 @@ test('instalador: se deja en el equipo como comando, desde el archivo, y se quit
   const list = spawnSync('starter-envs', ['--list'], { env, encoding: 'utf8' }).stdout;
   assert.match(list, /empresa-a/);
   assert.doesNotMatch(list, /starter-envs/);
-  // Instalar de nuevo lo actualiza sin error; quitarlo conserva los ambientes.
+  // Instalar de nuevo desde el archivo no da error; quitarlo conserva los ambientes.
   assert.equal(run(['--install']).status, 0);
   assert.match(run(['--uninstall']).stdout, /Se quitó el comando starter-envs/);
   assert.ok(!existsSync(installed));
@@ -186,4 +186,16 @@ test('instalador: la ayuda lista todas las opciones, y una opción desconocida l
   // Desde el comando instalado, la ayuda usa su nombre.
   run(['--install']);
   assert.match(spawnSync('starter-envs', ['--help'], { env, encoding: 'utf8' }).stdout, /starter-envs --remove NOMBRE/);
+});
+
+test('instalador: el comando instalado se actualiza descargando, no copiándose a sí mismo', { skip }, () => {
+  const { home, env, run } = machine();
+  const installed = path.join(home, '.local/bin/starter-envs');
+  run(['--install']);
+  // Una versión "nueva" publicada: el mismo script con una línea más.
+  const published = path.join(home, 'publicado.sh');
+  writeFileSync(published, `${readFileSync(SCRIPT, 'utf8')}# version nueva\n`);
+  const updated = spawnSync('starter-envs', ['--install'], { env: { ...env, STARTER_SELF_URL: `file://${published}` }, encoding: 'utf8' });
+  assert.equal(updated.status, 0, updated.stderr);
+  assert.match(readFileSync(installed, 'utf8'), /# version nueva/);
 });

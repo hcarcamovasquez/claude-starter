@@ -214,7 +214,10 @@ install_self() {
   fi
   mkdir -p "$BIN_DIR" || fail "No pude crear la carpeta $BIN_DIR"
   tmp="$target.tmp.$$"
-  if from_file; then
+  # Desde un archivo descargado se copia ese archivo. Si llegó por una tubería, o
+  # si quien se ejecuta es el propio comando instalado, se descarga la última
+  # versión: copiarse a sí mismo no actualizaría nada.
+  if from_file && ! [ "$0" -ef "$target" ]; then
     cp "$0" "$tmp" || fail "No pude copiar el script a $BIN_DIR"
   else
     command -v curl >/dev/null 2>&1 || fail "Falta el programa curl para descargar el script."
