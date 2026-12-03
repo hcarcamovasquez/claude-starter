@@ -40,17 +40,17 @@ de internet.
 
 ## Dejarlo instalado en el equipo
 
-Al terminar, el script ofrece quedarse en tu equipo como el comando `claude-envs`.
+Al terminar, el script ofrece quedarse en tu equipo como el comando `starter-envs`.
 Así, la próxima vez no hay que descargar nada:
 
 ```
-claude-envs                                   # pregunta paso a paso
-claude-envs --new empresa-a                   # crea el ambiente
-claude-envs --new empresa-a --command NOMBRE  # con el comando que elijas
-claude-envs --list                            # muestra los ambientes
-claude-envs --remove empresa-a                # lo quita, con confirmación
-claude-envs --install                         # lo actualiza a la última versión
-claude-envs --uninstall                       # quita el comando; los ambientes quedan
+starter-envs                                   # pregunta paso a paso
+starter-envs --new empresa-a                   # crea el ambiente
+starter-envs --new empresa-a --command NOMBRE  # con el comando que elijas
+starter-envs --list                            # muestra los ambientes
+starter-envs --remove empresa-a                # lo quita, con confirmación
+starter-envs --install                         # lo actualiza a la última versión
+starter-envs --uninstall                       # quita el comando; los ambientes quedan
 ```
 
 En Windows las opciones se escriben `-New`, `-Command`, `-List`, `-Remove`,
@@ -69,13 +69,13 @@ Si no dices nada, el comando es `claude-` seguido del nombre. Para elegir otro m
 corto o más fácil de recordar, se usa `--command`:
 
 ```
-claude-envs --new empresa-a                 # se abre con: claude-empresa-a
-claude-envs --new empresa-a --command ea    # se abre con: ea
+starter-envs --new empresa-a                 # se abre con: claude-empresa-a
+starter-envs --new empresa-a --command ea    # se abre con: ea
 ```
 
 En el modo paso a paso, el script pregunta las dos cosas: primero el nombre y
 después el comando. El comando no puede ser `claude`, que es el de tu configuración
-de siempre, ni `claude-envs`.
+de siempre, ni `starter-envs`.
 
 Antes de instalar o quitar algo, el script siempre pregunta.
 
@@ -95,4 +95,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create
 ## Estado
 
 Probado en macOS. En Windows está escrito y sin probar: los scripts `install.ps1` e
-`install.cmd`, ejecutarlos sin descargar el repositorio y el comando `claude-envs`.
+`install.cmd`, ejecutarlos sin descargar el repositorio y el comando `starter-envs`.

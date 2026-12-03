@@ -118,26 +118,26 @@ test('instalador: funciona sin descargarlo, recibido por una tubería', { skip }
 
 test('instalador: se deja en el equipo como comando, desde el archivo, y se quita', { skip }, () => {
   const { home, env, run } = machine();
-  const installed = path.join(home, '.local/bin/claude-envs');
+  const installed = path.join(home, '.local/bin/starter-envs');
   const done = run(['--install']);
   assert.equal(done.status, 0, done.stderr);
   assert.equal(readFileSync(installed, 'utf8'), readFileSync(SCRIPT, 'utf8'));
   // El comando instalado funciona por sí solo y no aparece como un ambiente.
-  const viaCommand = spawnSync('claude-envs', ['--new', 'empresa-a'], { env, encoding: 'utf8' });
+  const viaCommand = spawnSync('starter-envs', ['--new', 'empresa-a'], { env, encoding: 'utf8' });
   assert.equal(viaCommand.status, 0, viaCommand.stderr);
-  const list = spawnSync('claude-envs', ['--list'], { env, encoding: 'utf8' }).stdout;
+  const list = spawnSync('starter-envs', ['--list'], { env, encoding: 'utf8' }).stdout;
   assert.match(list, /empresa-a/);
-  assert.doesNotMatch(list, /claude-envs/);
+  assert.doesNotMatch(list, /starter-envs/);
   // Instalar de nuevo lo actualiza sin error; quitarlo conserva los ambientes.
   assert.equal(run(['--install']).status, 0);
-  assert.match(run(['--uninstall']).stdout, /Se quitó el comando claude-envs/);
+  assert.match(run(['--uninstall']).stdout, /Se quitó el comando starter-envs/);
   assert.ok(!existsSync(installed));
   assert.ok(existsSync(path.join(home, '.local/bin/claude-empresa-a')));
 });
 
 test('instalador: recibido por una tubería se descarga a sí mismo, y rechaza lo que no es el script', { skip }, () => {
   const { home, env } = machine();
-  const installed = path.join(home, '.local/bin/claude-envs');
+  const installed = path.join(home, '.local/bin/starter-envs');
   const piped = (args, url) =>
     spawnSync('sh', ['-s', '--', ...args], { env: { ...env, STARTER_SELF_URL: url }, input: readFileSync(SCRIPT, 'utf8'), encoding: 'utf8', cwd: home });
   const other = path.join(home, 'otro.txt');
@@ -149,23 +149,23 @@ test('instalador: recibido por una tubería se descarga a sí mismo, y rechaza l
   assert.equal(readFileSync(installed, 'utf8'), readFileSync(SCRIPT, 'utf8'));
 });
 
-test('instalador: no pisa un claude-envs ajeno ni deja usar ese nombre para un ambiente', { skip }, () => {
+test('instalador: no pisa un starter-envs ajeno ni deja usar ese nombre para un ambiente', { skip }, () => {
   const { home, run } = machine();
   mkdirSync(path.join(home, '.local/bin'), { recursive: true });
-  const foreign = path.join(home, '.local/bin/claude-envs');
+  const foreign = path.join(home, '.local/bin/starter-envs');
   writeFileSync(foreign, '#!/bin/sh\necho ajeno\n');
   assert.notEqual(run(['--install']).status, 0);
   assert.equal(readFileSync(foreign, 'utf8'), '#!/bin/sh\necho ajeno\n');
   assert.match(run(['--uninstall']).stdout, /no está instalado/);
-  assert.notEqual(run(['--new', 'empresa-a', '--command', 'claude-envs']).status, 0);
+  assert.notEqual(run(['--new', 'empresa-a', '--command', 'starter-envs']).status, 0);
 });
 
 test('instalador: paso a paso ofrece dejarse en el equipo, y solo con un sí', { skip }, () => {
   const { home, run } = machine();
-  const installed = path.join(home, '.local/bin/claude-envs');
+  const installed = path.join(home, '.local/bin/starter-envs');
   run([], 'n\nn\n');
   assert.ok(!existsSync(installed));
   const yes = run([], 'n\ns\n');
-  assert.match(yes.stdout, /quedó en tu equipo como el comando claude-envs/);
+  assert.match(yes.stdout, /quedó en tu equipo como el comando starter-envs/);
   assert.ok(existsSync(installed));
 });

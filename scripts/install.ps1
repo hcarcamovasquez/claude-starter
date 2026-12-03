@@ -13,8 +13,8 @@
 #                                crea el ambiente NOMBRE y lo abre con COMANDO
 #   install.ps1 -List            muestra los ambientes creados
 #   install.ps1 -Remove NOMBRE   quita el ambiente NOMBRE
-#   install.ps1 -Install         deja este script en el equipo, como el comando claude-envs
-#   install.ps1 -Uninstall       quita el comando claude-envs
+#   install.ps1 -Install         deja este script en el equipo, como el comando starter-envs
+#   install.ps1 -Uninstall       quita el comando starter-envs
 #
 # Sin descargar el repositorio, desde PowerShell o CMD:
 #   powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.ps1 | iex"
@@ -39,7 +39,7 @@ $Mark = "rem claude-starter: ambiente"
 # con que queda en el equipo.
 $SelfMark = "claude-starter: instalador"
 $SelfUrl = if ($env:STARTER_SELF_URL) { $env:STARTER_SELF_URL } else { "https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.ps1" }
-$SelfCommand = "claude-envs"
+$SelfCommand = "starter-envs"
 
 function Fail($text) { Write-Host $text -ForegroundColor Red; exit 1 }
 function Confirm-Yes($question) { return (Read-Host "$question (s/n)") -match '^(s|si|sí)$' }

@@ -14,8 +14,8 @@
 #                               crea el ambiente NOMBRE y lo abre con COMANDO
 #   install.sh --list           muestra los ambientes creados
 #   install.sh --remove NOMBRE  quita el ambiente NOMBRE
-#   install.sh --install        deja este script en el equipo, como el comando claude-envs
-#   install.sh --uninstall      quita el comando claude-envs
+#   install.sh --install        deja este script en el equipo, como el comando starter-envs
+#   install.sh --uninstall      quita el comando starter-envs
 #
 # Sin descargar el repositorio:
 #   curl -fsSL https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.sh | sh
@@ -33,7 +33,7 @@ INSTALL_URL="https://claude.ai/install.sh"
 # con que queda en el equipo.
 SELF_MARK="# claude-starter: instalador"
 SELF_URL="${STARTER_SELF_URL:-https://raw.githubusercontent.com/hcarcamovasquez/claude-starter/main/scripts/install.sh}"
-SELF_CMD="claude-envs"
+SELF_CMD="starter-envs"
 
 say() { printf '%s\n' "$*"; }
 # Dice si el script se está ejecutando desde un archivo (y no por una tubería).
@@ -67,11 +67,11 @@ config_dir() { printf '%s/.claude-%s' "$HOME" "$1"; }
 command_file() { printf '%s/%s' "$BIN_DIR" "$1"; }
 
 # El nombre del comando: letras, números, guiones y guiones bajos. No puede ser
-# "claude", que es el comando de la configuración de siempre, ni "claude-envs",
+# "claude", que es el comando de la configuración de siempre, ni "starter-envs",
 # que es el de este script.
 valid_command() {
   case "$1" in
-    '' | -* | claude | Claude | CLAUDE | claude-envs) return 1 ;;
+    '' | -* | claude | Claude | CLAUDE | starter-envs) return 1 ;;
     *[!A-Za-z0-9_-]*) return 1 ;;
   esac
   [ "${#1}" -le 40 ]

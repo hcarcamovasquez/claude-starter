@@ -8,8 +8,8 @@ rem   install.cmd -New NOMBRE -Command COMANDO
 rem                                crea el ambiente y lo abre con COMANDO
 rem   install.cmd -List            muestra los ambientes creados
 rem   install.cmd -Remove NOMBRE   quita el ambiente NOMBRE
-rem   install.cmd -Install         deja el script en el equipo, como el comando claude-envs
-rem   install.cmd -Uninstall       quita el comando claude-envs
+rem   install.cmd -Install         deja el script en el equipo, como el comando starter-envs
+rem   install.cmd -Uninstall       quita el comando starter-envs
 rem
 rem Este archivo solo abre install.ps1, que hace el trabajo. Si install.ps1 esta en
 rem la misma carpeta, usa ese. Si no, lo descarga, asi que este archivo sirve solo.
