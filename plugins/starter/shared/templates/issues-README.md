@@ -1,3 +1,13 @@
+---
+type: index
+created: {{AAAA-MM-DD}}
+aliases:
+  - Incidencias
+tags:
+  - indice
+  - incidencia
+---
+
 # Incidencias
 
 Todo lo que hay que atender en este proyecto: requerimientos, errores,

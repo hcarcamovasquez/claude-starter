@@ -1,3 +1,12 @@
+---
+type: index
+created: {{AAAA-MM-DD}}
+aliases:
+  - Base de conocimiento
+tags:
+  - indice
+---
+
 # Base de conocimiento
 
 Lo que se ha decidido y aprendido en este proyecto. Una línea por entrada; el

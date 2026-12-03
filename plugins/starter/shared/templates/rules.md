@@ -1,3 +1,12 @@
+---
+type: rules
+created: {{AAAA-MM-DD}}
+aliases:
+  - Reglas del proyecto
+tags:
+  - reglas
+---
+
 # Reglas del proyecto
 
 Cada regla tiene un mecanismo que la hace cumplir. Una regla sin mecanismo es solo

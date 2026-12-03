@@ -62,6 +62,19 @@ las instrucciones en `AGENTS.md` y dejar `CLAUDE.md` con una sola línea:
   carpetas o descartar trabajo pide confirmación; los archivos de secretos no se
   leen; las reglas del arnés no cambian en silencio.
 
+### Formato de los documentos
+
+Todo documento que crees en `docs/` es una nota con un bloque de propiedades al
+principio y enlaces a las notas relacionadas. Sigue
+`${CLAUDE_PLUGIN_ROOT}/shared/notes-format.md` y parte siempre de la plantilla. Al
+terminar, comprueba con `node "${CLAUDE_PLUGIN_ROOT}/scripts/notes.mjs" --check`.
+
+Ofrece registrar esa comprobación en `checks` de `.claude/starter-guard.json`, con
+el nombre "Notas" y el comando `node "{{starter}}/scripts/notes.mjs" --check`,
+escrito tal cual: `{{starter}}` se resuelve en cada equipo a la carpeta del arnés.
+Así se revisa antes de cada punto de guardado. En un proyecto
+que ya tiene notas sin bloque, ofrece ponerlas al día con la skill `notes`.
+
 ### 3. Reglas y comprobaciones: `docs/rules.md`
 
 Copia `templates/rules.md` a `docs/rules.md`. Es el registro de las reglas del

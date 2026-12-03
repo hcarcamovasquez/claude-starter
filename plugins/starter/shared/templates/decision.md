@@ -1,7 +1,17 @@
-# {{Título: qué se decidió}}
+---
+type: decision
+status: {{vigente | reemplazada}}
+created: {{AAAA-MM-DD}}
+aliases:
+  - {{Título: qué se decidió}}
+tags:
+  - decision
+  - {{de qué trata, por ejemplo: tecnologias}}
+related:
+  - "{{[[otra-nota]], o quita esta propiedad si no hay}}"
+---
 
-- Fecha: {{AAAA-MM-DD}}
-- Estado: {{vigente | reemplazada por NNNN}}
+# {{Título: qué se decidió}}
 
 ## Decisión
 

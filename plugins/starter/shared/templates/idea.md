@@ -1,6 +1,13 @@
-# La idea
+---
+type: idea
+created: {{AAAA-MM-DD}}
+aliases:
+  - La idea
+tags:
+  - idea
+---
 
-- Fecha: {{AAAA-MM-DD}}
+# La idea
 
 ## Qué se quiere construir
 

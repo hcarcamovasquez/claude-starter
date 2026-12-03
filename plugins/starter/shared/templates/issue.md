@@ -1,9 +1,19 @@
-# {{Título corto}}
+---
+type: issue
+kind: {{requerimiento | error | vulnerabilidad | regla}}
+status: {{abierta | en curso | cerrada}}
+priority: {{alta | media | baja}}
+created: {{AAAA-MM-DD}}
+aliases:
+  - {{Título corto}}
+tags:
+  - incidencia
+  - incidencia/{{el mismo valor de kind}}
+related:
+  - "{{[[otra-nota]], o quita esta propiedad si no hay}}"
+---
 
-- Tipo: {{requerimiento | error | vulnerabilidad | regla}}
-- Importancia: {{alta | media | baja}}
-- Estado: {{abierta | en curso | cerrada}}
-- Fecha: {{AAAA-MM-DD}}
+# {{Título corto}}
 
 ## Qué pasa
 

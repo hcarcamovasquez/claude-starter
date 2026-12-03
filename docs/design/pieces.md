@@ -106,6 +106,9 @@ Al 2026-12-02.
 - Mod `work-sounds`, como plugin aparte: sonido al terminar un trabajo largo y al
   quedar esperando.
 - Mod `harness-commands`, como plugin aparte: `/inc`, `/prot` y `/comp`.
+- Formato de notas (`shared/notes-format.md`) y programa `notes.mjs`: los documentos
+  de `docs/` llevan un bloque de propiedades y enlaces entre sí, para buscarlos e
+  indexarlos. El programa lo comprueba y convierte las notas antiguas.
 - Skill `help` y programa `doctor.mjs`: ayuda para personas sin conocimientos
   técnicos. Diagnostica sin cambiar nada, explica en simple, ofrece soluciones con
   su riesgo y registra lo que no se resuelve.
