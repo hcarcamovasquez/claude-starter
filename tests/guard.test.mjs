@@ -349,6 +349,7 @@ test('al iniciar recuerda el flujo solo en proyectos con arnés', () => {
   const withHarness = JSON.parse(start(project({})).stdout);
   assert.equal(withHarness.hookSpecificOutput.hookEventName, 'SessionStart');
   assert.match(withHarness.hookSpecificOutput.additionalContext, /starter:work/);
+  assert.match(withHarness.hookSpecificOutput.additionalContext, /Tener instalada una guía no es una recomendación/);
   assert.ok(withHarness.hookSpecificOutput.additionalContext.length < 10000);
   assert.equal(start(mkdtempSync(path.join(tmpdir(), 'guard-'))).stdout, '');
 });

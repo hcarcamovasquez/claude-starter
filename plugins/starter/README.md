@@ -62,6 +62,21 @@ Trae cuatro subagentes para repartir el trabajo sin llenar la conversación:
 | `implementer` | Ejecuta un plan ya aprobado |
 | `reviewer` | Revisa un cambio hecho y busca errores; solo informa |
 
+## Cómo se comporta
+
+- **Orienta y la persona decide.** Muestra opciones con el riesgo de cada una y
+  recomienda, pero no elige por ti.
+- **La autonomía se configura.** Puede preguntar en cada paso o avanzar solo.
+- **Toda regla tiene un mecanismo.** Un permiso, una protección o una
+  comprobación. Un texto en un archivo de instrucciones no cuenta como regla.
+- **No empuja tecnologías.** No propone una opción por costumbre ni porque tengas
+  instalada su guía. Las opciones salen de lo que necesitas y de lo que ya usas.
+- **No inventa.** Consulta fuentes oficiales en el momento y, si no encuentra un
+  dato, lo dice.
+- **No pisa lo que existe.** Muestra la diferencia y pregunta antes de reemplazar.
+- **El dinero cuenta.** Cada opción se presenta con su costo al partir, al crecer
+  y si algo sale mal.
+
 ## Las protecciones
 
 Antes de cada acción de Claude, un programa del arnés la revisa. Si la acción toca

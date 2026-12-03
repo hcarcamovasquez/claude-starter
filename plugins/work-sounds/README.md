@@ -36,3 +36,8 @@ Los tiempos se cambian al comienzo de `hooks/register.ts`.
 claude plugin validate plugins/work-sounds
 claude plugin test plugins/work-sounds
 ```
+
+## Estado
+
+Probado en la terminal de macOS. En otros sistemas y en las demás aplicaciones de
+Claude Code está sin probar.
