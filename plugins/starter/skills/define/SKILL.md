@@ -22,8 +22,9 @@ Háblale en lenguaje simple, sin jerga y sin emojis.
   conversación pegada trae cosas que alguien propuso: precios, plazos, funciones,
   tecnologías, diseños. Entran como `propuesta` hasta que la persona las confirme.
   Solo cuenta como decidido lo que la persona pidió o eligió con sus palabras.
-- **No la dejes pensando.** Pregunta de a una, con opciones, y propón tú una
-  respuesta cuando puedas. "No sé" siempre es una respuesta válida, y queda como
+- **No la dejes pensando.** Pregunta con opciones y propón tú una respuesta cuando
+  puedas. Junta en una misma tanda solo preguntas del mismo tema, tres como
+  máximo; las de temas distintos van en tandas separadas. "No sé" siempre es una respuesta válida, y queda como
   decisión abierta.
 - **Todo documento sigue** `${CLAUDE_PLUGIN_ROOT}/shared/notes-format.md` y parte de
   las plantillas de `${CLAUDE_PLUGIN_ROOT}/shared/templates/`.
@@ -115,12 +116,16 @@ se anotan como decisión suya.
 
 ## Paso 6. Muestra y pide la aprobación
 
-Muestra un resumen de una pantalla, no los archivos enteros:
+Muestra un resumen de una pantalla, escrito en el mensaje y antes de la pregunta.
+No basta con dar los números: la persona tiene que poder aprobar sin abrir ningún
+archivo. No los archivos enteros, sino:
 
 - qué se va a construir, en dos líneas;
 - los requerimientos de la primera versión, con cuántos son firmes, cuántos son
   propuestas y cuántos supuestos;
-- las decisiones abiertas que bloquean algo;
+- **cada requerimiento que no es firme, uno por línea,** diciendo si es una
+  propuesta o un supuesto tuyo: al aprobar los acepta tal como están;
+- las decisiones abiertas, y cuáles bloquean algo;
 - lo que depende de ella.
 
 Si hay propuestas o supuestos, pregunta por los que cambian más el resultado, de a
@@ -134,7 +139,8 @@ Opciones: "Sí", "Hay que corregir algo" y "Todavía no".
 
 Con un sí, escribe en `.claude/starter-definition.json` el estado `approved`, la
 profundidad (`completa`, `esencial` o `rapida`) y la fecha. Ese cambio le pide una
-confirmación: avísale antes de que aparezca que es la misma aprobación.
+confirmación: avísale antes de que aparezca que es la misma aprobación. Si la
+confirmación no aparece, dilo: no afirmes que apareció.
 
 ## Paso 7. Qué sigue
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, realpathSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, realpathSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -256,4 +256,71 @@ test('confirmaciones: el texto dice qué archivo es, para qué sirve y qué hace
   const secret = evaluate({ tool_name: 'Read', tool_input: { file_path: '/p/.env' } }, mergeConfig({ secretFiles: ['.env'] }).config, old);
   assert.equal(secret.decision, 'deny');
   assert.doesNotMatch(secret.reason, /responde que no/);
+});
+
+test('definición: aprobar desde un comando también pide confirmación', () => {
+  const dir = folder('{ "status": "pending" }');
+  const bash = (command, cwd = dir) => guard({ tool_name: 'Bash', tool_input: { command }, cwd });
+  // Así se saltó la confirmación en la primera prueba real.
+  const printf = bash(`printf '{ "status": "approved", "depth": "completa" }' > .claude/starter-definition.json && cat .claude/starter-definition.json`);
+  assert.equal(printf.permissionDecision, 'ask');
+  assert.match(printf.permissionDecisionReason, /Aprobar la definición del proyecto/);
+  assert.equal(bash(`sed -i '' 's/pending/approved/' .claude/starter-definition.json`).permissionDecision, 'ask');
+  assert.equal(bash('cp /tmp/otro.json .claude/starter-definition.json').permissionDecision, 'ask');
+  assert.equal(bash(`cd ${dir} && echo '{"status":"approved"}' | tee .claude/starter-definition.json`).permissionDecision, 'ask');
+  // Leerlo no pregunta, y crearlo en pendiente tampoco.
+  assert.equal(bash('cat .claude/starter-definition.json'), null);
+  const fresh = folder(undefined);
+  assert.equal(bash('cp /plantillas/starter-definition.json .claude/starter-definition.json', fresh), null);
+  assert.equal(bash('cp /plantillas/starter-definition.json .claude/', fresh), null);
+  assert.equal(bash(`echo '{"status":"approved"}' > .claude/starter-definition.json`, fresh).permissionDecision, 'ask');
+});
+
+test('confirmaciones: al borrar se dice en qué carpeta, siguiendo los cd del comando', () => {
+  const old = { exists: () => true, newborn: () => false };
+  const reason = (command) => evaluate({ tool_name: 'Bash', tool_input: { command } }, config, old).reason;
+  assert.match(reason('cd /p/atenda-2 && set -e\ncd apps/web\nrm -rf src/assets README.md'), /borra por completo src\/assets, README\.md \(dentro de \/p\/atenda-2\/apps\/web\)/);
+  assert.doesNotMatch(reason('rm -rf build'), /dentro de/);
+});
+
+test('confirmaciones: borrar lo que no tiene nada que perder no pregunta', () => {
+  const dir = folder(undefined);
+  spawnSync('git', ['init', '-q'], { cwd: dir });
+  writeFileSync(path.join(dir, '.gitignore'), 'node_modules\ndist\n');
+  for (const f of ['node_modules/x/y.js', 'dist/a.js', 'apps/web/src/assets/logo.svg', 'apps/web/README.md', 'docs/knowledge/idea.md', 'src/saved.ts']) {
+    mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
+    writeFileSync(path.join(dir, f), 'x');
+  }
+  spawnSync('git', ['add', 'src/saved.ts', '.gitignore'], { cwd: dir });
+  spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'base'], { cwd: dir });
+  const rm = (command) => guard({ tool_name: 'Bash', tool_input: { command }, cwd: dir });
+  // Ignorado por el control de versiones: se vuelve a generar.
+  assert.equal(rm('rm -rf node_modules dist'), null);
+  // No existe.
+  assert.equal(rm('rm -rf nada'), null);
+  // Recién generado y nunca guardado, siguiendo el cd del comando.
+  assert.equal(rm('cd apps/web && rm -rf src/assets README.md'), null);
+  // Lo guardado, los documentos y el arnés siguen preguntando.
+  assert.equal(rm('rm -rf src').permissionDecision, 'ask');
+  assert.equal(rm('rm -rf docs').permissionDecision, 'ask');
+  assert.equal(rm('rm -rf docs/knowledge').permissionDecision, 'ask');
+  assert.equal(rm('rm -rf .claude').permissionDecision, 'ask');
+  assert.equal(rm('rm -rf node_modules src').permissionDecision, 'ask');
+  assert.equal(rm('rm -rf apps/*').permissionDecision, 'ask');
+  assert.equal(rm('rm -rf .').permissionDecision, 'ask');
+  assert.equal(rm('rm -rf ..').permissionDecision, 'ask');
+  assert.equal(rm('rm -rf ~/').permissionDecision, 'deny');
+  // Algo antiguo que nunca se guardó sí es trabajo que se puede perder.
+  const old = path.join(dir, 'apps/web/README.md');
+  const past = new Date(Date.now() - 3 * 60 * 60 * 1000);
+  spawnSync('touch', ['-t', `${past.getFullYear()}${String(past.getMonth() + 1).padStart(2, '0')}${String(past.getDate()).padStart(2, '0')}${String(past.getHours()).padStart(2, '0')}${String(past.getMinutes()).padStart(2, '0')}`, old]);
+  const { birthtimeMs } = statSync(old);
+  if (Date.now() - birthtimeMs > 30 * 60 * 1000) assert.equal(rm('rm -rf apps/web/README.md').permissionDecision, 'ask');
+});
+
+test('confirmaciones: sin control de versiones, borrar algo que existe siempre pregunta', () => {
+  const dir = folder(undefined);
+  mkdirSync(path.join(dir, 'build'));
+  assert.equal(guard({ tool_name: 'Bash', tool_input: { command: 'rm -rf build' }, cwd: dir }).permissionDecision, 'ask');
+  assert.equal(guard({ tool_name: 'Bash', tool_input: { command: 'rm -rf nada' }, cwd: dir }), null);
 });

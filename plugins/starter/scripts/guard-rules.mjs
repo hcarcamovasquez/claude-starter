@@ -373,7 +373,8 @@ function isDangerousTarget(target) {
   );
 }
 
-function checkSegment(segment, config) {
+// where: la carpeta a la que el comando se movió antes con cd, si se sabe.
+function checkSegment(segment, config, where = '') {
   const found = [];
   const tokens = stripPrefix(tokenize(segment));
   if (tokens.length === 0) return found;
@@ -402,7 +403,11 @@ function checkSegment(segment, config) {
     if (targets.some(isDangerousTarget)) {
       found.push({ ...finding('data-loss', 'Este comando borraría todo el equipo o toda la carpeta personal.'), force: 'deny' });
     } else if (hasFlag(args, '-r', '-R', '--recursive')) {
-      found.push(finding('data-loss', `Este comando borra por completo ${targets.join(', ') || 'un destino que no se pudo leer'}, con todo lo que tenga dentro, y no pasa por la papelera: no se puede recuperar.`));
+      found.push({
+        ...finding('data-loss', `Este comando borra por completo ${targets.join(', ') || 'un destino que no se pudo leer'}${where ? ` (dentro de ${where})` : ''}, con todo lo que tenga dentro, y no pasa por la papelera: no se puede recuperar.`),
+        // Las rutas completas de lo que se borra, para saber si hay algo que perder.
+        removes: targets.map((t) => (where && !/^([/~$]|[A-Za-z]:)/.test(t) ? `${where}/${t}` : t)),
+      });
     }
   }
   if (cmd === 'remove-item' || cmd === 'ri') {
@@ -504,6 +509,12 @@ function checkSegment(segment, config) {
   const writes = editsInPlace || (!READERS.has(cmd) && !LOOKERS.has(cmd));
   const touched = writes ? args.flatMap(pathPieces) : [];
   const changed = [...touched, ...writesTo];
+  // El registro de la definición escrito desde un comando: no se puede leer
+  // con certeza qué deja escrito, así que se trata como una aprobación.
+  const definitionFiles = changed.filter((p) => p.replace(/\\/g, '/').endsWith(DEFINITION_FILE));
+  if (definitionFiles.length > 0) {
+    found.push({ rule: 'definition', what: 'Este comando escribe el registro que dice si aprobaste lo que se va a construir.', message: 'definition-approval', definitionFile: definitionFiles[0], approves: /approved/.test(segment) });
+  }
   const guardFiles = changed.filter(isGuardConfigPath);
   if (guardFiles.length > 0) {
     found.push({ ...finding('guard-config', `Este comando cambia la configuración de las protecciones (${guardFiles.join(', ')}).`), paths: guardFiles });
@@ -626,6 +637,7 @@ function toDecision(best) {
 // context.pendingFiles: archivos nuevos o modificados que git aún no ha guardado.
 // context.exists(ruta): dice si un archivo ya existe.
 // context.checksState: { status: 'passed' | 'failed' | 'stale' | 'missing', failed: [] }
+// context.disposable(ruta): true si borrar eso no pierde nada que importe.
 // context.newborn(ruta): true si ese archivo todavía no está en ningún punto de
 //   guardado del proyecto.
 // context.definitionHere: estado de la definición en la carpeta de trabajo:
@@ -644,7 +656,17 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
 
   if (tool === 'Bash' || tool === 'PowerShell') {
     const command = String(toolInput.command ?? '');
-    for (const segment of splitSegments(command)) findings.push(...checkSegment(segment, config));
+    // Se sigue a qué carpeta se mueve el comando, para decir dónde actúa.
+    let where = '';
+    for (const segment of splitSegments(command)) {
+      const words = stripPrefix(tokenize(segment)).map((t) => t.text);
+      if (words[0] === 'cd' && words[1]) {
+        const target = words[1].replace(/\/+$/, '');
+        where = /^([/~]|[A-Za-z]:)/.test(target) || where === '' ? target : `${where}/${target}`;
+        continue;
+      }
+      findings.push(...checkSegment(segment, config, where));
+    }
     if (config.checks.length > 0 && isCommit(command)) {
       const state = context.checksState ?? { status: 'missing' };
       if (state.status === 'failed') {
@@ -721,7 +743,16 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
   // Mientras el arnés nace no se pregunta por sus propios archivos: hasta su
   // primer punto de guardado no hay reglas anteriores que proteger. El nivel
   // Local nunca se guarda, así que siempre pregunta.
-  const born = findings.filter(
+  // Crear el registro de la definición por primera vez, en pendiente, no es
+  // aprobar nada.
+  // Borrar lo que no tiene nada que perder no pregunta: lo que no existe, lo que
+  // el control de versiones ignora (se vuelve a generar) y lo recién generado
+  // que nunca se guardó. Lo decide guard.mjs mirando el disco.
+  const worthAsking = findings.filter(
+    (f) => !f.removes || f.removes.length === 0 || !f.removes.every((p) => !/[*?[\]{}]/.test(p) && context.disposable?.(p) === true),
+  );
+  const real = worthAsking.filter((f) => !f.definitionFile || f.approves || (context.exists?.(f.definitionFile) ?? true));
+  const born = real.filter(
     (f) =>
       !f.paths ||
       !f.paths.every((p) => !String(p).replace(/\\/g, '/').endsWith(LOCAL_CONFIG_FILE) && context.newborn?.(p) === true),

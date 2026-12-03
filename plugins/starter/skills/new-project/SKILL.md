@@ -146,8 +146,15 @@ pueden esperar.
   deja que la persona decida.
 - Sigue la estructura que la persona aprobó. Si la herramienta oficial crea otra,
   ajústala antes de seguir, y corre la comprobación de la estructura.
-- Si necesitas probar una herramienta antes de usarla, hazlo en una carpeta
-  temporal fuera del proyecto, para no tener que borrar nada dentro.
+- **Haz un punto de guardado con la definición antes de crear el esqueleto.** Así
+  lo definido ya está a salvo cuando empiezan a crearse y moverse archivos.
+- **No borres dentro del proyecto para limpiar lo que deja una herramienta.** Si la
+  herramienta oficial trae archivos de muestra que no sirven, créala en una carpeta
+  temporal fuera del proyecto y copia al proyecto solo lo que sirve. Lo mismo para
+  probar una herramienta antes de usarla.
+- Escribe los archivos con la herramienta de escribir archivos, uno por uno, no
+  dentro de un comando largo: así la persona ve qué se crea y ninguna pregunta
+  queda escondida al final de cien líneas.
 - **Revisa el resultado contra la decisión.** La herramienta oficial puede generar
   algo distinto de lo elegido (otro lenguaje, otra variante, piezas de más). Si no
   coincide, corrígelo antes de seguir y cuenta qué pasó en una línea.

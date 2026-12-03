@@ -3,7 +3,7 @@
 // Lee la acción por la entrada estándar, la revisa con las reglas y responde
 // si se deja pasar, si se pide confirmación o si se bloquea.
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { evaluate, addsEverything, isCommit, closingRef, createsProject } from './guard-rules.mjs';
@@ -88,7 +88,46 @@ function main() {
     }
   };
 
+  // ¿Borrar esto pierde algo que importe? No, si no existe, si el control de
+  // versiones lo ignora (se vuelve a generar) o si se generó hace minutos y
+  // nunca se guardó. Los documentos y el arnés nunca cuentan como desechables.
+  const FRESH_MS = 20 * 60 * 1000;
+  const allFresh = (full, budget = { left: 3000 }) => {
+    const info = statSync(full);
+    if (Date.now() - info.birthtimeMs > FRESH_MS) return false;
+    if (!info.isDirectory()) return true;
+    for (const name of readdirSync(full)) {
+      if ((budget.left -= 1) < 0) return false;
+      if (!allFresh(path.join(full, name), budget)) return false;
+    }
+    return true;
+  };
+  const disposable = (file) => {
+    try {
+      const full = path.resolve(cwd, file.replace(/^~(?=\/|$)/, process.env.HOME ?? '~'));
+      if (!existsSync(full)) return true;
+      const dir = statSync(full).isDirectory() ? path.dirname(full) : path.dirname(full);
+      const git = (...args) =>
+        execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000 });
+      const top = git('rev-parse', '--show-toplevel').trim();
+      const relative = path.relative(top, full).split(path.sep).join('/');
+      if (relative === '' || relative.startsWith('..')) return false;
+      if (/^(docs|\.claude|\.git)(\/|$)/.test(relative)) return false;
+      try {
+        git('check-ignore', '-q', full);
+        return true;
+      } catch {
+        // No está ignorado: sigue.
+      }
+      if (git('ls-files', '--', full).trim() !== '') return false; // tiene algo guardado o por guardar
+      return allFresh(full);
+    } catch {
+      return false;
+    }
+  };
+
   const context = {
+    disposable,
     newborn,
     exists: (file) => existsSync(path.isAbsolute(file) ? file : path.join(cwd, file)),
     // El estado de la definición del proyecto al que pertenece un archivo.
