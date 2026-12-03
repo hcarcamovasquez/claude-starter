@@ -127,9 +127,11 @@ Después muestra, antes de crear nada:
 3. **Lo que no vas a crear todavía:** las funciones del producto. Cada una se
    construye después, desde su incidencia y con su plan.
 
-**Pregunta: ¿Creo esto?**
-
-Opciones: "Sí", "Quiero cambiar algo" y "No".
+No preguntes con opciones. Cierra con: "Si quieres cambiar algo, dime. Cuando
+quieras que lo cree, escribe **implementa**." El esqueleto es código: sin esa
+palabra el arnés lo bloquea (ver "La palabra «implementa»" en la skill `work`).
+Explícale la palabra aquí, la primera vez: mientras conversan no se programa, y
+con ella la persona decide cuándo se construye.
 
 Guarda la estructura aprobada como una decisión en `docs/knowledge/decisions/`,
 anota en `rootEntries` de `.claude/starter-guard.json` lo que puede haber en la

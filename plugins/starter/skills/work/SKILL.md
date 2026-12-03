@@ -134,12 +134,27 @@ la persona no ve el archivo, ve tu mensaje. Va en palabras simples y en este ord
 
 Nunca preguntes por un plan que la persona no tiene a la vista.
 
-**Pregunta: ¿Sigo con este plan?**
-Opciones: "Sí", "Quiero cambiar algo" y "No".
+### La palabra «implementa»
 
-Cuándo se puede saltar la pregunta: si la persona eligió que avances sin preguntar
-y el cambio es mediano, muestra el plan y sigue. Un cambio grande siempre espera
-la respuesta.
+Mientras se conversa, se revisa y se planifica, no se programa. El código se
+escribe solo cuando la persona escribe la palabra **implementa** (da igual si va en
+mayúsculas). "Sí", "dale", "hazlo" o responder una pregunta no cuentan: si la
+persona dice algo así, recuérdale la palabra en una frase.
+
+- Después de mostrar el plan no hagas una pregunta con opciones. Cierra con una
+  frase: "Si quieres cambiar algo, dime. Cuando quieras que lo construya, escribe
+  **implementa**."
+- La palabra vale para ese trabajo. Cuando lo terminas y queda guardado, el
+  permiso se acaba: para sumar o cambiar algo, la persona la escribe otra vez.
+- Vale también para un cambio chico: dilo corto ("cambio el texto del botón;
+  escribe **implementa** y lo hago"). Si el mensaje de la persona ya trae la
+  palabra, hazlo de una vez.
+- Los documentos sí se escriben mientras se conversa: el plan en la incidencia,
+  las decisiones y las notas.
+- Lo hace cumplir el arnés: sin la palabra, escribir código se bloquea. Si te
+  bloquea, no busques otra forma de escribirlo: vuelve a la conversación.
+- Un proyecto puede apagarlo con `"implement": "allow"` en sus protecciones (skill
+  `rules`). Solo si la persona lo pide.
 
 ## Paso 5. Haz el trabajo
 

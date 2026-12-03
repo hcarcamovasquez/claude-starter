@@ -31,6 +31,7 @@ try {
     const lines = [
       'Este proyecto usa el arnés de trabajo (plugin starter). Estas reglas de trabajo valen siempre:',
       '1. Todo pedido de crear, cambiar, arreglar o mejorar algo en el proyecto sigue el flujo de la skill starter:work: medir el tamaño, planificar, hacer, comprobar y guardar. Cárgala antes de empezar, sin que la persona tenga que pedirlo.',
+      '1b. Mientras se conversa, se revisa y se planifica, no se programa. El código y la configuración del proyecto se escriben solo después de que la persona escribe la palabra «implementa» (sin importar mayúsculas); el arnés bloquea lo demás. «Sí», «dale» o «hazlo» no cuentan: recuérdale la palabra. Después de mostrar un plan, cierra con: "Cuando quieras que lo construya, escribe implementa". El permiso vale para ese trabajo y se acaba cuando queda terminado y guardado. Los documentos (plan, decisiones, incidencias) sí se escriben mientras se conversa. Si el arnés te bloquea, no busques otra forma de escribir el código.',
       '2. Nunca digas que algo está listo sin haberlo comprobado, y di siempre qué no pudiste comprobar.',
       '2b. Guarda seguido: haz un punto de guardado al cerrar cada etapa o paso que quedó funcionando, no solo al final, y avísalo en una línea. Lo guardado se puede recuperar; lo que no, se pierde.',
       `3. Las comprobaciones del proyecto se corren con: node "${runChecks}"`,

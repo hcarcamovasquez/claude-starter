@@ -10,7 +10,8 @@
     "browser": "allow",
     "main-branch": "ask",
     "agent-work": "ask",
-    "definition": "ask"
+    "definition": "ask",
+    "implement": "deny"
   },
   "checks": [],
   "secretFiles": [],

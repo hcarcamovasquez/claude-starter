@@ -70,6 +70,21 @@ Trae cuatro subagentes para repartir el trabajo sin llenar la conversación:
 | `implementer` | Ejecuta un plan ya aprobado |
 | `reviewer` | Revisa un cambio hecho y busca errores; solo informa |
 
+## La palabra «implementa»
+
+Mientras conversas, revisas y planificas con Claude, no se programa. El código se
+escribe solo cuando escribes la palabra **implementa** (da igual si va en
+mayúsculas). "Sí", "dale" o "hazlo" no cuentan.
+
+- Vale para ese trabajo: cuando queda terminado y guardado, el permiso se acaba.
+  Para sumar o cambiar algo, la escribes otra vez.
+- Lo hace cumplir el arnés: sin la palabra, escribir código o configuración se
+  bloquea. Los documentos (el plan, las decisiones, las incidencias) se escriben
+  igual.
+- Cuenta si tu mensaje empieza con la palabra o si es un mensaje corto que la
+  contiene. Un texto largo pegado que la mencione no da el permiso.
+- Se apaga por proyecto con `"implement": "allow"` en las protecciones.
+
 ## Cómo se comporta
 
 - **Orienta y la persona decide.** Muestra opciones con el riesgo de cada una y
@@ -103,6 +118,7 @@ cuenta, y si el programa falla, pide confirmación.
 | `main-branch` | Guardar directo en una rama protegida | Pregunta, si el proyecto declara ramas protegidas |
 | `agent-work` | Cerrar un cambio con trabajo de agentes sin reunir | Pregunta, si hay ramas de agentes pendientes |
 | `definition` | Escribir código o crear un proyecto sin haber aprobado qué se va a construir | Pregunta, mientras la definición está pendiente |
+| `implement` | Escribir código o configuración sin que hayas escrito la palabra «implementa» | Bloquea; los documentos se escriben igual |
 | `browser` | Hacer clic, escribir o enviar algo en un sitio web | Apagada |
 
 Cuando una protección pregunta, el texto dice qué archivo o carpeta toca, para qué
@@ -212,6 +228,7 @@ Para quien quiera usarlos directo. Todos están en [`scripts/`](scripts).
 | `guard.mjs` | Revisa cada acción antes de que ocurra |
 | `browser-actions.mjs` | Decide qué acciones de navegador cambian algo en una página |
 | `run-checks.mjs` | Corre las comprobaciones del proyecto |
+| `implement-word.mjs` | Da el permiso para programar cuando escribes «implementa» y lo retira cuando el trabajo queda terminado y guardado |
 | `write-nudge.mjs` | Después de un comando que escribe archivos con un programa adentro, le recuerda a Claude usar las herramientas de escribir |
 | `guides.mjs` | Encuentra las guías instaladas que le sirven al proyecto |
 | `structure-check.mjs` | Revisa que en la raíz solo esté lo que la estructura aprobada permite |

@@ -33,6 +33,9 @@ export const DEFAULT_CONFIG = {
     // Actúa mientras la definición del proyecto está pendiente, y al crear un
     // proyecto nuevo en una carpeta que todavía no tiene arnés.
     definition: 'ask',
+    // Mientras se conversa y se planifica no se programa: el código se escribe
+    // solo después de que la persona escribe la palabra «implementa».
+    implement: 'deny',
   },
   secretFiles: [],
   notSecretFiles: [],
@@ -97,6 +100,11 @@ const MESSAGES = {
     title: 'Construir sin una definición aprobada',
     advice:
       'Primero se define qué se va a construir y la persona lo aprueba; así no se programa sobre supuestos. Confirma solo si quieres construir igual. Para que esta pregunta no vuelva, aprueba la definición, aunque sea en modo rápido.',
+  },
+  implement: {
+    title: 'Escribir código sin que la persona diga «implementa»',
+    advice:
+      'Mientras se conversa y se planifica no se programa. No busques otra forma de escribir el cambio. Termina de entender el pedido, muestra el plan en la conversación y dile a la persona, en una frase, que cuando quiera que lo construyas escriba la palabra «implementa». «Sí», «dale», «hazlo» o responder una pregunta no cuentan. Los documentos (definición, decisiones, incidencias, planes) sí se pueden escribir.',
   },
   'definition-approval': {
     title: 'Aprobar la definición del proyecto',
@@ -522,6 +530,13 @@ function inspectSegment(segment, config, where = '') {
   const writes = editsInPlace || (!READERS.has(cmd) && !LOOKERS.has(cmd));
   const touched = writes ? args.flatMap(pathPieces) : [];
   const changed = [...touched, ...writesTo];
+  // Lo que este comando escribe o mueve de forma directa: cuenta como programar
+  // si cae en el código del proyecto (lo decide evaluate, que sabe dónde está).
+  const direct = [...writesTo, ...(editsInPlace || cmd === 'cp' || cmd === 'mv' ? args.flatMap(pathPieces) : [])];
+  if (direct.length > 0) found.push({ rule: 'implement', what: '', buildPaths: direct, where });
+  if (/^(npm|pnpm|yarn|bun)$/.test(cmd) && /^(add|remove|uninstall|rm)$/.test(lowerArgs.find((a) => !a.startsWith('-')) ?? '')) {
+    found.push({ rule: 'implement', what: 'Este comando agrega o quita librerías del proyecto', direct: true });
+  }
   // El registro de la definición escrito desde un comando: no se puede leer
   // con certeza qué deja escrito, así que se trata como una aprobación.
   const definitionFiles = changed.filter((p) => p.replace(/\\/g, '/').endsWith(DEFINITION_FILE));
@@ -595,6 +610,19 @@ export function isBuildPath(relative) {
   if (/^(docs|\.claude)\//.test(p)) return false;
   if (/\.(md|mdx|txt)$/i.test(p)) return false;
   return !NOT_BUILDING.test(baseName(p));
+}
+
+// La ruta dentro del proyecto de algo que un comando escribe, o null si cae
+// fuera (una carpeta temporal, por ejemplo).
+function insideProject(target, where, root) {
+  const clean = (p) => String(p).replace(/\\/g, '/').replace(/\/+$/, '');
+  const absolute = (p) => /^([/~$]|[A-Za-z]:)/.test(p);
+  const base = clean(root ?? '');
+  let full = clean(target);
+  if (!absolute(full) && where) full = `${clean(where)}/${full}`;
+  if (!absolute(full)) return full.replace(/^\.\//, '');
+  if (base && full.startsWith(`${base}/`)) return full.slice(base.length + 1);
+  return null;
 }
 
 // Comandos que crean el esqueleto de un proyecto: el momento en que nace el
@@ -727,6 +755,13 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
       );
     }
     const creates = createsProject(command, config);
+    if (context.implement === 'missing') {
+      if (creates) findings.push({ rule: 'implement', what: `Este comando ${creates}`, direct: true });
+      // Un programa metido en el comando que abre archivos para escribirlos.
+      if (/<<-?\s*['"]?\w+/.test(command) && (/open\([^)]*,\s*['"][wa]/.test(command) || /writeFile/.test(command))) {
+        findings.push({ rule: 'implement', what: 'Este comando cambia archivos con un programa escrito dentro del comando. Los archivos se crean y se cambian con las herramientas de escribir y de editar', direct: true });
+      }
+    }
     if (creates && context.definitionHere === 'pending') {
       findings.push(finding('definition', `Este comando ${creates} y la definición del proyecto todavía no está aprobada.`));
     } else if (creates && context.definitionHere === 'no-harness') {
@@ -760,6 +795,9 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
       }
     } else if (tool !== 'Read') {
       const state = context.definitionFor?.(filePath);
+      if (context.implement === 'missing' && state && state.status !== 'no-harness' && isBuildPath(state.relative)) {
+        findings.push({ rule: 'implement', what: `Esto escribe código (${state.relative})`, direct: true });
+      }
       if (state?.status === 'pending' && isBuildPath(state.relative)) {
         findings.push(
           finding('definition', `Esto escribe código (${state.relative}) y la definición del proyecto todavía no está aprobada.`),
@@ -787,6 +825,20 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
   // Borrar lo que no tiene nada que perder no pregunta: lo que no existe, lo que
   // el control de versiones ignora (se vuelve a generar), lo que está guardado
   // sin cambios pendientes (se recupera) y lo recién generado que nunca se guardó. Lo decide guard.mjs mirando el disco.
+  // «implementa»: solo cuenta mientras falta la palabra, y solo lo que cae en
+  // el código del proyecto.
+  for (let i = findings.length - 1; i >= 0; i -= 1) {
+    const f = findings[i];
+    if (f.rule !== 'implement') continue;
+    if (context.implement !== 'missing') {
+      findings.splice(i, 1);
+    } else if (!f.direct) {
+      const hit = (f.buildPaths ?? []).map((p) => insideProject(p, f.where, context.root)).find((p) => p && isBuildPath(p));
+      if (hit) findings[i] = { rule: 'implement', what: `Este comando escribe código (${hit})` };
+      else findings.splice(i, 1);
+    }
+  }
+  for (const f of findings) if (f.rule === 'implement' && !/[.]$/.test(f.what)) f.what = `${f.what} y la persona todavía no ha escrito «implementa».`;
   const worthAsking = findings.filter(
     (f) => !f.removes || f.removes.length === 0 || !f.removes.every((p) => !/[*?[\]{}]/.test(p) && context.disposable?.(p) === true),
   );

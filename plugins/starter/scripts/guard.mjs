@@ -9,6 +9,8 @@ import path from 'node:path';
 import { evaluate, addsEverything, isCommit, closingRef, createsProject } from './guard-rules.mjs';
 import { loadConfig, definitionStatus } from './config-file.mjs';
 import { pendingFiles, checksState } from './checks-state.mjs';
+import { harnessRoot } from './config-file.mjs';
+import { readGrant, writeGrant } from './implement-state.mjs';
 
 function respond(decision, reason) {
   process.stdout.write(
@@ -131,7 +133,15 @@ function main() {
     }
   };
 
+  // «implementa»: en un proyecto con arnés, falta mientras la persona no la
+  // haya escrito en esta sesión. Sin sesión conocida no se frena nada.
+  const root = harnessRoot(cwd);
+  const grant = readGrant(input.session_id);
+  const implement = !root || !input.session_id ? 'unknown' : grant ? 'granted' : 'missing';
+
   const context = {
+    root,
+    implement,
     disposable,
     newborn,
     exists: (file) => existsSync(path.isAbsolute(file) ? file : path.join(cwd, file)),
@@ -153,6 +163,12 @@ function main() {
   }
 
   const result = evaluate(input, config, context);
+  // Si el permiso está dado y esta acción programa, queda anotado que se usó:
+  // así se retira cuando el trabajo termine y quede guardado.
+  if (implement === 'granted' && !grant.used) {
+    const without = evaluate(input, config, { ...context, implement: 'missing' });
+    if (without.rule === 'implement' || /«implementa»/.test(without.reason ?? '')) writeGrant(input.session_id, { ...grant, used: true });
+  }
   // Si no hay nada que objetar no se responde nada: Claude Code sigue con sus
   // permisos normales. El guard nunca aprueba por su cuenta.
   if (result.decision !== 'allow') respond(result.decision, result.reason);
