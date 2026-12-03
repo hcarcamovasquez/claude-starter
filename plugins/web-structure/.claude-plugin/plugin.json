@@ -1,7 +1,8 @@
 {
   "name": "web-structure",
-  "version": "0.1.0",
   "description": "Guía de estructura para sitios web: elegir con qué se construye antes de escribir código, ordenar carpetas, componentes base, layouts y recursos, y comprobar que se respete",
-  "author": { "name": "hcarcamovasquez" },
+  "author": {
+    "name": "hcarcamovasquez"
+  },
   "license": "MIT"
 }

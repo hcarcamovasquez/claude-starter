@@ -1,7 +1,8 @@
 {
   "name": "working-words",
-  "version": "0.1.0",
   "description": "Cambia las palabras que Claude Code muestra mientras trabaja por expresiones chilenas.",
-  "author": { "name": "hcarcamovasquez" },
+  "author": {
+    "name": "hcarcamovasquez"
+  },
   "license": "MIT"
 }

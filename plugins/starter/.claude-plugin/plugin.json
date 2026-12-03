@@ -1,10 +1,13 @@
 {
   "name": "starter",
-  "version": "0.1.0",
   "description": "Arnés de trabajo para Claude Code: configuración inicial y protecciones para trabajar con calidad",
   "author": {
     "name": "hcarcamovasquez"
   },
   "license": "MIT",
-  "keywords": ["harness", "setup", "guard"]
+  "keywords": [
+    "harness",
+    "setup",
+    "guard"
+  ]
 }

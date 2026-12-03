@@ -1,8 +1,9 @@
 {
   "name": "usage-band",
-  "version": "0.1.0",
   "description": "Muestra siempre sobre el cuadro de escritura el modelo, el contexto que queda y la cuota usada.",
-  "author": { "name": "hcarcamovasquez" },
+  "author": {
+    "name": "hcarcamovasquez"
+  },
   "license": "MIT",
   "types": "./types/index.d.ts"
 }

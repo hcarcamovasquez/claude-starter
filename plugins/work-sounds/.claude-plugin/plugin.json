@@ -1,7 +1,8 @@
 {
   "name": "work-sounds",
-  "version": "0.1.0",
   "description": "Toca un sonido corto cuando Claude Code termina un trabajo largo y cuando queda esperando una confirmación.",
-  "author": { "name": "hcarcamovasquez" },
+  "author": {
+    "name": "hcarcamovasquez"
+  },
   "license": "MIT"
 }

@@ -40,6 +40,20 @@ Dentro de Claude Code, una línea por plugin:
 
 Los otros siete se instalan igual, cambiando el nombre.
 
+### Actualizar
+
+Los plugins siguen los cambios de este repositorio, pero no se actualizan solos.
+Para traer lo último, en la terminal:
+
+```
+claude plugin marketplace update claude-starter
+claude plugin update starter@claude-starter
+```
+
+La segunda línea se repite por cada plugin instalado. Los cambios se ven en la
+siguiente sesión, o al escribir `/reload-plugins` en una sesión abierta. También
+se puede desde `/plugin`, en la pestaña de instalados.
+
 El arnés usa Node.js para sus protecciones. Sin Node.js las skills funcionan, pero
 las protecciones no se activan.
 
@@ -151,7 +165,8 @@ Es un proyecto en construcción, hecho y probado por una persona.
 `secrets`, `brainstorm`, `issue`, `decide`, `improve`, `build-piece`, `help` y
 `notes`; las protecciones; el script de ambientes; y los cuatro plugins de
 interfaz. De la guía de git: `setup`, `start` y `finish`. La instalación desde
-GitHub está probada con `starter`.
+GitHub está probada con `starter`. Las guías `design-guide`, `web-structure` y
+`seo-guide` se probaron en un sitio de prueba.
 
 **Sin probar todavía:**
 
