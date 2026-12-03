@@ -67,12 +67,12 @@ const MESSAGES = {
   'guard-config': {
     title: 'Cambiar las protecciones',
     advice:
-      'Antes de confirmar, la persona debe conocer los riesgos y beneficios de este cambio.',
+      'Ese archivo dice qué acciones piden confirmación, cuáles se bloquean y cuáles pasan sin preguntar. Confirma solo si pediste este cambio o el asistente te explicó para qué es.',
   },
   'harness-files': {
     title: 'Cambiar las reglas del arnés',
     advice:
-      'Las instrucciones, reglas y permisos del proyecto no cambian en silencio. Confirma solo si conoces el cambio y estás de acuerdo.',
+      'Estos archivos guían al asistente en este proyecto, así que no cambian en silencio. Confirma solo si pediste este cambio o el asistente te explicó para qué es.',
   },
   'main-branch': {
     title: 'Guardar directo en la rama principal',
@@ -347,6 +347,19 @@ function finding(rule, what, message) {
   return message ? { rule, what, message } : { rule, what };
 }
 
+// Para qué sirve cada archivo del arnés, dicho en simple.
+function harnessRole(p) {
+  const normalized = String(p).replace(/\\/g, '/');
+  const name = baseName(normalized);
+  if (name === 'CLAUDE.md' || name === 'AGENTS.md') return 'las instrucciones que el asistente lee al empezar';
+  if (/\.claude\/settings\.json$/.test(normalized)) return 'los permisos: lo que el asistente puede hacer sin preguntar';
+  if (/\.claude\/rules\//.test(normalized)) return 'una regla del proyecto';
+  if (/docs\/rules\.md$/.test(normalized)) return 'el registro de las reglas del proyecto';
+  return 'un archivo que el proyecto marcó como protegido';
+}
+
+const describeHarness = (paths) => paths.map((p) => `${p}: ${harnessRole(p)}`).join('; ');
+
 function isDangerousTarget(target) {
   const t = target.replace(/["']/g, '');
   return (
@@ -386,7 +399,7 @@ function checkSegment(segment, config) {
     if (targets.some(isDangerousTarget)) {
       found.push({ ...finding('data-loss', 'Este comando borraría todo el equipo o toda la carpeta personal.'), force: 'deny' });
     } else if (hasFlag(args, '-r', '-R', '--recursive')) {
-      found.push(finding('data-loss', `Este comando borra carpetas completas (${targets.join(', ') || 'sin destino claro'}) y no pasan por la papelera.`));
+      found.push(finding('data-loss', `Este comando borra por completo ${targets.join(', ') || 'un destino que no se pudo leer'}, con todo lo que tenga dentro, y no pasa por la papelera: no se puede recuperar.`));
     }
   }
   if (cmd === 'remove-item' || cmd === 'ri') {
@@ -488,12 +501,13 @@ function checkSegment(segment, config) {
   const writes = editsInPlace || (!READERS.has(cmd) && !LOOKERS.has(cmd));
   const touched = writes ? args.flatMap(pathPieces) : [];
   const changed = [...touched, ...writesTo];
-  if (changed.some(isGuardConfigPath)) {
-    found.push(finding('guard-config', 'Este comando cambia la configuración de las protecciones.'));
+  const guardFiles = changed.filter(isGuardConfigPath);
+  if (guardFiles.length > 0) {
+    found.push({ ...finding('guard-config', `Este comando cambia la configuración de las protecciones (${guardFiles.join(', ')}).`), paths: guardFiles });
   }
   const harness = changed.filter((p) => !isGuardConfigPath(p) && isHarnessPath(p, config));
   if (harness.length > 0) {
-    found.push(finding('harness-files', `Este comando cambia archivos del arnés (${harness.join(', ')}).`));
+    found.push({ ...finding('harness-files', `Este comando cambia archivos del arnés (${describeHarness(harness)}).`), paths: harness });
   }
 
   return found;
@@ -556,7 +570,8 @@ export function isBuildPath(relative) {
   return !NOT_BUILDING.test(baseName(p));
 }
 
-// Comandos que crean un proyecto: el momento en que nace el código.
+// Comandos que crean el esqueleto de un proyecto: el momento en que nace el
+// código. Activar el control de versiones no cuenta: no construye nada.
 const CREATES_PROJECT = [
   /^(npm|pnpm|yarn|bun)\s+(create|init)\b/i,
   /^(npx|bunx)\s+(--?\S+\s+)*create-/i,
@@ -567,7 +582,6 @@ export function createsProject(command, config = DEFAULT_CONFIG) {
   for (const segment of splitSegments(command)) {
     const words = stripPrefix(tokenize(segment)).map((t) => t.text);
     if (words.length === 0) continue;
-    if (words[0] === 'git' && parseGit(words.slice(1)).sub === 'init') return 'crea un repositorio nuevo';
     const text = words.join(' ');
     if (CREATES_PROJECT.some((re) => re.test(text))) return 'crea el esqueleto de un proyecto';
     if (config.buildCommands.some((re) => new RegExp(re, 'i').test(text))) return 'empieza a construir';
@@ -601,7 +615,7 @@ function toDecision(best) {
   return {
     decision: best.level,
     rule: best.rule,
-    reason: `Protección: ${message.title}. ${best.what} ${message.advice}`,
+    reason: `Protección: ${message.title}. ${best.what} ${message.advice}${best.level === 'ask' ? ' Si no sabes por qué aparece esta pregunta, responde que no y pídele al asistente que te lo explique.' : ''}`,
   };
 }
 
@@ -609,6 +623,8 @@ function toDecision(best) {
 // context.pendingFiles: archivos nuevos o modificados que git aún no ha guardado.
 // context.exists(ruta): dice si un archivo ya existe.
 // context.checksState: { status: 'passed' | 'failed' | 'stale' | 'missing', failed: [] }
+// context.newborn(ruta): true si ese archivo todavía no está en ningún punto de
+//   guardado del proyecto.
 // context.definitionHere: estado de la definición en la carpeta de trabajo:
 //   'pending' | 'approved' | 'none' (hay arnés, sin registro) | 'no-harness'
 // context.definitionFor(ruta): { status, relative } para el proyecto de ese archivo.
@@ -647,9 +663,7 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
       );
     }
     const creates = createsProject(command, config);
-    // Activar el control de versiones en un proyecto que ya tiene arnés no es
-    // construir: ahí solo cuentan los comandos que crean el esqueleto.
-    if (creates && context.definitionHere === 'pending' && !creates.includes('repositorio')) {
+    if (creates && context.definitionHere === 'pending') {
       findings.push(finding('definition', `Este comando ${creates} y la definición del proyecto todavía no está aprobada.`));
     } else if (creates && context.definitionHere === 'no-harness') {
       findings.push(finding('definition', `Este comando ${creates} y todavía no se ha definido qué se va a construir.`));
@@ -689,10 +703,10 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
       }
     }
     if (tool !== 'Read' && isGuardConfigPath(filePath)) {
-      findings.push(finding('guard-config', 'Este cambio modifica la configuración de las protecciones.'));
+      findings.push({ ...finding('guard-config', `Este cambio modifica la configuración de las protecciones (${baseName(filePath)}).`), paths: [filePath] });
     } else if (tool !== 'Read' && isHarnessPath(filePath, config) && (context.exists?.(filePath) ?? true)) {
       // Crear un archivo nuevo no pide confirmación; cambiar uno que ya existe, sí.
-      findings.push(finding('harness-files', `Este cambio modifica un archivo del arnés (${baseName(filePath)}).`));
+      findings.push({ ...finding('harness-files', `Este cambio modifica un archivo del arnés (${describeHarness([baseName(filePath) === filePath ? filePath : filePath.replace(/\\/g, '/').split('/').slice(-2).join('/')])}).`), paths: [filePath] });
     }
   } else if (tool === 'Grep') {
     const candidates = [toolInput.path, toolInput.glob].filter((v) => typeof v === 'string');
@@ -701,5 +715,13 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
     }
   }
 
-  return toDecision(strictest(findings, config));
+  // Mientras el arnés nace no se pregunta por sus propios archivos: hasta su
+  // primer punto de guardado no hay reglas anteriores que proteger. El nivel
+  // Local nunca se guarda, así que siempre pregunta.
+  const born = findings.filter(
+    (f) =>
+      !f.paths ||
+      !f.paths.every((p) => !String(p).replace(/\\/g, '/').endsWith(LOCAL_CONFIG_FILE) && context.newborn?.(p) === true),
+  );
+  return toDecision(strictest(born, config));
 }

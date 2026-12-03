@@ -66,7 +66,30 @@ function main() {
   const { config, warnings } = loadConfig(projectDir);
   for (const warning of warnings) process.stderr.write(`[guard] ${warning}\n`);
 
+  // Un archivo "recién nacido" todavía no está en ningún punto de guardado. Si la
+  // carpeta no tiene control de versiones, solo cuenta el que aún no existe.
+  const newborn = (file) => {
+    const full = path.isAbsolute(file) ? file : path.join(cwd, file);
+    let dir = path.dirname(full);
+    while (!existsSync(dir) && path.dirname(dir) !== dir) dir = path.dirname(dir);
+    const git = (...args) =>
+      execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000 }).trim();
+    let top;
+    try {
+      top = git('rev-parse', '--show-toplevel');
+    } catch {
+      return !existsSync(full);
+    }
+    try {
+      git('cat-file', '-e', `HEAD:${path.relative(top, full).split(path.sep).join('/')}`);
+      return false;
+    } catch {
+      return true;
+    }
+  };
+
   const context = {
+    newborn,
     exists: (file) => existsSync(path.isAbsolute(file) ? file : path.join(cwd, file)),
     // El estado de la definición del proyecto al que pertenece un archivo.
     definitionFor: (file) => {

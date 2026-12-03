@@ -105,6 +105,14 @@ cuenta, y si el programa falla, pide confirmación.
 | `definition` | Escribir código o crear un proyecto sin haber aprobado qué se va a construir | Pregunta, mientras la definición está pendiente |
 | `browser` | Hacer clic, escribir o enviar algo en un sitio web | Apagada |
 
+Cuando una protección pregunta, el texto dice qué archivo o carpeta toca, para qué
+sirve y cuál es el riesgo. Además, Claude avisa antes en la conversación qué va a
+hacer y por qué, para que la ventana de sí o no no sea la primera noticia. Si
+aparece una pregunta que no entiendes, responde que no y pide la explicación.
+
+Mientras el arnés se está creando en un proyecto, sus propios archivos no piden
+confirmación. Desde el primer punto de guardado, cualquier cambio en ellos sí.
+
 Cada una se puede dejar en preguntar, bloquear o permitir. Cambiar una protección
 también pide confirmación. Se piden con la skill `rules`.
 

@@ -57,7 +57,9 @@ las instrucciones en `AGENTS.md` y dejar `CLAUDE.md` con una sola línea:
   archivos de secretos a los que el proyecto realmente usa.
 - `templates/starter-guard.json` es la configuración del guard con sus valores por
   defecto. Cópiala a `.claude/starter-guard.json` para que quede visible y editable.
-  Crear o cambiar este archivo pide confirmación a la persona: es lo esperado.
+  Mientras el arnés nace, crear o ajustar estos archivos no pide confirmación.
+  Desde el primer punto de guardado, cualquier cambio en ellos sí la pide. Por
+  eso el control de versiones se activa antes de crear el arnés.
 - `templates/starter-definition.json` es el registro de la definición del proyecto,
   que parte en `pending`. Cópialo a `.claude/starter-definition.json` **solo en un
   proyecto nuevo**. Mientras esté pendiente, escribir código pide confirmación. Pasa

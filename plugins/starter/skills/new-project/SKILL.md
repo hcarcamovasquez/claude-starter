@@ -55,10 +55,10 @@ Antes de hablar de tecnologías, usa la skill `define`. Con ella queda escrito q
 va a construir, con sus requerimientos, sus decisiones abiertas, sus compromisos y lo
 que depende de la persona, y la persona lo aprueba.
 
-- Primero arma la base del arnés siguiendo
-  `${CLAUDE_PLUGIN_ROOT}/shared/harness-base.md`, con el registro de la definición
-  en `pending`, y activa el control de versiones si no existe. Así las protecciones
-  ya están activas y los documentos tienen dónde quedar.
+- Primero activa el control de versiones, si no existe, y después arma la base del
+  arnés siguiendo `${CLAUDE_PLUGIN_ROOT}/shared/harness-base.md`, con el registro
+  de la definición en `pending`. Así las protecciones ya están activas y los
+  documentos tienen dónde quedar. Dile en una línea qué estás creando y para qué.
 - Si ya hay una definición aprobada, sáltate este paso.
 - No sigas al paso 3 sin la aprobación. Si la persona eligió "Partir rápido", la
   aprobación igual se registra, con esa profundidad.

@@ -38,10 +38,10 @@ test('definición: qué cuenta como construir', () => {
 });
 
 test('definición: reconoce los comandos que crean un proyecto', () => {
-  for (const c of ['git init', 'git -C app init -q', 'pnpm create vite app', 'npm init -y', 'npx --yes create-thing@latest app', 'cd app && bun create x', 'pnpm dlx create-thing']) {
+  for (const c of ['pnpm create vite app', 'npm init -y', 'npx --yes create-thing@latest app', 'cd app && bun create x', 'pnpm dlx create-thing']) {
     assert.ok(createsProject(c), c);
   }
-  for (const c of ['git status', 'pnpm install', 'npm test', 'echo "git init"', 'npx vitest run']) {
+  for (const c of ['git init', 'git -C app init -q', 'git status', 'pnpm install', 'npm test', 'echo "git init"', 'npx vitest run']) {
     assert.equal(createsProject(c), null, c);
   }
   const own = mergeConfig({ buildCommands: ['^cargo\\s+new'] }).config;
@@ -69,10 +69,8 @@ test('definición: aprobada, sin registro o sin arnés, escribir código no preg
 test('definición: crear un proyecto pide confirmación si está pendiente o si la carpeta no tiene arnés', () => {
   const run = (definitionHere) => evaluate({ tool_name: 'Bash', tool_input: { command: 'pnpm create vite app' } }, config, { definitionHere });
   assert.equal(run('pending').decision, 'ask');
-  // Activar el control de versiones con el arnés ya puesto no es construir.
-  const init = (definitionHere) => evaluate({ tool_name: 'Bash', tool_input: { command: 'git init' } }, config, { definitionHere });
-  assert.equal(init('pending').decision, 'allow');
-  assert.equal(init('no-harness').decision, 'ask');
+  // Activar el control de versiones no es construir.
+  assert.equal(evaluate({ tool_name: 'Bash', tool_input: { command: 'git init' } }, config, { definitionHere: 'no-harness' }).decision, 'allow');
   assert.match(run('no-harness').reason, /todavía no se ha definido qué se va a construir/);
   assert.equal(run('approved').decision, 'allow');
   assert.equal(run('none').decision, 'allow');
@@ -120,7 +118,7 @@ test('definición: el programa completo pregunta en un proyecto pendiente y no e
   assert.equal(guard({ tool_name: 'Write', tool_input: { file_path: path.join(approved, 'src/main.ts'), content: 'x' }, cwd: approved }), null);
   // Una carpeta nueva, sin arnés: crear el proyecto pregunta; un comando cualquiera no.
   const empty = folder(undefined, false);
-  assert.equal(guard({ tool_name: 'Bash', tool_input: { command: 'git init' }, cwd: empty }).permissionDecision, 'ask');
+  assert.equal(guard({ tool_name: 'Bash', tool_input: { command: 'npm create vite@latest app' }, cwd: empty }).permissionDecision, 'ask');
   assert.equal(guard({ tool_name: 'Bash', tool_input: { command: 'ls' }, cwd: empty }), null);
 });
 
@@ -206,4 +204,56 @@ test('documentos: las plantillas nuevas pasan la comprobación una vez completad
     'knowledge/external-tasks.md': fill('external-tasks.md'),
   });
   assert.deepEqual(checkNotes(dir, { status: 'approved' }).problems, []);
+});
+
+// ---------- Confirmaciones ----------
+
+test('confirmaciones: mientras el arnés nace, sus propios archivos no preguntan', () => {
+  const dir = folder(undefined, false);
+  spawnSync('git', ['init', '-q'], { cwd: dir });
+  const write = (file, content = '{}') => guard({ tool_name: 'Write', tool_input: { file_path: path.join(dir, file), content }, cwd: dir });
+  // Recién nacidos: todavía no están en ningún punto de guardado.
+  assert.equal(write('.claude/starter-guard.json'), null);
+  writeFileSync(path.join(dir, '.claude/starter-guard.json'), '{}');
+  writeFileSync(path.join(dir, '.claude/settings.json'), '{}');
+  writeFileSync(path.join(dir, 'CLAUDE.md'), '# x');
+  assert.equal(write('.claude/starter-guard.json'), null);
+  assert.equal(write('.claude/settings.json'), null);
+  assert.equal(guard({ tool_name: 'Bash', tool_input: { command: 'echo x >> CLAUDE.md' }, cwd: dir }), null);
+  // El nivel Local nunca se guarda: siempre pregunta.
+  assert.equal(write('.claude/starter-guard.local.json').permissionDecision, 'ask');
+  // Después del primer punto de guardado, vuelve a preguntar.
+  spawnSync('git', ['add', '-A'], { cwd: dir });
+  spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'base'], { cwd: dir });
+  assert.equal(write('.claude/starter-guard.json').permissionDecision, 'ask');
+  assert.equal(write('.claude/settings.json').permissionDecision, 'ask');
+  assert.equal(guard({ tool_name: 'Bash', tool_input: { command: 'echo x >> CLAUDE.md' }, cwd: dir }).permissionDecision, 'ask');
+  // Un archivo del arnés nuevo, en un proyecto ya guardado, sigue naciendo.
+  assert.equal(write('docs/rules.md', '# r'), null);
+});
+
+test('confirmaciones: sin control de versiones solo pasa lo que todavía no existe', () => {
+  const dir = folder(undefined, false);
+  const write = (file) => guard({ tool_name: 'Write', tool_input: { file_path: path.join(dir, file), content: '{}' }, cwd: dir });
+  assert.equal(write('.claude/starter-guard.json'), null);
+  writeFileSync(path.join(dir, '.claude/starter-guard.json'), '{}');
+  assert.equal(write('.claude/starter-guard.json').permissionDecision, 'ask');
+});
+
+test('confirmaciones: el texto dice qué archivo es, para qué sirve y qué hacer si no se entiende', () => {
+  const old = { exists: () => true, newborn: () => false };
+  const settings = evaluate({ tool_name: 'Edit', tool_input: { file_path: '/p/.claude/settings.json' } }, config, old).reason;
+  assert.match(settings, /\.claude\/settings\.json: los permisos/);
+  assert.match(settings, /responde que no y pídele al asistente que te lo explique/);
+  const claude = evaluate({ tool_name: 'Bash', tool_input: { command: 'echo x >> CLAUDE.md' } }, config, old).reason;
+  assert.match(claude, /CLAUDE\.md: las instrucciones que el asistente lee al empezar/);
+  const rm = evaluate({ tool_name: 'Bash', tool_input: { command: 'rm -rf build' } }, config, old).reason;
+  assert.match(rm, /borra por completo build/);
+  assert.match(rm, /no se puede recuperar/);
+  const guardFile = evaluate({ tool_name: 'Write', tool_input: { file_path: '/p/.claude/starter-guard.json' } }, config, old).reason;
+  assert.match(guardFile, /qué acciones piden confirmación/);
+  // Un bloqueo no invita a responder que no: no hay pregunta.
+  const secret = evaluate({ tool_name: 'Read', tool_input: { file_path: '/p/.env' } }, mergeConfig({ secretFiles: ['.env'] }).config, old);
+  assert.equal(secret.decision, 'deny');
+  assert.doesNotMatch(secret.reason, /responde que no/);
 });
