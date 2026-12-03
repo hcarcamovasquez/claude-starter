@@ -147,7 +147,8 @@ Es un proyecto en construcción, hecho y probado por una persona.
 **Probado en uso real, en macOS:** del arnés, `new-project`, `work`, `rules`,
 `secrets`, `brainstorm`, `issue`, `decide`, `improve`, `build-piece`, `help` y
 `notes`; las protecciones; el script de ambientes; y los cuatro plugins de
-interfaz. De la guía de git: `setup`, `start` y `finish`.
+interfaz. De la guía de git: `setup`, `start` y `finish`. La instalación desde
+GitHub está probada con `starter`.
 
 **Sin probar todavía:**
 
@@ -156,7 +157,6 @@ interfaz. De la guía de git: `setup`, `start` y `finish`.
 - De la guía de git: `gather`, `release`, `learn`, `rescue` y todo lo que usa
   GitHub.
 - `adopt-project` de principio a fin, y `browser-task` en un sitio ajeno.
-- La instalación desde GitHub con la línea de arriba.
 - Los sonidos de `work-sounds` solo se oyen en la terminal de macOS.
 
 Si algo falla, abre una incidencia en
