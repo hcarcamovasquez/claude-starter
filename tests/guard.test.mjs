@@ -543,3 +543,13 @@ test('diagnóstico: encuentra una unión a medias y un choque, sin cambiar nada'
   assert.match(texts(), /problema: Hay 1 archivo\(s\) con choque sin resolver: a\.txt/);
   assert.equal(git('status', '--porcelain').stdout, before);
 });
+
+test('publicar: un ensayo con --dry-run no publica y no pregunta', () => {
+  const ask = (command) => evaluate({ tool_name: 'Bash', tool_input: { command } }, DEFAULT_CONFIG, {});
+  assert.equal(ask('pnpm exec wrangler deploy --dry-run --outdir /tmp/build').decision, 'allow');
+  assert.equal(ask('npm publish --dry-run').decision, 'allow');
+  assert.equal(ask('git push --dry-run origin main').decision, 'allow');
+  assert.equal(ask('wrangler deploy').decision, 'ask');
+  assert.equal(ask('wrangler deploy --message "--dry-run"').decision, 'ask');
+  assert.equal(ask('git push origin main').decision, 'ask');
+});

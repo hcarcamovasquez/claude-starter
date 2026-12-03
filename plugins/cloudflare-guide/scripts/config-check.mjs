@@ -185,6 +185,14 @@ export function checkFile(file, config, guide = {}) {
   }
 
   if (rule('environments')) {
+    // Los ambientes acordados tienen que existir en la configuración. La parte
+    // principal cuenta como uno si el nombre del Worker termina en ese ambiente.
+    const agreed = list(guide.environments);
+    const declared = new Set(envs.map(([name]) => name));
+    const undeclared = agreed.filter((e) => !declared.has(e) && !String(config.name ?? '').endsWith(`-${e}`));
+    if (undeclared.length > 0) {
+      say(`el proyecto acordó los ambientes ${agreed.join(', ')} y esta configuración no declara: ${undeclared.join(', ')}. Sin su sección en "env", publicar no distingue un ambiente de otro.`);
+    }
     for (const [name, section] of envs) {
       const missing = BINDINGS.filter((key) => config[key] !== undefined && section[key] === undefined);
       if (missing.length > 0) {

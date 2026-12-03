@@ -217,6 +217,17 @@ Poco texto y útil:
   regla), agrega su fila en "Dónde buscar" de `CLAUDE.md`.
 - No anotes lo que ya se ve en el código o en el historial de cambios.
 
+**Muestra los supuestos nuevos antes de cerrar.** Si en este trabajo anotaste algún
+requerimiento o decisión como supuesto tuyo, lístalos en tu mensaje final, uno por
+línea y en palabras simples, y pregunta de una vez:
+
+**Pregunta: ¿Están bien estos supuestos?**
+Opciones: "Sí, todos", "Quiero corregir alguno" y "Los veo después".
+
+Con "Sí, todos" pasan a origen `persona`, con la fecha. Con "Los veo después"
+quedan como supuestos y no insistas. No preguntes por los de trabajos anteriores,
+salvo que la persona lo pida. Si no hubo supuestos nuevos, no preguntes nada.
+
 Si durante el trabajo algo se repitió, la persona te corrigió o una protección
 frenó algo legítimo, menciónalo al final en una línea como posible mejora del
 arnés y ofrece revisarlo con la skill `improve`. No lo cambies por tu cuenta.

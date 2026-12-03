@@ -104,3 +104,14 @@ test('cloudflare: revisa los archivos del proyecto y deja nota de lo que no pued
   assert.match(result.notes.join('\n'), /TOML/);
   assert.match(result.notes.join('\n'), /falta "project"/);
 });
+
+test('cloudflare: los ambientes acordados tienen que estar declarados', () => {
+  const guide = { environments: ['main', 'qa'] };
+  assert.match(checkFile('w', good, guide).join('\n'), /acordó los ambientes main, qa y esta configuración no declara: main, qa/);
+  assert.match(checkFile('w', { ...good, env: { qa: {} } }, guide).join('\n'), /no declara: main\./);
+  assert.deepEqual(checkFile('w', { ...good, env: { qa: {}, main: {} } }, guide), []);
+  // La parte principal cuenta como un ambiente si el Worker lleva su nombre.
+  assert.deepEqual(checkFile('w', { ...good, name: 'tk-api-main', env: { qa: {} } }, guide), []);
+  assert.deepEqual(checkFile('w', good, { ...guide, rules: { environments: false } }), []);
+  assert.deepEqual(checkFile('w', good, {}), []);
+});

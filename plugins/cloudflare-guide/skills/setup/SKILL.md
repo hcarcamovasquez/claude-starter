@@ -42,16 +42,24 @@ dilo primero: es lo más urgente.
 Explica cada una en una línea y pregunta de a una. Lo que la persona no quiera, se
 apaga en la configuración de la guía y no se vuelve a mencionar.
 
-1. **Nombres ordenados.** Explica la convención proyecto-qué-ambiente con un
-   ejemplo del propio proyecto.
+1. **Ambientes, primero.** Los nombres dependen de ellos. Pregunta cuáles usa o
+   quiere usar; propón dos, uno de prueba y uno público, si no tiene. Di para qué
+   sirve cada uno con palabras simples ("el de prueba", "el que usan los
+   clientes"), no solo con su nombre técnico.
+2. **Nombres ordenados.** Explica la convención proyecto-qué-ambiente con un
+   ejemplo del propio proyecto, usando solo ambientes ya acordados.
 
    **Pregunta: ¿Usamos esta forma de nombrar?**
    Opciones: "Sí", "Sí, pero solo para lo nuevo" y "No".
 
-   Si acepta, pregunta el nombre corto del proyecto y propón uno.
-2. **Ambientes.** Pregunta cuáles usa o quiere usar; propón dos, uno de prueba y
-   uno público, si no tiene.
+   El nombre corto del proyecto: si el proyecto ya usa uno (en el Worker o en sus
+   paquetes), úsalo y dilo en una línea, sin preguntar. Pregunta solo si no hay
+   ninguno o hay más de uno.
 3. **Recursos existentes con otros nombres.** No los renombres. Anótalos y dilo.
+4. **Declara los ambientes acordados en la configuración,** cada uno en su sección,
+   aunque todavía no tengan nada propio. Esto solo escribe el archivo: no crea ni
+   publica nada en la cuenta, y dilo así. La comprobación falla si un ambiente
+   acordado no está declarado.
 
 ## Paso 3. Deja escrita la configuración de la guía
 

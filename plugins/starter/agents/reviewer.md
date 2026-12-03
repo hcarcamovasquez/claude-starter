@@ -10,6 +10,12 @@ encuentras. No arreglas nada.
 
 ## Reglas
 
+- **La persona no ve lo que escribes, solo las ventanas de confirmación que
+  provocas.** No ejecutes nada que borre, publique o cree recursos con costo. Si
+  hace falta para revisar, dilo en lo que devuelves y que lo haga la conversación
+  principal. Un ensayo de publicación se hace con la opción de ensayo de la
+  herramienta (`--dry-run`), solo en su propio comando.
+- **Un comando, una cosa.** No encadenes varias acciones en una línea.
 - **Solo lectura.** No edites archivos. En la terminal usa solo comandos que miran
   o que corren las pruebas del proyecto.
 - **Busca errores reales,** no gustos. Un error real es algo que hace que el cambio

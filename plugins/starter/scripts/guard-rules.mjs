@@ -435,7 +435,7 @@ function checkSegment(segment, config, where = '') {
       if (hasFlag(rest, '-f', '--force', '--force-with-lease') || rest.some((a) => a.startsWith('--force'))) {
         found.push(finding('data-loss', 'Subir con fuerza reemplaza el historial remoto y puede borrar trabajo de otras personas.'));
       }
-      found.push(finding('publish', 'Este comando sube tus cambios al repositorio remoto.'));
+      if (!hasFlag(rest, '-n', '--dry-run')) found.push(finding('publish', 'Este comando sube tus cambios al repositorio remoto.'));
     }
     if (sub === 'reset' && rest.includes('--hard')) {
       found.push(finding('data-loss', 'Este comando descarta todos los cambios que no se han guardado.'));
@@ -474,7 +474,9 @@ function checkSegment(segment, config, where = '') {
   }
   if (!LOOKERS.has(cmd)) {
     const publishWord = tokens.slice(1).find((t) => !t.quoted && /^(deploy|publish|release)(:.+)?$/i.test(t.text));
-    if (publishWord) {
+    // Con --dry-run la herramienta solo ensaya: arma todo y no publica nada.
+    const rehearsal = tokens.some((t) => !t.quoted && t.text === '--dry-run');
+    if (publishWord && !rehearsal) {
       found.push(finding('publish', `Este comando parece publicar algo ("${publishWord.text}").`));
     }
   }
