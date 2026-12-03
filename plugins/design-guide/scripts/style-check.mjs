@@ -5,9 +5,9 @@
 //
 // Lee .claude/design-guide.json:
 //   {
-//     "colors": { "fondo": "#fdfaf5", "texto": "#1f1b16" },
+//     "colors": { "background": "#fdfaf5", "text": "#1f1b16", "accent": "#b5451b" },
 //     "fonts": ["Nombre de la letra de títulos", "Nombre de la letra de textos"],
-//     "pairs": [{ "text": "texto", "background": "fondo" }, { "text": "acento", "background": "fondo", "large": true }],
+//     "pairs": [{ "text": "text", "background": "background" }, { "text": "accent", "background": "background", "large": true }],
 //     "files": ["src"],
 //     "tokens": ["src/styles/tokens.css"],
 //     "allow": ["#000", "transparent"]

@@ -24,11 +24,11 @@ Secciones:
 
 ```json
 {
-  "colors": { "fondo": "#fdfaf5", "texto": "#1f1b16", "acento": "#b5451b" },
+  "colors": { "background": "#fdfaf5", "text": "#1f1b16", "accent": "#b5451b" },
   "fonts": ["Letra de títulos", "Letra de textos"],
   "pairs": [
-    { "text": "texto", "background": "fondo" },
-    { "text": "acento", "background": "fondo", "large": true }
+    { "text": "text", "background": "background" },
+    { "text": "accent", "background": "background", "large": true }
   ],
   "files": ["src"],
   "tokens": ["src/styles/tokens.css"],
@@ -36,7 +36,8 @@ Secciones:
 }
 ```
 
-- `colors`: la paleta, con los mismos nombres que en la nota.
+- `colors`: la paleta. Los nombres van en inglés porque son código: son los
+  mismos que en el archivo de `tokens` y que en la nota.
 - `fonts`: los nombres exactos de las letras elegidas.
 - `pairs`: cada combinación de texto y fondo que el sitio usa. `large` va en las
   que solo se usan en texto grande.
