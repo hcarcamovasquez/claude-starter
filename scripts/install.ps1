@@ -13,6 +13,8 @@
 #                                crea el ambiente NOMBRE y lo abre con COMANDO
 #   install.ps1 -List            muestra los ambientes creados
 #   install.ps1 -Remove NOMBRE   quita el ambiente NOMBRE
+#   install.ps1 -Rename NOMBRE -Command COMANDO
+#                                cambia el comando con que se abre el ambiente NOMBRE
 #   install.ps1 -Install         deja este script en el equipo, como el comando starter-envs
 #   install.ps1 -Uninstall       quita el comando starter-envs
 #   install.ps1 -Help            muestra esta ayuda
@@ -29,6 +31,7 @@ param(
   [string]$Command,
   [switch]$List,
   [string]$Remove,
+  [string]$Rename,
   [switch]$Install,
   [switch]$Uninstall,
   [switch]$Help
@@ -149,6 +152,7 @@ function Show-Help {
   Write-Host "  $me -New NOMBRE                   crea el ambiente; se abre con claude-NOMBRE"
   Write-Host "  $me -New NOMBRE -Command COMANDO  crea el ambiente; se abre con COMANDO"
   Write-Host "  $me -List                         muestra los ambientes creados"
+  Write-Host "  $me -Rename NOMBRE -Command COMANDO  cambia el comando con que se abre un ambiente"
   Write-Host "  $me -Remove NOMBRE                quita un ambiente; pregunta antes de borrar"
   Write-Host "  $me -Install                      deja este script como el comando $SelfCommand, o lo actualiza"
   Write-Host "  $me -Uninstall                    quita el comando $SelfCommand; los ambientes quedan"
@@ -225,6 +229,27 @@ function Show-SelfOffer {
   if (Confirm-Yes "¿Dejo este instalador en tu equipo, como el comando $SelfCommand, para usarlo después?") { Install-Self }
 }
 
+# Cambia el comando con que se abre un ambiente. No toca su configuración.
+function Rename-Environment($name, $command) {
+  if (-not (Test-Name $name)) { Fail "Nombre no válido: `"$name`"." }
+  if (-not $command) { Fail "Uso: -Rename NOMBRE -Command COMANDO" }
+  if (-not (Test-Command $command)) { Fail "Comando no válido: `"$command`". Usa letras, números y guiones, sin espacios, y que no sea `"claude`"." }
+  $file = Find-Command $name
+  if (-not $file) { Fail "No existe un ambiente llamado `"$name`" creado por este script. Los que hay se ven con -List." }
+  $old = [IO.Path]::GetFileNameWithoutExtension($file)
+  if ($old -eq $command) {
+    Write-Host "El ambiente `"$name`" ya se abre con $command. No se cambió nada."
+    return
+  }
+  $target = Get-CommandFile $command
+  if (Test-Path -LiteralPath $target) { Fail "Ya existe un archivo llamado $command en $BinDir. Elige otro comando." }
+  if (Get-Command $command -ErrorAction SilentlyContinue) { Fail "Ya existe otro comando llamado $command en este equipo. Elige otro." }
+  Move-Item -LiteralPath $file -Destination $target
+  Write-Host "Listo: el ambiente `"$name`" ahora se abre con $command."
+  Write-Host "El comando anterior, $old, ya no existe. La configuración del ambiente no se tocó."
+  Show-PathNotice $target
+}
+
 function Show-Environments {
   $found = $false
   if (Test-Path -LiteralPath $BinDir) {
@@ -278,6 +303,8 @@ if ($Help) {
   Uninstall-Self
 } elseif ($List) {
   Show-Environments
+} elseif ($Rename) {
+  Rename-Environment $Rename $Command
 } elseif ($Remove) {
   Remove-Environment $Remove
 } elseif ($New) {

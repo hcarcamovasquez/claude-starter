@@ -124,6 +124,7 @@ Al terminar ofrece quedarse en tu equipo como el comando `starter-envs`:
 |---------|---------|
 | Crear un ambiente | `starter-envs --new empresa-a` |
 | Ver los que tienes | `starter-envs --list` |
+| Cambiar el comando con que se abre | `starter-envs --rename empresa-a --command ea` |
 | Quitar uno | `starter-envs --remove empresa-a` |
 | Ver todas las opciones | `starter-envs --help` |
 

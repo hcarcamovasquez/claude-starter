@@ -14,6 +14,8 @@
 #                               crea el ambiente NOMBRE y lo abre con COMANDO
 #   install.sh --list           muestra los ambientes creados
 #   install.sh --remove NOMBRE  quita el ambiente NOMBRE
+#   install.sh --rename NOMBRE --command COMANDO
+#                               cambia el comando con que se abre el ambiente NOMBRE
 #   install.sh --install        deja este script en el equipo, como el comando starter-envs
 #   install.sh --uninstall      quita el comando starter-envs
 #   install.sh --help           muestra esta ayuda
@@ -182,6 +184,7 @@ show_help() {
   say "  $me --new NOMBRE                    crea el ambiente; se abre con claude-NOMBRE"
   say "  $me --new NOMBRE --command COMANDO  crea el ambiente; se abre con COMANDO"
   say "  $me --list                          muestra los ambientes creados"
+  say "  $me --rename NOMBRE --command COMANDO  cambia el comando con que se abre un ambiente"
   say "  $me --remove NOMBRE                 quita un ambiente; pregunta antes de borrar"
   say "  $me --install                       deja este script como el comando $SELF_CMD, o lo actualiza"
   say "  $me --uninstall                     quita el comando $SELF_CMD; los ambientes quedan"
@@ -257,6 +260,27 @@ offer_self() {
   if yes "¿Dejo este instalador en tu equipo, como el comando $SELF_CMD, para usarlo después?"; then
     install_self
   fi
+}
+
+# Cambia el comando con que se abre un ambiente. No toca su configuración.
+rename_env() {
+  name="$1"
+  cmd="$2"
+  valid_name "$name" || fail "Nombre no válido: \"$name\"."
+  valid_command "$cmd" || fail "Comando no válido: \"$cmd\". Usa letras, números y guiones, sin espacios, y que no sea \"claude\"."
+  file="$(find_command "$name")" || fail "No existe un ambiente llamado \"$name\" creado por este script. Los que hay se ven con --list."
+  old="${file##*/}"
+  if [ "$old" = "$cmd" ]; then
+    say "El ambiente \"$name\" ya se abre con $cmd. No se cambió nada."
+    return 0
+  fi
+  target="$(command_file "$cmd")"
+  [ -e "$target" ] && fail "Ya existe un archivo llamado $cmd en $BIN_DIR. Elige otro comando."
+  command -v "$cmd" >/dev/null 2>&1 && fail "Ya existe otro comando llamado $cmd en este equipo. Elige otro."
+  mv "$file" "$target" || fail "No pude cambiar el comando."
+  say "Listo: el ambiente \"$name\" ahora se abre con $cmd."
+  say "El comando anterior, $old, ya no existe. La configuración del ambiente no se tocó."
+  path_notice "$target"
 }
 
 list_envs() {
@@ -339,6 +363,13 @@ case "${1:-}" in
   --remove)
     [ $# -eq 2 ] || fail "Uso: $(self_name) --remove NOMBRE. Los nombres se ven con: $(self_name) --list"
     remove_env "$2"
+    ;;
+  --rename)
+    if [ $# -eq 4 ] && [ "$3" = "--command" ]; then
+      rename_env "$2" "$4"
+    else
+      fail "Uso: $(self_name) --rename NOMBRE --command COMANDO. Los nombres se ven con: $(self_name) --list"
+    fi
     ;;
   --install) install_self ;;
   --uninstall) uninstall_self ;;

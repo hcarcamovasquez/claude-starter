@@ -174,7 +174,7 @@ test('instalador: la ayuda lista todas las opciones, y una opción desconocida l
   const { env, run } = machine();
   const help = run(['--help']);
   assert.equal(help.status, 0);
-  for (const option of ['--new', '--command', '--list', '--remove', '--install', '--uninstall', '--help']) {
+  for (const option of ['--new', '--command', '--list', '--rename', '--remove', '--install', '--uninstall', '--help']) {
     assert.ok(help.stdout.includes(option), option);
   }
   assert.match(help.stdout, /install\.sh --remove NOMBRE/);
@@ -198,4 +198,27 @@ test('instalador: el comando instalado se actualiza descargando, no copiándose 
   const updated = spawnSync('starter-envs', ['--install'], { env: { ...env, STARTER_SELF_URL: `file://${published}` }, encoding: 'utf8' });
   assert.equal(updated.status, 0, updated.stderr);
   assert.match(readFileSync(installed, 'utf8'), /# version nueva/);
+});
+
+test('instalador: cambia el comando de un ambiente sin tocar su configuración', { skip }, () => {
+  const { home, env, run } = machine();
+  const bin = (name) => path.join(home, '.local/bin', name);
+  run(['--new', 'empresa-a']);
+  writeFileSync(path.join(home, '.claude-empresa-a/dato.txt'), 'se conserva');
+  const renamed = run(['--rename', 'empresa-a', '--command', 'ea']);
+  assert.equal(renamed.status, 0, renamed.stderr);
+  assert.match(renamed.stdout, /ahora se abre con ea/);
+  assert.ok(existsSync(bin('ea')) && !existsSync(bin('claude-empresa-a')));
+  assert.match(spawnSync('ea', [], { env, encoding: 'utf8' }).stdout, /config=.*\.claude-empresa-a/);
+  assert.equal(readFileSync(path.join(home, '.claude-empresa-a/dato.txt'), 'utf8'), 'se conserva');
+  assert.match(run(['--list']).stdout, /empresa-a\s+comando: ea/);
+  // Mismo comando: no cambia nada. Comando ocupado, reservado o ambiente inexistente: se niega.
+  assert.match(run(['--rename', 'empresa-a', '--command', 'ea']).stdout, /No se cambió nada/);
+  run(['--new', 'empresa-b']);
+  assert.notEqual(run(['--rename', 'empresa-b', '--command', 'ea']).status, 0);
+  assert.notEqual(run(['--rename', 'empresa-b', '--command', 'claude']).status, 0);
+  assert.notEqual(run(['--rename', 'empresa-b', '--command', 'ls']).status, 0);
+  assert.notEqual(run(['--rename', 'no-existe', '--command', 'x1']).status, 0);
+  assert.notEqual(run(['--rename', 'empresa-b']).status, 0);
+  assert.ok(existsSync(bin('claude-empresa-b')));
 });

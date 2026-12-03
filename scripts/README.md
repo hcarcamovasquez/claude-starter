@@ -48,14 +48,15 @@ starter-envs                                   # pregunta paso a paso
 starter-envs --new empresa-a                   # crea el ambiente
 starter-envs --new empresa-a --command NOMBRE  # con el comando que elijas
 starter-envs --list                            # muestra los ambientes
+starter-envs --rename empresa-a --command ea   # cambia el comando con que se abre
 starter-envs --remove empresa-a                # lo quita, con confirmación
 starter-envs --install                         # lo actualiza a la última versión
 starter-envs --uninstall                       # quita el comando; los ambientes quedan
 starter-envs --help                            # muestra todas las opciones
 ```
 
-En Windows las opciones se escriben `-New`, `-Command`, `-List`, `-Remove`,
-`-Install`, `-Uninstall` y `-Help`.
+En Windows las opciones se escriben `-New`, `-Command`, `-List`, `-Rename`,
+`-Remove`, `-Install`, `-Uninstall` y `-Help`.
 
 ## Quitar un ambiente
 
@@ -89,6 +90,15 @@ corto o más fácil de recordar, se usa `--command`:
 starter-envs --new empresa-a                 # se abre con: claude-empresa-a
 starter-envs --new empresa-a --command ea    # se abre con: ea
 ```
+
+Para cambiar el comando de un ambiente que ya existe:
+
+```
+starter-envs --rename empresa-a --command ea
+```
+
+Solo cambia cómo se abre: la sesión, los ajustes y el historial del ambiente quedan
+igual. El comando anterior deja de existir.
 
 En el modo paso a paso, el script pregunta las dos cosas: primero el nombre y
 después el comando. El comando no puede ser `claude`, que es el de tu configuración

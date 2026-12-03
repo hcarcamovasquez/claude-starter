@@ -8,6 +8,8 @@ rem   install.cmd -New NOMBRE -Command COMANDO
 rem                                crea el ambiente y lo abre con COMANDO
 rem   install.cmd -List            muestra los ambientes creados
 rem   install.cmd -Remove NOMBRE   quita el ambiente NOMBRE
+rem   install.cmd -Rename NOMBRE -Command COMANDO
+rem                                cambia el comando con que se abre el ambiente
 rem   install.cmd -Install         deja el script en el equipo, como el comando starter-envs
 rem   install.cmd -Uninstall       quita el comando starter-envs
 rem   install.cmd -Help            muestra la ayuda
