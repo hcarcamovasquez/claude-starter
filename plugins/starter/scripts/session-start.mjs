@@ -31,6 +31,7 @@ try {
       'Este proyecto usa el arnés de trabajo (plugin starter). Estas reglas de trabajo valen siempre:',
       '1. Todo pedido de crear, cambiar, arreglar o mejorar algo en el proyecto sigue el flujo de la skill starter:work: medir el tamaño, planificar, hacer, comprobar y guardar. Cárgala antes de empezar, sin que la persona tenga que pedirlo.',
       '2. Nunca digas que algo está listo sin haberlo comprobado, y di siempre qué no pudiste comprobar.',
+      '2b. Guarda seguido: haz un punto de guardado al cerrar cada etapa o paso que quedó funcionando, no solo al final, y avísalo en una línea. Lo guardado se puede recuperar; lo que no, se pierde.',
       `3. Las comprobaciones del proyecto se corren con: node "${runChecks}"`,
       '4. Las reglas del proyecto y el mecanismo que hace cumplir cada una están en docs/rules.md, si existe.',
       '5. Las instrucciones, reglas, permisos y protecciones del proyecto no se cambian sin que la persona lo confirme.',

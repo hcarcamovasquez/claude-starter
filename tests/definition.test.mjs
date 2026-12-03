@@ -300,12 +300,19 @@ test('confirmaciones: borrar lo que no tiene nada que perder no pregunta', () =>
   assert.equal(rm('rm -rf nada'), null);
   // Recién generado y nunca guardado, siguiendo el cd del comando.
   assert.equal(rm('cd apps/web && rm -rf src/assets README.md'), null);
-  // Lo guardado, los documentos y el arnés siguen preguntando.
+  // Guardado y sin cambios pendientes: se recupera del punto de guardado.
+  assert.equal(rm('rm -rf src'), null);
+  assert.equal(rm('rm -rf node_modules src'), null);
+  // Guardado, pero con cambios que todavía no se guardan: eso sí se pierde.
+  writeFileSync(path.join(dir, 'src/saved.ts'), 'cambio sin guardar');
   assert.equal(rm('rm -rf src').permissionDecision, 'ask');
+  // Una carpeta guardada con un archivo nuevo adentro, antiguo o no, también.
+  writeFileSync(path.join(dir, 'src/nuevo.ts'), 'x');
+  assert.equal(rm('rm -rf src').permissionDecision, 'ask');
+  // Los documentos y el arnés siguen preguntando siempre.
   assert.equal(rm('rm -rf docs').permissionDecision, 'ask');
   assert.equal(rm('rm -rf docs/knowledge').permissionDecision, 'ask');
   assert.equal(rm('rm -rf .claude').permissionDecision, 'ask');
-  assert.equal(rm('rm -rf node_modules src').permissionDecision, 'ask');
   assert.equal(rm('rm -rf apps/*').permissionDecision, 'ask');
   assert.equal(rm('rm -rf .').permissionDecision, 'ask');
   assert.equal(rm('rm -rf ..').permissionDecision, 'ask');

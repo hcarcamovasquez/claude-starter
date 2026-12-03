@@ -89,8 +89,9 @@ function main() {
   };
 
   // ¿Borrar esto pierde algo que importe? No, si no existe, si el control de
-  // versiones lo ignora (se vuelve a generar) o si se generó hace minutos y
-  // nunca se guardó. Los documentos y el arnés nunca cuentan como desechables.
+  // versiones lo ignora (se vuelve a generar), si está guardado sin cambios
+  // pendientes (se recupera del punto de guardado) o si se generó hace minutos
+  // y nunca se guardó. Los documentos y el arnés nunca cuentan como desechables.
   const FRESH_MS = 20 * 60 * 1000;
   const allFresh = (full, budget = { left: 3000 }) => {
     const info = statSync(full);
@@ -119,7 +120,11 @@ function main() {
       } catch {
         // No está ignorado: sigue.
       }
-      if (git('ls-files', '--', full).trim() !== '') return false; // tiene algo guardado o por guardar
+      if (git('ls-files', '--', full).trim() !== '') {
+        // Está en un punto de guardado. Si no tiene cambios sin guardar, se
+        // puede recuperar tal cual desde ahí: no se pierde nada.
+        return git('status', '--porcelain', '--', full).trim() === '';
+      }
       return allFresh(full);
     } catch {
       return false;

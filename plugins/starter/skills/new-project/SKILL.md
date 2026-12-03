@@ -146,8 +146,13 @@ pueden esperar.
   deja que la persona decida.
 - Sigue la estructura que la persona aprobó. Si la herramienta oficial crea otra,
   ajústala antes de seguir, y corre la comprobación de la estructura.
-- **Haz un punto de guardado con la definición antes de crear el esqueleto.** Así
-  lo definido ya está a salvo cuando empiezan a crearse y moverse archivos.
+- **Un punto de guardado al cerrar cada etapa,** no solo al final: con la
+  definición aprobada, con la estructura aprobada y anotada, después de crear cada
+  app o paquete, y cuando el esqueleto funciona. Así lo hecho ya está a salvo
+  cuando empiezan a crearse y moverse archivos, y lo que se borre después se puede
+  recuperar. Avisa cada uno en una línea.
+- **Trabaja en pasos chicos.** Una app o un paquete por vez: crearlo, ajustarlo,
+  comprobarlo y guardarlo, antes de pasar al siguiente.
 - **No borres dentro del proyecto para limpiar lo que deja una herramienta.** Si la
   herramienta oficial trae archivos de muestra que no sirven, créala en una carpeta
   temporal fuera del proyecto y copia al proyecto solo lo que sirve. Lo mismo para
@@ -192,7 +197,7 @@ no ahora. Si no acepta, deja la lista en la sección "Primera versión" de
 
 ## Paso 10. Primer punto de guardado y qué sigue
 
-1. Haz el primer punto de guardado (un commit) con todo lo creado. No dejes cambios
+1. Haz el punto de guardado final (un commit) con lo que falte. No dejes cambios
    sin guardar después de este punto.
 2. Subirlo a internet es opcional: pregunta, y respeta un no. Publicar siempre pide
    confirmación.

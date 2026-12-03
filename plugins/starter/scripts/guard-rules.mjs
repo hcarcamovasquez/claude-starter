@@ -51,7 +51,7 @@ export const DEFAULT_CONFIG = {
 const MESSAGES = {
   'data-loss': {
     title: 'Perder datos o trabajo',
-    advice: 'Si no estás seguro, haz antes un punto de guardado.',
+    advice: 'Si no estás seguro, responde que no y pídele al asistente que haga antes un punto de guardado.',
   },
   publish: {
     title: 'Publicar o tocar producción',
@@ -746,8 +746,8 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
   // Crear el registro de la definición por primera vez, en pendiente, no es
   // aprobar nada.
   // Borrar lo que no tiene nada que perder no pregunta: lo que no existe, lo que
-  // el control de versiones ignora (se vuelve a generar) y lo recién generado
-  // que nunca se guardó. Lo decide guard.mjs mirando el disco.
+  // el control de versiones ignora (se vuelve a generar), lo que está guardado
+  // sin cambios pendientes (se recupera) y lo recién generado que nunca se guardó. Lo decide guard.mjs mirando el disco.
   const worthAsking = findings.filter(
     (f) => !f.removes || f.removes.length === 0 || !f.removes.every((p) => !/[*?[\]{}]/.test(p) && context.disposable?.(p) === true),
   );

@@ -110,6 +110,12 @@ sirve y cuál es el riesgo. Además, Claude avisa antes en la conversación qué
 hacer y por qué, para que la ventana de sí o no no sea la primera noticia. Si
 aparece una pregunta que no entiendes, responde que no y pide la explicación.
 
+Borrar no pregunta cuando no hay nada que perder: lo que el control de versiones
+ignora y se vuelve a generar, lo que ya está en un punto de guardado sin cambios
+pendientes, y lo que una herramienta generó hace minutos y nunca se guardó. Sí
+pregunta por lo que tiene cambios sin guardar, por los documentos y por el arnés.
+Por eso Claude guarda al cerrar cada etapa: lo guardado se puede recuperar.
+
 Mientras el arnés se está creando en un proyecto, sus propios archivos no piden
 confirmación. Desde el primer punto de guardado, cualquier cambio en ellos sí.
 

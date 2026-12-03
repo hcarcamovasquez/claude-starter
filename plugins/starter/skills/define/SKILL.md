@@ -142,6 +142,10 @@ profundidad (`completa`, `esencial` o `rapida`) y la fecha. Ese cambio le pide u
 confirmación: avísale antes de que aparezca que es la misma aprobación. Si la
 confirmación no aparece, dilo: no afirmes que apareció.
 
+Apenas quede aprobada, haz un punto de guardado con la definición, si el proyecto
+tiene control de versiones. Dilo en una línea: "Guardé lo definido; desde aquí se
+puede volver a este punto".
+
 ## Paso 7. Qué sigue
 
 Sin pedirle que elija una herramienta, continúa con lo que corresponde: si es un
