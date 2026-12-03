@@ -647,7 +647,9 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
       );
     }
     const creates = createsProject(command, config);
-    if (creates && context.definitionHere === 'pending') {
+    // Activar el control de versiones en un proyecto que ya tiene arnés no es
+    // construir: ahí solo cuentan los comandos que crean el esqueleto.
+    if (creates && context.definitionHere === 'pending' && !creates.includes('repositorio')) {
       findings.push(finding('definition', `Este comando ${creates} y la definición del proyecto todavía no está aprobada.`));
     } else if (creates && context.definitionHere === 'no-harness') {
       findings.push(finding('definition', `Este comando ${creates} y todavía no se ha definido qué se va a construir.`));

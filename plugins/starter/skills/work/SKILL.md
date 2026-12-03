@@ -106,6 +106,15 @@ Si el proyecto tiene base de incidencias, el trabajo parte de una incidencia: us
 la que ya exista o crea una nueva, y escribe el plan en ella. Si no tiene base de
 incidencias, el plan queda en la conversación.
 
+El plan se escribe en la sección "Plan" de la incidencia antes de empezar, no solo
+en la conversación: una incidencia en curso sin plan escrito no pasa la
+comprobación de las notas. Di en el plan qué requerimientos cubre.
+
+Si la definición del proyecto está pendiente (`.claude/starter-definition.json`),
+no escribas código: usa primero la skill `define`. Y si durante el trabajo decides
+algo que la persona no dijo, anótalo en el momento, como supuesto en
+`docs/knowledge/requirements.md` o como decisión con `decided_by: asistente`.
+
 **Pregunta: ¿Sigo con este plan?**
 Opciones: "Sí", "Quiero cambiar algo" y "No".
 

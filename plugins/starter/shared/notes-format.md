@@ -38,8 +38,9 @@ related:
 
 | Propiedad | En qué notas | Valores |
 |-----------|--------------|---------|
-| `type` | Todas | `decision`, `note`, `issue`, `idea`, `index`, `rules` |
+| `type` | Todas | `decision`, `note`, `issue`, `idea`, `index`, `rules`, `requirements`, `open-decisions`, `commitments`, `external-tasks` |
 | `status` | Decisiones e incidencias | Decisión: `vigente`, `reemplazada`. Incidencia: `abierta`, `en curso`, `cerrada` |
+| `decided_by` | Decisiones | `persona` si la tomó o la confirmó la persona; `asistente` si la tomó el asistente y falta confirmarla |
 | `kind` | Incidencias | `requerimiento`, `error`, `vulnerabilidad`, `regla` |
 | `priority` | Incidencias | `alta`, `media`, `baja` |
 | `created` | Todas | Fecha, `AAAA-MM-DD` |
@@ -104,6 +105,12 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/notes.mjs" --check
 ```
 
 Revisa que cada nota de `docs/` tenga su bloque, con las propiedades obligatorias,
-valores válidos y enlaces que existen. Con `--migrate` agrega el bloque a las
+valores válidos y enlaces que existen.
+
+Si el proyecto tiene registro de definición (`.claude/starter-definition.json`),
+revisa además que cada requerimiento diga su origen, que cada decisión diga quién
+la tomó, que una incidencia en curso o cerrada tenga su plan escrito y, con la
+definición aprobada, que existan requerimientos. Avisa cuántos requerimientos son
+supuestos o propuestas sin confirmar. Con `--migrate` agrega el bloque a las
 notas antiguas que tienen esos datos como líneas al principio del texto; muestra
 lo que haría y solo escribe con `--write`.

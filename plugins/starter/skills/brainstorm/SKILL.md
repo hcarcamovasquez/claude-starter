@@ -87,7 +87,7 @@ Opciones: "Sí" y "Hay que corregir algo".
 
 | Nombre de la opción | Explicación |
 |---------------------|-------------|
-| Convertirla en proyecto | Elegir con qué se construye y dejar la base lista |
+| Convertirla en proyecto | Definir qué se construye, elegir con qué y dejar la base lista |
 | Seguir pensándola | Volver sobre las dudas abiertas |
 | Dejarla guardada | Queda escrita para retomarla después |
 

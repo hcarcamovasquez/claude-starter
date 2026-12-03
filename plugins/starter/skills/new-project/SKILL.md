@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Empieza un proyecto nuevo desde cero. Pregunta qué se quiere lograr (no por tecnología), investiga opciones en fuentes oficiales con sus costos, deja que la persona elija y crea la base del arnés y el esqueleto de la aplicación. Usar cuando la persona quiere crear una aplicación, sitio o proyecto nuevo en una carpeta vacía.
+description: Empieza un proyecto nuevo desde cero. Primero define con la persona qué se va a construir y espera su aprobación; después investiga opciones en fuentes oficiales con sus costos, deja que la persona elija, muestra la estructura y crea el esqueleto de la aplicación, sin funciones del producto. Usar cuando la persona quiere crear una aplicación, sitio o proyecto nuevo en una carpeta vacía.
 ---
 
 # Proyecto nuevo
@@ -12,6 +12,8 @@ una frase.
 
 ## Reglas
 
+- **Primero se define, después se construye.** No escribas código, no crees el
+  esqueleto ni instales nada antes de que la persona apruebe la definición (paso 2).
 - **Orientas; la persona decide.** Muestras opciones y recomiendas, pero no eliges
   por ella salvo que te lo pida.
 - **No recomiendes por costumbre.** Ninguna tecnología o servicio se propone solo
@@ -47,35 +49,29 @@ Sin modificar nada:
 
 Cuenta en una o dos líneas lo que encontraste.
 
-**Atajo para quien ya sabe con qué quiere trabajar:** si la persona dice sus
-tecnologías, o sus preferencias las indican, no hagas las diez preguntas. Confirma
-las tecnologías, pregunta solo lo que falte para el presupuesto (preguntas 7 y 8) y
-ofrece revisar los costos en fuentes oficiales antes de seguir. Luego ve al paso 5.
+## Paso 2. Define qué se va a construir
 
-## Paso 2. Pregunta qué quiere lograr
+Antes de hablar de tecnologías, usa la skill `define`. Con ella queda escrito qué se
+va a construir, con sus requerimientos, sus decisiones abiertas, sus compromisos y lo
+que depende de la persona, y la persona lo aprueba.
 
-Diez preguntas cortas. Avisa que son rápidas y que "No sé" siempre es una respuesta
-válida.
+- Primero arma la base del arnés siguiendo
+  `${CLAUDE_PLUGIN_ROOT}/shared/harness-base.md`, con el registro de la definición
+  en `pending`, y activa el control de versiones si no existe. Así las protecciones
+  ya están activas y los documentos tienen dónde quedar.
+- Si ya hay una definición aprobada, sáltate este paso.
+- No sigas al paso 3 sin la aprobación. Si la persona eligió "Partir rápido", la
+  aprobación igual se registra, con esa profundidad.
 
-Si la persona trae la idea en un enlace, un documento o una conversación pegada,
-sigue primero `shared/idea-sources.md` del arnés. Después haz solo las preguntas que
-eso no responda, y confirma en una línea las que diste por respondidas.
+Para elegir tecnologías hace falta saber además, si la definición no lo responde:
+dónde se usa (celular, computador o ambos), cuánta gente se espera al principio,
+cuánto se puede gastar al mes y si ese presupuesto puede crecer, si la persona
+trabaja sola o con alguien, y qué servicios ya usa o paga. Pregunta solo lo que
+falte, de a una.
 
-| N. | Pregunta | Opciones |
-|----|----------|----------|
-| 1 | ¿Qué quieres construir? | Respuesta libre |
-| 2 | ¿Quién lo va a usar? | Respuesta libre |
-| 3 | ¿La gente entra con una cuenta? | Sí / No / No sé |
-| 4 | ¿Se guarda información de las personas? | Sí / No / No sé |
-| 5 | ¿Se cobra dinero dentro de la aplicación? | Sí / No / Más adelante |
-| 6 | ¿Dónde se usa? | Celular / Computador / Ambos |
-| 7 | ¿Cuánta gente esperas al principio? | Menos de cien / Cientos / Miles o más / No sé |
-| 8 | ¿Cuánto puedes gastar al mes? | Nada por ahora / Un monto fijo / Lo que haga falta |
-| 9 | ¿Trabajas solo o con alguien? | Solo / Con alguien que programa / Con alguien que no programa |
-| 10 | ¿Ya usas o pagas algún servicio? | Respuesta libre |
-
-Si en la 8 elige "Un monto fijo", pregunta el monto. Pregunta también, en simple, si
-ese presupuesto puede crecer si el proyecto funciona.
+**Si la persona ya sabe con qué quiere trabajar:** esas tecnologías son decisión
+suya. Anótalas como decisión con `decided_by: persona`, ofrece revisar los costos en
+fuentes oficiales y compara solo lo que ella no haya elegido.
 
 ## Paso 3. Investiga, presenta los caminos y recomienda
 
@@ -83,7 +79,11 @@ Sigue el procedimiento de `${CLAUDE_PLUGIN_ROOT}/shared/compare-options.md`, pas
 1 a 4. Aquí cada opción es un "camino": un conjunto de tecnologías y servicios que
 cubre todo lo que el proyecto necesita. Llámalos "Camino A", "Camino B" y "Camino C".
 
-Dale al subagente `researcher` las respuestas del paso 2 como contexto.
+Dale al subagente `researcher` la definición aprobada como contexto. Compara solo
+lo que la persona no haya elegido ya.
+
+Una tecnología o un servicio que venía en un documento o en otra conversación es
+una propuesta: compite con las demás opciones, no entra ya elegida.
 
 ## Paso 4. La persona elige
 
@@ -94,45 +94,54 @@ más detalle".
 
 "Decide tú" es una decisión válida: elige el camino recomendado y dilo.
 
-## Paso 5. Muestra el plan
+## Paso 5. Muestra la estructura y el plan
 
-Lista en simple lo que vas a crear y para qué sirve cada cosa, en este orden:
+Escribe la decisión en `docs/knowledge/decisions/0001-tech-stack.md`: el camino
+elegido, quién lo eligió (`decided_by`), por qué, las opciones comparadas con sus
+costos, las fuentes con fecha y las señales para revisarla. Agrega su línea al
+índice. Si el camino incluye servicios pagados, agrega a
+`.claude/starter-guard.json`, en `spendCommands`, los comandos que crean o amplían
+recursos con costo, y explica en simple qué quedó protegido.
 
-1. La base del arnés: instrucciones del proyecto, protecciones, base de
-   conocimiento y archivos ignorados.
-2. El control de versiones, si no existe. Explícalo como "puntos de guardado" a los
-   que se puede volver.
-3. El esqueleto de la aplicación con las tecnologías elegidas.
+Después muestra, antes de crear nada:
+
+1. **La estructura de carpetas,** como un árbol corto, con una línea que diga para
+   qué es cada una. Piensa en lo que el proyecto va a necesitar más adelante según
+   sus requerimientos, no solo en lo de hoy: nada queda suelto en la raíz salvo la
+   configuración, y cada carpeta dice a qué pertenece.
+2. **Lo que vas a crear,** que es solo el esqueleto: lo mínimo para que la
+   aplicación abra y se pueda probar.
+3. **Lo que no vas a crear todavía:** las funciones del producto. Cada una se
+   construye después, desde su incidencia y con su plan.
 
 **Pregunta: ¿Creo esto?**
 
 Opciones: "Sí", "Quiero cambiar algo" y "No".
 
-## Paso 6. Arma primero el arnés
+Guarda la estructura aprobada como una decisión en `docs/knowledge/decisions/`.
 
-El arnés va antes que la aplicación: así las protecciones ya están activas cuando
-se escribe la primera línea de código.
+## Paso 6. Lo que depende de la persona
 
-1. Si no hay control de versiones, actívalo.
-2. Sigue el procedimiento de `${CLAUDE_PLUGIN_ROOT}/shared/harness-base.md`.
-3. Si no existe un resumen de la idea, escribe `docs/knowledge/idea.md` desde
-   `${CLAUDE_PLUGIN_ROOT}/shared/templates/idea.md` con lo que la persona
-   respondió. Así queda escrito qué se quiere construir y no depende de la memoria
-   de la conversación. Agrega su línea al índice y su fila en "Dónde buscar" de
-   `CLAUDE.md` ("Saber qué se quiere construir").
-4. Escribe la primera decisión en `docs/knowledge/decisions/0001-tech-stack.md`: el
-   camino elegido, por qué, las opciones comparadas con sus costos, las fuentes con
-   fecha y las señales para revisarla. Agrega su línea al índice.
-5. Si el camino elegido incluye servicios pagados, agrega a
-   `.claude/starter-guard.json` los comandos de esos servicios que crean o amplían
-   recursos con costo, en `spendCommands`. Explica en simple qué quedó protegido.
+Con las tecnologías elegidas aparecen tareas que solo ella puede hacer: abrir una
+cuenta, conseguir una clave, pagar un plan. Agrégalas a
+`docs/knowledge/external-tasks.md` y dile cuáles bloquean el esqueleto y cuáles
+pueden esperar.
 
 ## Paso 7. Crea el esqueleto de la aplicación
 
 - Usa la herramienta oficial de cada tecnología elegida para crear el proyecto.
   Consulta antes su documentación actual: el comando y sus opciones cambian.
 - No escribas el esqueleto a mano si existe una herramienta oficial que lo hace.
-- Crea solo lo mínimo para que algo funcione. Nada de funciones que nadie pidió.
+- **El esqueleto no trae funciones del producto.** Solo lo mínimo para que la
+  aplicación abra y sus comprobaciones corran: una pantalla o una respuesta de
+  ejemplo. Nada del modelo de datos, de las reglas del negocio ni de las
+  conexiones con otros servicios: eso se construye después, incidencia por
+  incidencia, con su plan. Si algo te parece necesario desde el principio, dilo y
+  deja que la persona decida.
+- Sigue la estructura que la persona aprobó. Si la herramienta oficial crea otra,
+  ajústala antes de seguir.
+- Si necesitas probar una herramienta antes de usarla, hazlo en una carpeta
+  temporal fuera del proyecto, para no tener que borrar nada dentro.
 - **Revisa el resultado contra la decisión.** La herramienta oficial puede generar
   algo distinto de lo elegido (otro lenguaje, otra variante, piezas de más). Si no
   coincide, corrígelo antes de seguir y cuenta qué pasó en una línea.
@@ -162,8 +171,11 @@ que hay que atender.
 Opciones: "Sí" y "No".
 
 Si acepta, crea la base de incidencias según `harness-base.md` y una incidencia por
-cada parte de la primera versión, de tipo requerimiento. Si no, deja la lista en la
-sección "Primera versión" de `docs/knowledge/idea.md`.
+cada parte de la primera versión, de tipo requerimiento, enlazada a los
+requerimientos que cubre. Di en cada una qué necesita de la persona para poder
+empezar. El plan de cada incidencia se escribe cuando se decide trabajar en ella,
+no ahora. Si no acepta, deja la lista en la sección "Primera versión" de
+`docs/knowledge/idea.md`.
 
 ## Paso 10. Primer punto de guardado y qué sigue
 
@@ -172,4 +184,4 @@ sección "Primera versión" de `docs/knowledge/idea.md`.
 2. Subirlo a internet es opcional: pregunta, y respeta un no. Publicar siempre pide
    confirmación.
 3. Resume en pocas líneas: qué quedó creado, qué protecciones están activas, dónde
-   quedó escrita la decisión y cómo seguir trabajando.
+   quedó escrito lo definido, qué depende de ella y cómo seguir trabajando.

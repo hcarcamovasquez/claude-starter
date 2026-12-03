@@ -1,6 +1,7 @@
 ---
 type: decision
 status: {{vigente | reemplazada}}
+decided_by: {{persona | asistente}}
 created: {{AAAA-MM-DD}}
 aliases:
   - {{Título: qué se decidió}}

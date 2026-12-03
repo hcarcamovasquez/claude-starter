@@ -26,6 +26,7 @@ que necesitas con tus palabras. No hace falta recordar nombres de skills.
 |---------------|-----------------|-------|
 | Ajustar el arnés a tu gusto | "configura el arnés" | `setup` |
 | Pensar una idea antes de que exista un proyecto | "tengo una idea, ayúdame a pensarla" | `brainstorm` |
+| Definir qué se va a construir, antes del código | "quiero construir..." o "definamos esto" | `define` |
 | Empezar un proyecto desde cero | "quiero crear un proyecto nuevo" | `new-project` |
 | Usar el arnés en un proyecto que ya existe | "adopta este proyecto" | `adopt-project` |
 | Hacer un cambio | "quiero agregar..." o "arregla..." | `work` |
@@ -42,7 +43,13 @@ que necesitas con tus palabras. No hace falta recordar nombres de skills.
 
 ## Cómo trabaja
 
-Cada cambio sigue el mismo flujo, más corto o más largo según su tamaño:
+**Primero se define, después se construye.** Un proyecto nuevo no recibe código
+hasta que apruebes qué se va a construir. Tú eliges cuánto definir: todo, lo
+esencial, o partir rápido; en ese último caso Claude construye, pero anota como
+supuesto cada cosa que decide sin ti. Lo que viene de un documento o de otra
+conversación entra como propuesta, no como decisión, hasta que lo confirmes.
+
+Después, cada cambio sigue el mismo flujo, más corto o más largo según su tamaño:
 
 1. **Entender** el pedido y buscar lo que ya existe.
 2. **Medir** si es pequeño, mediano o grande.
@@ -159,7 +166,7 @@ diferencia.
 | `.claude/settings.json` | Los permisos de base |
 | `.claude/starter-definition.json` | Si ya aprobaste qué se va a construir, con qué profundidad y cuándo |
 | `docs/rules.md` | El registro de las reglas, cada una con su mecanismo |
-| `docs/knowledge/` | Las decisiones y lo aprendido, con su porqué |
+| `docs/knowledge/` | Lo definido y lo aprendido: la idea, los requerimientos con su origen, las decisiones con su porqué, lo que falta decidir, los compromisos y lo que depende de ti |
 | `docs/issues/` | Lo que hay que atender: requerimientos, errores, vulnerabilidades |
 
 Los documentos de `docs/` son notas con un bloque de propiedades y enlaces entre

@@ -69,6 +69,10 @@ test('definición: aprobada, sin registro o sin arnés, escribir código no preg
 test('definición: crear un proyecto pide confirmación si está pendiente o si la carpeta no tiene arnés', () => {
   const run = (definitionHere) => evaluate({ tool_name: 'Bash', tool_input: { command: 'pnpm create vite app' } }, config, { definitionHere });
   assert.equal(run('pending').decision, 'ask');
+  // Activar el control de versiones con el arnés ya puesto no es construir.
+  const init = (definitionHere) => evaluate({ tool_name: 'Bash', tool_input: { command: 'git init' } }, config, { definitionHere });
+  assert.equal(init('pending').decision, 'allow');
+  assert.equal(init('no-harness').decision, 'ask');
   assert.match(run('no-harness').reason, /todavía no se ha definido qué se va a construir/);
   assert.equal(run('approved').decision, 'allow');
   assert.equal(run('none').decision, 'allow');
@@ -99,6 +103,8 @@ test('definición: el estado se lee del proyecto al que pertenece la carpeta', (
   assert.equal(definitionStatus(folder(undefined)).status, 'none');
   assert.equal(definitionStatus(folder(undefined, false)).status, 'no-harness');
   assert.equal(definitionStatus(folder('esto no es json')).status, 'pending');
+  // El registro solo, sin el resto del arnés, también cuenta.
+  assert.equal(definitionStatus(folder('{ "status": "pending" }', false)).status, 'pending');
   const dir = folder('{ "status": "pending" }');
   mkdirSync(path.join(dir, 'apps/web/src'), { recursive: true });
   assert.deepEqual(definitionStatus(path.join(dir, 'apps/web/src')), { status: 'pending', root: dir });
@@ -134,4 +140,70 @@ test('definición: al iniciar la sesión se recuerda definir antes de construir'
   assert.match(empty, /Antes de construir se define/);
   assert.match(empty, /es una propuesta, no una decisión/);
   assert.ok(start(folder('{ "status": "pending" }')).length < 10000);
+});
+
+// ---------- Los documentos de la definición ----------
+
+import { checkNotes } from '../plugins/starter/scripts/notes.mjs';
+
+function docs(files) {
+  const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'docs-')));
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    writeFileSync(path.join(dir, name), text);
+  }
+  return dir;
+}
+const head = (type, extra = '') => `---\ntype: ${type}\n${extra}created: 2026-12-03\naliases:\n  - T\ntags:\n  - x\n---\n\n# T\n\n`;
+const reqs = (rows) => `${head('requirements')}| N. | Requerimiento | Origen | Versión |\n|----|----|----|----|\n${rows}\n`;
+
+test('documentos: cada requerimiento dice su origen', () => {
+  const good = checkNotes(docs({ 'knowledge/requirements.md': reqs('| R1 | Crear tickets | persona | primera |\n| R2 | Cobrar por asiento | propuesta | primera |\n| R3 | Avisar por correo | supuesto | primera |') }));
+  assert.deepEqual(good.problems, []);
+  assert.deepEqual([good.requirements, good.assumptions, good.proposals], [3, 1, 1]);
+  const bad = checkNotes(docs({ 'knowledge/requirements.md': reqs('| R1 | Crear tickets |  | primera |\n| R2 | Otro | el documento | primera |') }));
+  assert.equal(bad.problems.length, 2);
+  assert.match(bad.problems[0], /"R1" no dice su origen/);
+  assert.match(checkNotes(docs({ 'knowledge/requirements.md': head('requirements') })).problems[0], /falta la tabla/);
+});
+
+test('documentos: con registro de definición, una decisión dice quién la tomó', () => {
+  const dir = docs({ 'knowledge/decisions/0001-x.md': head('decision', 'status: vigente\n') });
+  assert.deepEqual(checkNotes(dir).problems, []); // proyectos anteriores: no se exige
+  assert.match(checkNotes(dir, { status: 'pending' }).problems[0], /falta decided_by/);
+  const ok = docs({ 'knowledge/decisions/0001-x.md': head('decision', 'status: vigente\ndecided_by: asistente\n') });
+  assert.deepEqual(checkNotes(ok, { status: 'pending' }).problems, []);
+  const wrong = docs({ 'knowledge/decisions/0001-x.md': head('decision', 'status: vigente\ndecided_by: nadie\n') });
+  assert.match(checkNotes(wrong).problems[0], /decided_by debe ser/);
+});
+
+test('documentos: una incidencia en curso necesita su plan escrito', () => {
+  const issue = (status, plan) => `${head('issue', `kind: requerimiento\nstatus: ${status}\npriority: alta\n`)}## Qué pasa\n\nAlgo.\n\n## Plan\n\n${plan}\n\n## Resultado\n`;
+  const definition = { status: 'approved' };
+  const req = { 'knowledge/requirements.md': reqs('| R1 | Algo | persona | primera |') };
+  assert.match(checkNotes(docs({ ...req, 'issues/0001-a.md': issue('en curso', '') }), definition).problems[0], /no tiene plan escrito/);
+  assert.match(checkNotes(docs({ ...req, 'issues/0001-a.md': issue('en curso', '{{Vacío hasta que se decida trabajar en ella.}}') }), definition).problems[0], /no tiene plan escrito/);
+  assert.deepEqual(checkNotes(docs({ ...req, 'issues/0001-a.md': issue('abierta', '') }), definition).problems, []);
+  assert.deepEqual(checkNotes(docs({ ...req, 'issues/0001-a.md': issue('en curso', '1. Hacer esto.') }), definition).problems, []);
+  assert.deepEqual(checkNotes(docs({ 'issues/0001-a.md': issue('en curso', '') })).problems, []);
+});
+
+test('documentos: una definición aprobada sin requerimientos falla', () => {
+  const dir = docs({ 'knowledge/idea.md': head('idea') });
+  assert.match(checkNotes(dir, { status: 'approved' }).problems[0], /no hay requerimientos escritos/);
+  assert.deepEqual(checkNotes(dir, { status: 'pending' }).problems, []);
+});
+
+test('documentos: las plantillas nuevas pasan la comprobación una vez completadas', async () => {
+  const { readFileSync } = await import('node:fs');
+  const T = path.join(SCRIPTS, '../shared/templates');
+  const fill = (name) => readFileSync(path.join(T, name), 'utf8').replace(/\{\{AAAA-MM-DD\}\}/g, '2026-12-03').replace(/\{\{persona, propuesta o supuesto\}\}/, 'persona').replace(/\{\{[^}]*\}\}/g, 'x');
+  const dir = docs({
+    'knowledge/idea.md': head('idea'),
+    'knowledge/requirements.md': fill('requirements.md'),
+    'knowledge/open-decisions.md': fill('open-decisions.md'),
+    'knowledge/commitments.md': fill('commitments.md'),
+    'knowledge/external-tasks.md': fill('external-tasks.md'),
+  });
+  assert.deepEqual(checkNotes(dir, { status: 'approved' }).problems, []);
 });

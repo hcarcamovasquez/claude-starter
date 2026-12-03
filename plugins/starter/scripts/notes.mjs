@@ -10,8 +10,13 @@
 
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { readDefinition } from './config-file.mjs';
 
-const TYPES = ['decision', 'note', 'issue', 'idea', 'index', 'rules'];
+const TYPES = ['decision', 'note', 'issue', 'idea', 'index', 'rules', 'requirements', 'open-decisions', 'commitments', 'external-tasks'];
+// De dónde sale un requerimiento: lo dijo la persona, lo propuso otro (un
+// documento, otra conversación, un asistente) o lo supuso el asistente.
+export const ORIGINS = ['persona', 'propuesta', 'supuesto'];
+const DECIDERS = ['persona', 'asistente'];
 const STATUS = { decision: ['vigente', 'reemplazada'], issue: ['abierta', 'en curso', 'cerrada'] };
 const KINDS = ['requerimiento', 'error', 'vulnerabilidad', 'regla'];
 const PRIORITIES = ['alta', 'media', 'baja'];
@@ -26,6 +31,21 @@ function markdownFiles(dir) {
     else if (name.endsWith('.md')) out.push(full);
   }
   return out;
+}
+
+// Las filas de la primera tabla que tenga una columna con ese título.
+export function tableColumn(body, title) {
+  const rows = body.split('\n').filter((l) => l.trim().startsWith('|')).map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
+  const head = rows.findIndex((r) => r.some((c) => c.toLowerCase() === title.toLowerCase()));
+  if (head === -1) return null;
+  const col = rows[head].findIndex((c) => c.toLowerCase() === title.toLowerCase());
+  return rows.slice(head + 1).filter((r) => !r.every((c) => /^:?-+:?$/.test(c) || c === '')).map((r) => ({ first: r[0] ?? '', value: (r[col] ?? '').toLowerCase() }));
+}
+
+// El texto de una sección, sin los avisos de la plantilla.
+function section(body, title) {
+  const m = body.match(new RegExp(`^## ${title}\\s*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm'));
+  return m ? m[1].replace(/\{\{[\s\S]*?\}\}/g, '').trim() : null;
 }
 
 const unquote = (v) => v.replace(/^(["'])(.*)\1$/, '$2');
@@ -76,7 +96,12 @@ function inferType(file) {
   return 'note';
 }
 
-export function checkNotes(docsDir) {
+// definition: el registro de la definición del proyecto, si existe. Con él se
+// exige además lo que hace falta para no construir sobre supuestos.
+export function checkNotes(docsDir, definition = null) {
+  let requirements = 0;
+  let assumptions = 0;
+  let proposals = 0;
   const files = markdownFiles(docsDir);
   const names = new Map();
   for (const file of files) {
@@ -110,6 +135,23 @@ export function checkNotes(docsDir) {
     if (STATUS[props.type] && !STATUS[props.type].includes(props.status)) {
       say(`status debe ser uno de: ${STATUS[props.type].join(', ')}`);
     }
+    if (props.type === 'decision') {
+      if (props.decided_by !== undefined && !DECIDERS.includes(props.decided_by)) say(`decided_by debe ser uno de: ${DECIDERS.join(', ')}`);
+      else if (definition && props.decided_by === undefined) say('falta decided_by: quién tomó la decisión (persona o asistente)');
+    }
+    if (props.type === 'requirements') {
+      const rows = tableColumn(body, 'Origen');
+      if (!rows) say('falta la tabla de requerimientos con la columna Origen');
+      for (const row of rows ?? []) {
+        requirements += 1;
+        if (!ORIGINS.includes(row.value)) say(`el requerimiento "${row.first}" no dice su origen (${ORIGINS.join(', ')})`);
+        else if (row.value === 'supuesto') assumptions += 1;
+        else if (row.value === 'propuesta') proposals += 1;
+      }
+    }
+    if (definition && props.type === 'issue' && ['en curso', 'cerrada'].includes(props.status) && !section(body, 'Plan')) {
+      say('está en curso o cerrada y no tiene plan escrito');
+    }
     if (props.type === 'issue') {
       if (!KINDS.includes(props.kind)) say(`kind debe ser uno de: ${KINDS.join(', ')}`);
       if (!PRIORITIES.includes(props.priority)) say(`priority debe ser uno de: ${PRIORITIES.join(', ')}`);
@@ -127,7 +169,10 @@ export function checkNotes(docsDir) {
   for (const [name, list] of names) {
     if (name !== 'README' && list.length > 1) problems.push(`nombre repetido "${name}": ${list.map((f) => path.relative(docsDir, f)).join(', ')}`);
   }
-  return { files: files.length, problems };
+  if (definition?.status === 'approved' && requirements === 0) {
+    problems.push('La definición está aprobada pero no hay requerimientos escritos (docs/knowledge/requirements.md).');
+  }
+  return { files: files.length, problems, requirements, assumptions, proposals };
 }
 
 // Convierte una nota antigua: pasa las líneas "- Clave: valor" del principio a
@@ -187,8 +232,10 @@ if (isMain) {
     console.log(count === 0 ? 'Todas las notas ya tienen su bloque de propiedades.' : write ? `${count} nota(s) convertida(s). Revisa las etiquetas y los enlaces.` : `${count} nota(s) por convertir. Repite con --write para hacerlo.`);
     process.exit(0);
   }
-  const { files, problems } = checkNotes(docs);
+  const { files, problems, assumptions, proposals } = checkNotes(docs, readDefinition(root));
   for (const problem of problems) console.log(problem);
+  if (assumptions > 0) console.log(`Aviso: ${assumptions} requerimiento(s) son supuestos del asistente, sin confirmar por la persona.`);
+  if (proposals > 0) console.log(`Aviso: ${proposals} requerimiento(s) vienen de una propuesta de otro, sin confirmar por la persona.`);
   console.log(problems.length === 0 ? `Las ${files} notas de docs/ están bien.` : `\n${problems.length} problema(s) en las notas de docs/.`);
   process.exit(problems.length === 0 ? 0 : 1);
 }

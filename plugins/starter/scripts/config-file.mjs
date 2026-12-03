@@ -30,7 +30,9 @@ export function loadConfig(projectDir) {
 export function harnessRoot(from) {
   let dir = path.resolve(from);
   for (;;) {
-    if (hasHarness(dir)) return dir;
+    // El registro de la definición también marca un proyecto: puede existir
+    // antes que el resto del arnés.
+    if (hasHarness(dir) || existsSync(path.join(dir, DEFINITION_FILE))) return dir;
     const parent = path.dirname(dir);
     if (parent === dir) return null;
     dir = parent;
