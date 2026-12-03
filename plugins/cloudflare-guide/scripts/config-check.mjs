@@ -15,6 +15,7 @@
 //       "secrets": true,       ningún secreto escrito en "vars"
 //       "migrations": true,    cada clase de Durable Object declarada
 //       "environments": true,  cada ambiente declara sus propias conexiones
+//       "provisioning": true,  avisa de recursos sin identificador, que se crean solos al publicar
 //       "observability": true, registros no apagados
 //       "compatibility": true  fecha de compatibilidad declarada
 //     }
@@ -228,6 +229,45 @@ export function checkFile(file, config, guide = {}) {
   return problems;
 }
 
+// Lo que se ve mirando más allá del archivo: cómo se publica y qué recursos
+// todavía no existen. Devuelve problemas y notas.
+export function checkPublishing(file, config, guide = {}, scripts = {}) {
+  const problems = [];
+  const notes = [];
+  const rule = (name) => guide.rules?.[name] !== false;
+  const agreed = list(guide.environments);
+  const envs = Object.entries(config.env ?? {});
+  const topIsEnv = agreed.some((e) => String(config.name ?? '').endsWith(`-${e}`));
+
+  // Publicar sin decir a qué ambiente: sale el Worker de la parte principal,
+  // que no es ninguno de los ambientes acordados.
+  if (rule('environments') && agreed.length > 0 && envs.length > 0 && !topIsEnv) {
+    for (const [name, script] of Object.entries(scripts)) {
+      if (typeof script !== 'string') continue;
+      for (const part of script.split(/&&|\|\||;/)) {
+        if (!/\bwrangler\s+(deploy|versions\s+(upload|deploy))\b/.test(part)) continue;
+        if (/(\s--env[=\s]|\s-e\s|CLOUDFLARE_ENV=|\s--dry-run\b)/.test(` ${part}`)) continue;
+        problems.push(`${file}: el comando "${name}" publica sin decir a qué ambiente. Así se publicaría "${config.name ?? 'el Worker principal'}", que no es ninguno de los acordados (${agreed.join(', ')}). Agrega --env con el ambiente.`);
+      }
+    }
+  }
+
+  // Un recurso sin identificador se crea solo al publicar.
+  if (rule('provisioning')) {
+    const sections = envs.length > 0 ? envs : [[null, config]];
+    for (const [env, section] of sections) {
+      const missing = [
+        ...list(section.d1_databases).filter((d) => !d.database_id).map((d) => `la base D1 "${d.database_name ?? d.binding}"`),
+        ...list(section.kv_namespaces).filter((k) => !k.id).map((k) => `el espacio KV "${k.binding}"`),
+      ];
+      for (const what of missing) {
+        notes.push(`${file}: ${what}${env ? ` del ambiente "${env}"` : ''} no tiene identificador. Al publicar, Wrangler la crea por su cuenta y escribe el identificador en este archivo. Si prefieres decidirlo tú, créala antes y anota su identificador.`);
+      }
+    }
+  }
+  return { problems, notes };
+}
+
 export function checkProject(root, guide = {}) {
   const problems = [];
   const notes = [];
@@ -241,7 +281,17 @@ export function checkProject(root, guide = {}) {
       notes.push(`${file}: está en formato TOML y esta comprobación solo lee JSON. Revísalo a mano.`);
     } else {
       try {
-        problems.push(...checkFile(file, parseJsonc(readFileSync(full, 'utf8')), guide));
+        const config = parseJsonc(readFileSync(full, 'utf8'));
+        problems.push(...checkFile(file, config, guide));
+        let scripts = {};
+        try {
+          scripts = JSON.parse(readFileSync(path.join(path.dirname(full), 'package.json'), 'utf8')).scripts ?? {};
+        } catch {
+          // Sin package.json al lado: no hay comandos que revisar.
+        }
+        const publishing = checkPublishing(file, config, guide, scripts);
+        problems.push(...publishing.problems);
+        notes.push(...publishing.notes);
         checked += 1;
       } catch (error) {
         problems.push(`${file}: no se pudo leer (${error.message}).`);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { parseJsonc, checkFile, checkProject, findConfigs } from '../plugins/cloudflare-guide/scripts/config-check.mjs';
+import { parseJsonc, checkFile, checkProject, findConfigs, checkPublishing } from '../plugins/cloudflare-guide/scripts/config-check.mjs';
 
 const good = {
   name: 'tk-api',
@@ -114,4 +114,26 @@ test('cloudflare: los ambientes acordados tienen que estar declarados', () => {
   assert.deepEqual(checkFile('w', { ...good, name: 'tk-api-main', env: { qa: {} } }, guide), []);
   assert.deepEqual(checkFile('w', good, { ...guide, rules: { environments: false } }), []);
   assert.deepEqual(checkFile('w', good, {}), []);
+});
+
+test('cloudflare: publicar sin decir el ambiente falla cuando hay ambientes acordados', () => {
+  const guide = { environments: ['main', 'qa'] };
+  const config = { ...good, name: 'tk-api', env: { qa: {}, main: {} } };
+  const bad = checkPublishing('w', config, guide, { deploy: 'wrangler deploy', dev: 'wrangler dev' });
+  assert.equal(bad.problems.length, 1);
+  assert.match(bad.problems[0], /"deploy" publica sin decir a qué ambiente/);
+  const ok = { 'deploy:qa': 'vite build && wrangler deploy --env qa', 'deploy:main': 'wrangler deploy -e main', check: 'wrangler deploy --dry-run' };
+  assert.deepEqual(checkPublishing('w', config, guide, ok).problems, []);
+  // Sin ambientes acordados, o si la parte principal ya es un ambiente, no aplica.
+  assert.deepEqual(checkPublishing('w', config, {}, { deploy: 'wrangler deploy' }).problems, []);
+  assert.deepEqual(checkPublishing('w', { ...config, name: 'tk-api-main' }, guide, { deploy: 'wrangler deploy' }).problems, []);
+});
+
+test('cloudflare: un recurso sin identificador deja una nota, y se puede apagar', () => {
+  const config = { ...good, env: { qa: { d1_databases: [{ binding: 'DB', database_name: 'tk-db-qa' }], kv_namespaces: [{ binding: 'CACHE', id: '1' }] } } };
+  const { notes, problems } = checkPublishing('w', config, {}, {});
+  assert.deepEqual(problems, []);
+  assert.equal(notes.length, 1);
+  assert.match(notes[0], /la base D1 "tk-db-qa" del ambiente "qa" no tiene identificador/);
+  assert.deepEqual(checkPublishing('w', config, { rules: { provisioning: false } }, {}).notes, []);
 });

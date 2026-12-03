@@ -32,6 +32,21 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/write-nudge.mjs"
+            ],
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }

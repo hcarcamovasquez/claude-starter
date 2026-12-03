@@ -64,10 +64,11 @@ Un programa revisa los archivos de configuración del proyecto y falla si encuen
 |-------|------------|
 | `secrets` | Un secreto escrito a la vista en las variables |
 | `migrations` | Una clase de Durable Object sin declarar, o declarada de las dos formas |
-| `environments` | Un ambiente al que le faltan conexiones, que no se heredan |
+| `environments` | Un ambiente acordado sin declarar, uno al que le faltan conexiones (no se heredan), o un comando que publica sin decir a qué ambiente |
 | `naming` | Nombres que no siguen la convención, si el proyecto la adoptó |
 | `observability` | Los registros apagados a propósito |
 | `compatibility` | La fecha de compatibilidad sin declarar |
+| `provisioning` | Deja una nota por cada base o espacio sin identificador: al publicar se crearía solo |
 
 ```
 node scripts/config-check.mjs [carpeta-del-proyecto]

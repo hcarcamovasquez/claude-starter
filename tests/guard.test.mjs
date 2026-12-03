@@ -553,3 +553,13 @@ test('publicar: un ensayo con --dry-run no publica y no pregunta', () => {
   assert.equal(ask('wrangler deploy --message "--dry-run"').decision, 'ask');
   assert.equal(ask('git push origin main').decision, 'ask');
 });
+
+test('escribir archivos: un bloque de programa dentro de un comando recibe un recordatorio', async () => {
+  const { writesWithBlock } = await import('../plugins/starter/scripts/write-nudge.mjs');
+  const block = "python3 - <<'EOF'\np='a.ts'\ns=open(p).read()\ns=s.replace('a','b')\nopen(p,'w').write(s)\nEOF\npnpm test";
+  assert.equal(writesWithBlock(block), true);
+  assert.equal(writesWithBlock("cat > src/a.ts <<'EOF'\nuno\ndos\ntres\ncuatro\ncinco\nEOF"), true);
+  assert.equal(writesWithBlock('pnpm test 2>&1 | tail -5'), false);
+  assert.equal(writesWithBlock("node - <<'EOF'\nconsole.log(1)\nEOF"), false);
+  assert.equal(writesWithBlock("python3 - <<'EOF'\nimport json\nd=json.load(open('a'))\nprint(d)\nprint(1)\nprint(2)\nEOF"), false);
+});
