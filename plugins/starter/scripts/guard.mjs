@@ -4,8 +4,9 @@
 // si se deja pasar, si se pide confirmación o si se bloquea.
 
 import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { evaluate, addsEverything, isCommit } from './guard-rules.mjs';
+import { evaluate, addsEverything, isCommit, closingRef } from './guard-rules.mjs';
 import { loadConfig } from './config-file.mjs';
 import { pendingFiles, checksState } from './checks-state.mjs';
 
@@ -19,6 +20,43 @@ function respond(decision, reason) {
       },
     }),
   );
+}
+
+// La rama en la que está la carpeta de trabajo; vacío si no se puede saber.
+function currentBranch(cwd) {
+  try {
+    return execFileSync('git', ['symbolic-ref', '--short', 'HEAD'], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 3000,
+    }).trim();
+  } catch {
+    return '';
+  }
+}
+
+// Ramas de agentes (las que crea Claude Code para sus copias de trabajo) con
+// puntos de guardado que no están en la rama que se cierra. Solo mira si la
+// carpeta es un repositorio; si algo falla, no encuentra nada.
+function pendingAgentBranches(cwd, ref) {
+  const git = (...args) =>
+    execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000 });
+  try {
+    const branches = git('worktree', 'list', '--porcelain')
+      .split('\n')
+      .filter((line) => line.startsWith('branch refs/heads/worktree-'))
+      .map((line) => line.slice('branch refs/heads/'.length));
+    return branches.filter((branch) => {
+      try {
+        return Number(git('rev-list', '--count', `${ref}..${branch}`).trim()) > 0;
+      } catch {
+        return false;
+      }
+    });
+  } catch {
+    return [];
+  }
 }
 
 function main() {
@@ -35,6 +73,9 @@ function main() {
   if (typeof command === 'string') {
     if (addsEverything(command)) context.pendingFiles = pendingFiles(cwd);
     if (config.checks.length > 0 && isCommit(command)) context.checksState = checksState(projectDir);
+    if (config.protectedBranches.length > 0 && isCommit(command)) context.currentBranch = currentBranch(cwd);
+    const closing = closingRef(command);
+    if (closing) context.pendingAgentBranches = pendingAgentBranches(cwd, closing);
   }
 
   const result = evaluate(input, config, context);

@@ -29,6 +29,11 @@
       "name": "harness-commands",
       "source": "./plugins/harness-commands",
       "description": "Comandos cortos para ver incidencias, protecciones y comprobaciones del proyecto"
+    },
+    {
+      "name": "git-guide",
+      "source": "./plugins/git-guide",
+      "description": "Guía de uso de git y GitHub: conceptos con analogías, una rama por cambio, git-flow, copias de trabajo en paralelo y pedidos de revisión"
     }
   ]
 }

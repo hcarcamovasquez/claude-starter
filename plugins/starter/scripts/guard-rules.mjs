@@ -20,11 +20,16 @@ export const DEFAULT_CONFIG = {
     // Apagada por defecto: Claude Code no respeta "ask" en las herramientas de
     // navegador (probado). Solo "deny" las frena.
     browser: 'allow',
+    // Solo actúa si el proyecto declara ramas protegidas en protectedBranches.
+    'main-branch': 'ask',
+    // Solo actúa si hay ramas de agentes con trabajo que no llegó al cambio.
+    'agent-work': 'ask',
   },
   secretFiles: [],
   notSecretFiles: [],
   protectedFiles: [],
   unprotectedFiles: [],
+  protectedBranches: [],
   checks: [],
   dataLossCommands: [],
   publishCommands: [],
@@ -58,6 +63,16 @@ const MESSAGES = {
     title: 'Cambiar las reglas del arnés',
     advice:
       'Las instrucciones, reglas y permisos del proyecto no cambian en silencio. Confirma solo si conoces el cambio y estás de acuerdo.',
+  },
+  'main-branch': {
+    title: 'Guardar directo en la rama principal',
+    advice:
+      'En este proyecto cada cambio va en su propia rama. Crea una rama para este trabajo, o confirma si de verdad quieres guardar aquí.',
+  },
+  'agent-work': {
+    title: 'Cerrar un cambio con trabajo de agentes sin reunir',
+    advice:
+      'Hay agentes que guardaron trabajo en sus propias ramas y todavía no está en este cambio. Reúnelo primero, o confirma si ese trabajo es de otro cambio.',
   },
   browser: {
     title: 'Actuar en un sitio web',
@@ -123,6 +138,7 @@ const LIST_KEYS = [
   'notSecretFiles',
   'protectedFiles',
   'unprotectedFiles',
+  'protectedBranches',
   'dataLossCommands',
   'publishCommands',
   'spendCommands',
@@ -482,6 +498,26 @@ export function isCommit(command) {
   });
 }
 
+// Un comando que cierra un cambio: unir una rama a otra, o abrir o unir un pedido
+// de revisión. Devuelve la rama que se está cerrando ('HEAD' si es la actual), o
+// null si el comando no cierra nada.
+export function closingRef(command) {
+  for (const segment of splitSegments(command)) {
+    const words = stripPrefix(tokenize(segment)).map((t) => t.text);
+    const program = baseName(words[0] ?? '');
+    if (program === 'git') {
+      const { sub, rest } = parseGit(words.slice(1));
+      if (sub !== 'merge') continue;
+      if (rest.some((w) => ['--abort', '--continue', '--quit'].includes(w))) continue;
+      const ref = rest.find((w) => !w.startsWith('-'));
+      // Unir la rama de un agente es justamente reunir su trabajo.
+      if (ref && !ref.startsWith('worktree-')) return ref;
+    }
+    if (program === 'gh' && words[1] === 'pr' && ['create', 'merge'].includes(words[2])) return 'HEAD';
+  }
+  return null;
+}
+
 // ---------- Decisión ----------
 
 function strictest(findings, config) {
@@ -546,6 +582,16 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
       } else if (state.status === 'missing') {
         findings.push(finding('checks', 'Las comprobaciones del proyecto todavía no se han corrido.'));
       }
+    }
+    if (config.protectedBranches.length > 0 && isCommit(command) && context.currentBranch) {
+      if (config.protectedBranches.includes(context.currentBranch)) {
+        findings.push(finding('main-branch', `Este punto de guardado quedaría directo en la rama "${context.currentBranch}".`));
+      }
+    }
+    if (context.pendingAgentBranches?.length > 0) {
+      findings.push(
+        finding('agent-work', `Queda trabajo de agentes sin reunir en: ${context.pendingAgentBranches.join(', ')}.`),
+      );
     }
     if (addsEverything(command)) {
       const secrets = (context.pendingFiles ?? []).filter((p) => isSecretPath(p, config));

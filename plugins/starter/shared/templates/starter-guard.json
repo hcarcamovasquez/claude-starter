@@ -7,13 +7,16 @@
     "guard-config": "ask",
     "harness-files": "ask",
     "checks": "ask",
-    "browser": "allow"
+    "browser": "allow",
+    "main-branch": "ask",
+    "agent-work": "ask"
   },
   "checks": [],
   "secretFiles": [],
   "notSecretFiles": [],
   "protectedFiles": [],
   "unprotectedFiles": [],
+  "protectedBranches": [],
   "dataLossCommands": [],
   "publishCommands": [],
   "spendCommands": []

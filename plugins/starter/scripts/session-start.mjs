@@ -32,10 +32,18 @@ try {
       '9. Cuando la persona debe elegir entre caminos con consecuencias distintas (tecnologías, servicios, formas de guardar algo, bajar una protección), cada opción lleva su riesgo real, no solo su ventaja, y no recomiendas una sin haber mostrado el riesgo de todas. En preguntas simples de confirmar o corregir no agregues riesgos: si una opción no tiene un riesgo real, no inventes uno.',
       '10. Responde siempre en el idioma en que la persona escribe, también después de usar herramientas o subagentes.',
     ];
+    lines.push(
+      '11. Si la persona dice que algo no funciona, que está perdida o pide ayuda, usa la skill help: primero diagnostica sin cambiar nada, explica en simple y ofrece soluciones con su riesgo. No arregles a ciegas.',
+    );
     if (existsSync(path.join(projectDir, '.claude/starter-secrets.json'))) {
       const withSecrets = path.join(path.dirname(fileURLToPath(import.meta.url)), 'with-secrets.mjs');
       lines.push(
-        `11. Este proyecto tiene secretos registrados. Un comando que los necesite se ejecuta así: node "${withSecrets}" -- comando. Los nombres se ven con --list. Nunca leas ni escribas el archivo de secretos.`,
+        `12. Este proyecto tiene secretos registrados. Un comando que los necesite se ejecuta así: node "${withSecrets}" -- comando. Los nombres se ven con --list. Nunca leas ni escribas el archivo de secretos.`,
+      );
+    }
+    if (existsSync(path.join(projectDir, '.claude/git-guide.json'))) {
+      lines.push(
+        '13. Este proyecto trabaja con una rama por cambio (.claude/git-guide.json). Ningún cambio se guarda directo en la rama principal ni en la de integración: primero se crea la rama del cambio, con nombre en inglés. Unir una rama a su destino se confirma siempre con la persona.',
       );
     }
     const context = lines.join('\n');

@@ -106,6 +106,15 @@ Al 2026-12-02.
 - Mod `work-sounds`, como plugin aparte: sonido al terminar un trabajo largo y al
   quedar esperando.
 - Mod `harness-commands`, como plugin aparte: `/inc`, `/prot` y `/comp`.
+- Skill `help` y programa `doctor.mjs`: ayuda para personas sin conocimientos
+  técnicos. Diagnostica sin cambiar nada, explica en simple, ofrece soluciones con
+  su riesgo y registra lo que no se resuelve.
+- Protección `agent-work` del guard: cerrar un cambio con trabajo de agentes sin
+  reunir pide confirmación.
+- Guía `git-guide`, como plugin aparte: enseña git con analogías y acompaña el
+  trabajo con una rama por cambio, git-flow, copias de trabajo y pedidos de
+  revisión. Su mecanismo en el arnés: la regla `main-branch` del guard, que actúa
+  sobre las ramas de `protectedBranches`.
 - Pendientes: las guías de uso.
 
 ## Abierto

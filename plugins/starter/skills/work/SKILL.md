@@ -152,6 +152,12 @@ Opciones: "Sí" y "No".
 Si la persona eligió que avances sin preguntar, guarda sin preguntar y dilo. Guardar
 es hacer un punto de guardado en el equipo; no es publicar.
 
+Si existe `.claude/git-guide.json`, el proyecto trabaja con una rama por cambio:
+antes de empezar comprueba que no estás en la rama principal ni en la de
+integración, y si lo estás, crea primero la rama del cambio (con la skill `start`
+de la guía de git, si está instalada). Unir la rama a su destino es un paso aparte
+y se confirma siempre.
+
 Antes de guardar, revisa que no vaya ningún archivo de secretos.
 
 ## Paso 9. Deja registro (mediano y grande)

@@ -53,6 +53,8 @@ Al hablar con la persona usa siempre el nombre en simple.
 | Cambiar las protecciones | `guard-config` | Pregunta |
 | Cambiar las instrucciones y reglas del arnés | `harness-files` | Pregunta |
 | Guardar sin comprobar | `checks` | Pregunta |
+| Guardar directo en la rama principal | `main-branch` | Pregunta. Solo actúa si el proyecto declara ramas en `protectedBranches` |
+| Cerrar un cambio con trabajo de agentes sin reunir | `agent-work` | Pregunta. Solo actúa si el proyecto usa git y hay ramas de agentes con trabajo pendiente |
 | Actuar en un sitio web | `browser` | Apagada. Solo sirve en "Bloquear": en las acciones del navegador, "Pregunta" no frena |
 
 Valores: "Bloquea" es `deny`, "Pregunta" es `ask` y "Deja pasar" es `allow`.

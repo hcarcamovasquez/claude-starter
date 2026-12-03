@@ -12,6 +12,8 @@ export const PROTECTIONS: readonly (readonly [string, string, string])[] = [
   ['guard-config', 'Cambiar las protecciones', 'ask'],
   ['harness-files', 'Cambiar las reglas del arnés', 'ask'],
   ['checks', 'Guardar sin comprobar', 'ask'],
+  ['main-branch', 'Guardar directo en la rama principal', 'ask'],
+  ['agent-work', 'Cerrar con trabajo de agentes sin reunir', 'ask'],
   ['browser', 'Actuar en un sitio web', 'allow'],
 ]
 

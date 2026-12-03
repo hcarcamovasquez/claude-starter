@@ -1,0 +1,7 @@
+{
+  "name": "git-guide",
+  "version": "0.1.0",
+  "description": "Guía de uso de git y GitHub: enseña los conceptos con analogías y acompaña el trabajo con una rama por cambio, git-flow, copias de trabajo en paralelo y pedidos de revisión",
+  "author": { "name": "hcarcamovasquez" },
+  "license": "MIT"
+}

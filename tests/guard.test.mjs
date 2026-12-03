@@ -461,3 +461,77 @@ test('navegador: apagada por defecto; encendida distingue mirar de cambiar la p�
   assert.equal(on('mcp__playwright__browser_snapshot'), 'allow');
   assert.equal(on('mcp__memory__write_note'), 'allow'); // no es un navegador
 });
+
+test('rama principal: guardar directo ahí pide confirmación solo si el proyecto la protege', () => {
+  const commit = (config, currentBranch) =>
+    evaluate({ tool_name: 'Bash', tool_input: { command: 'git commit -m "x"' } }, config, { currentBranch }).decision;
+  assert.equal(commit(DEFAULT_CONFIG, 'main'), 'allow'); // sin ramas declaradas no interviene
+  const { config } = mergeConfig({ protectedBranches: ['main'] });
+  assert.equal(commit(config, 'main'), 'ask');
+  assert.equal(commit(config, 'feature/login'), 'allow');
+  assert.equal(commit(config, ''), 'allow'); // si no se sabe la rama, no estorba
+  const blocked = mergeConfig({ protectedBranches: ['main'], rules: { 'main-branch': 'deny' } }).config;
+  assert.equal(commit(blocked, 'main'), 'deny');
+});
+
+test('rama principal: el programa lee la rama real del proyecto', () => {
+  const dir = project({ protectedBranches: ['main'] });
+  const git = (...args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+  git('init', '-q', '-b', 'main');
+  const commit = () => runGuard({ tool_name: 'Bash', tool_input: { command: 'git commit -m "x"' }, cwd: dir });
+  assert.match(commit().json.hookSpecificOutput.permissionDecisionReason, /Guardar directo en la rama principal/);
+  git('checkout', '-q', '-b', 'feature/login');
+  assert.equal(commit().json, null);
+});
+
+test('trabajo de agentes: cerrar un cambio con ramas de agentes sin reunir pide confirmación', async () => {
+  const { closingRef } = await import('../plugins/starter/scripts/guard-rules.mjs');
+  assert.equal(closingRef('git merge --no-ff feature/x'), 'feature/x');
+  assert.equal(closingRef('gh pr create --base develop'), 'HEAD');
+  assert.equal(closingRef('gh pr merge 12 --merge'), 'HEAD');
+  assert.equal(closingRef('git merge worktree-agent-1'), null); // reunir no es cerrar
+  assert.equal(closingRef('git merge --abort'), null);
+  assert.equal(closingRef('git status'), null);
+
+  const dir = project({});
+  const git = (cwd, ...args) => {
+    const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  git(dir, 'init', '-q', '-b', 'main');
+  git(dir, 'commit', '-q', '--allow-empty', '-m', 'inicio');
+  git(dir, 'switch', '-qc', 'feature/x');
+  const close = () => runGuard({ tool_name: 'Bash', tool_input: { command: 'gh pr create --base main' }, cwd: dir });
+  const reason = () => close().json?.hookSpecificOutput.permissionDecisionReason ?? '';
+  assert.doesNotMatch(reason(), /agentes/); // sin agentes no interviene
+  const wt = path.join(dir, 'wt-agent');
+  git(dir, 'worktree', 'add', '-q', wt, '-b', 'worktree-agent-1');
+  git(wt, 'commit', '-q', '--allow-empty', '-m', 'trabajo del agente');
+  assert.match(reason(), /trabajo de agentes sin reunir en: worktree-agent-1/);
+  git(dir, 'merge', '-q', '--no-ff', '--no-edit', 'worktree-agent-1');
+  assert.doesNotMatch(reason(), /agentes/);
+});
+
+test('diagnóstico: encuentra una unión a medias y un choque, sin cambiar nada', async () => {
+  const { diagnose } = await import('../plugins/starter/scripts/doctor.mjs');
+  const dir = project({});
+  const git = (...args) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir, encoding: 'utf8' });
+  git('init', '-q', '-b', 'main');
+  writeFileSync(path.join(dir, 'a.txt'), 'uno\n');
+  git('add', '-A');
+  git('commit', '-qm', 'inicio');
+  const texts = () => diagnose(dir).map((f) => `${f.level}: ${f.text}`).join('\n');
+  assert.match(texts(), /bien: Estás en la rama "main"/);
+  assert.doesNotMatch(texts(), /problema/);
+  git('switch', '-qc', 'feature/x');
+  writeFileSync(path.join(dir, 'a.txt'), 'dos\n');
+  git('commit', '-qam', 'dos');
+  git('switch', '-q', 'main');
+  writeFileSync(path.join(dir, 'a.txt'), 'tres\n');
+  git('commit', '-qam', 'tres');
+  git('merge', 'feature/x');
+  const before = git('status', '--porcelain').stdout;
+  assert.match(texts(), /problema: Quedó una unión de ramas a medias/);
+  assert.match(texts(), /problema: Hay 1 archivo\(s\) con choque sin resolver: a\.txt/);
+  assert.equal(git('status', '--porcelain').stdout, before);
+});
