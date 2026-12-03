@@ -49,6 +49,11 @@
       "name": "seo-guide",
       "source": "./plugins/seo-guide",
       "description": "Guía de SEO: metadatos en un solo lugar, sitemap, robots, llms.txt, datos estructurados y direcciones limpias, con su comprobación"
+    },
+    {
+      "name": "cloudflare-guide",
+      "source": "./plugins/cloudflare-guide",
+      "description": "Guía para construir sobre Cloudflare cuando el proyecto ya lo usa o la persona lo eligió: qué pieza usar, dónde guardar cada dato, Durable Objects, nombres, costos y publicación"
     }
   ]
 }

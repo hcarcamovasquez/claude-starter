@@ -16,7 +16,7 @@ Es un catálogo de plugins que se instalan por separado, en tres grupos:
 | Grupo | Qué es | ¿Hace falta? |
 |-------|--------|--------------|
 | El arnés | `starter`: guía el trabajo y lo protege | Sí, es la base de todo lo demás |
-| Las guías | Lo que conviene saber para un tipo de trabajo: usar git, diseñar un sitio, ordenar su código, aparecer en buscadores | Solo las de lo que vas a construir |
+| Las guías | Lo que conviene saber para un tipo de trabajo o una herramienta: usar git, diseñar un sitio, ordenar su código, aparecer en buscadores, construir sobre Cloudflare | Solo las de lo que vas a construir |
 | Los complementos | Cambian lo que se ve y se oye en Claude Code | A gusto |
 
 **Una guía instalada no es una recomendación.** Tener la guía de una herramienta no
@@ -60,6 +60,15 @@ buscadores.
 /plugin install seo-guide --marketplace hcarcamovasquez/claude-starter
 ```
 
+### Mi proyecto usa Cloudflare, o ya lo elegí
+
+Se suma a cualquiera de los anteriores. No hace que Claude te proponga Cloudflare:
+sirve cuando ya es tu elección.
+
+```
+/plugin install cloudflare-guide --marketplace hcarcamovasquez/claude-starter
+```
+
 ### Además, a gusto
 
 Los complementos no cambian cómo se trabaja, solo la experiencia. Se suman a
@@ -81,6 +90,7 @@ cualquiera de los anteriores.
 | [`design-guide`](plugins/design-guide) | Guía | Un estilo propio para el sitio, escrito y comprobado |
 | [`web-structure`](plugins/web-structure) | Guía | El código de un sitio ordenado desde el principio |
 | [`seo-guide`](plugins/seo-guide) | Guía | El sitio preparado para buscadores |
+| [`cloudflare-guide`](plugins/cloudflare-guide) | Guía | Construir sobre Cloudflare: qué pieza usar, datos, costos y publicación |
 | [`usage-band`](plugins/usage-band) | Complemento | Una franja con el modelo, el contexto y la cuota que quedan |
 | [`harness-commands`](plugins/harness-commands) | Complemento | Comandos cortos para ver incidencias, protecciones y comprobaciones |
 | [`work-sounds`](plugins/work-sounds) | Complemento | Un sonido al terminar un trabajo largo y al quedar esperando |

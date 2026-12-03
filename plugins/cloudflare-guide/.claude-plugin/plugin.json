@@ -1,0 +1,8 @@
+{
+  "name": "cloudflare-guide",
+  "description": "Guía para construir sobre Cloudflare cuando el proyecto ya lo usa o la persona lo eligió: qué pieza usar para cada cosa, dónde guardar cada dato, cómo diseñar con Durable Objects, nombres ordenados, costos y publicación, con una comprobación de la configuración",
+  "author": {
+    "name": "hcarcamovasquez"
+  },
+  "license": "MIT"
+}
