@@ -79,14 +79,18 @@ cuenta, y si el programa falla, pide confirmación.
 | `checks` | Guardar sin que pasen las comprobaciones | Pregunta |
 | `main-branch` | Guardar directo en una rama protegida | Pregunta, si el proyecto declara ramas protegidas |
 | `agent-work` | Cerrar un cambio con trabajo de agentes sin reunir | Pregunta, si hay ramas de agentes pendientes |
-| `browser` | Actuar en un sitio web con las herramientas de navegador | Apagada |
+| `browser` | Hacer clic, escribir o enviar algo en un sitio web | Apagada |
 
 Cada una se puede dejar en preguntar, bloquear o permitir. Cambiar una protección
 también pide confirmación. Se piden con la skill `rules`.
 
-Un límite conocido: en las herramientas de navegador, Claude Code respeta el
-bloqueo pero no la pregunta. Por eso `browser` viene apagada y solo sirve para
-bloquear.
+`browser` funciona distinto por dentro. En las herramientas de navegador, Claude
+Code respeta el bloqueo del programa de protecciones, pero no su pregunta. Por eso
+la pregunta la hace un mod del arnés, `hooks/browser-confirm.ts`: muestra qué se va
+a hacer en el sitio y ofrece "Sí, hazlo", "Sí, y no preguntes más en esta sesión" y
+"No". Mirar una página no pregunta. Si no hay una persona para responder, la acción
+no se hace. Viene apagada porque preguntar en cada clic cansa: conviene encenderla
+al trabajar en un sitio donde un error cuesta.
 
 ### Dos niveles
 
@@ -158,6 +162,7 @@ Para quien quiera usarlos directo. Todos están en [`scripts/`](scripts).
 | Programa | Qué hace |
 |----------|----------|
 | `guard.mjs` | Revisa cada acción antes de que ocurra |
+| `browser-actions.mjs` | Decide qué acciones de navegador cambian algo en una página |
 | `run-checks.mjs` | Corre las comprobaciones del proyecto |
 | `doctor.mjs` | Diagnostica el estado del proyecto sin cambiar nada |
 | `notes.mjs` | Comprueba el formato de las notas y convierte las antiguas |

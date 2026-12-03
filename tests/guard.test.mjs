@@ -459,6 +459,9 @@ test('navegador: apagada por defecto; encendida distingue mirar de cambiar la p√
   assert.equal(on('mcp__claude-in-chrome__form_input'), 'deny');
   assert.equal(on('mcp__playwright__browser_click'), 'deny');
   assert.equal(on('mcp__playwright__browser_snapshot'), 'allow');
+  assert.equal(on('mcp__remote-devices__Claude_Browser__form_input'), 'deny');
+  assert.equal(on('mcp__claude-in-chrome__browser_batch', { actions: [{ name: 'computer', input: { action: 'left_click' } }] }), 'deny');
+  assert.equal(on('mcp__claude-in-chrome__browser_batch', { actions: [{ name: 'computer', input: { action: 'screenshot' } }] }), 'allow');
   assert.equal(on('mcp__memory__write_note'), 'allow'); // no es un navegador
 });
 

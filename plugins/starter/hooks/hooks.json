@@ -1,5 +1,8 @@
 {
   "description": "Protecciones del arnés: revisa cada acción contra las reglas de lo que nunca debe pasar",
+  "modules": [
+    "./browser-confirm.ts"
+  ],
   "hooks": {
     "PreToolUse": [
       {

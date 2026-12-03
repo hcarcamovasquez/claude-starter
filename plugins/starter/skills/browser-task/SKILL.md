@@ -84,6 +84,21 @@ Muestra el plan como una lista corta de pasos, y marca con claridad:
 **Pregunta: ¿Sigo con este plan?**
 Opciones: "Sí", "Cambiar algo" y "No".
 
+Si el plan tiene pasos que no se pueden deshacer y la protección "Actuar en un
+sitio web" está apagada, ofrece encenderla. Explica antes, en una línea, que así el
+arnés mostrará una pregunta antes de cada clic o texto que cambie algo en el sitio.
+
+**Pregunta: ¿Enciendo la pregunta antes de cada acción en el sitio?**
+
+| Nombre de la opción | Explicación |
+|---------------------|-------------|
+| Sí, solo para mí | Nivel Local: solo yo, solo aquí |
+| Sí, para todos | Nivel Proyecto: todos los que trabajen aquí |
+| No | Sigo sin esa pregunta; igual confirmo yo los pasos que no se pueden deshacer |
+
+Si acepta, cambia `browser` a `ask` en el archivo de ese nivel, como indica la
+skill `rules`.
+
 ## Paso 5. Actúa paso a paso
 
 - Antes de cambiar un valor, anota cómo estaba.
@@ -96,9 +111,11 @@ Opciones: "Sí", "Cambiar algo" y "No".
 
 - Si aparece algo inesperado (un aviso, un error, una pantalla distinta, un cobro),
   detente y cuéntalo. No sigas adivinando.
-- Las protecciones del arnés pueden pedir confirmación antes de una acción que
-  cambia algo en la página, o bloquearla. No intentes evitarlas, y no cuentes con
-  ellas: pide tú cada confirmación que esta skill exige.
+- La protección "Actuar en un sitio web" puede mostrar su propia pregunta antes de
+  cada acción que cambia algo en la página, o bloquearla. No intentes evitarla: si
+  la persona responde que no, no repitas la acción ni busques otro camino. Tampoco
+  cuentes con ella, porque viene apagada: pide tú cada confirmación que esta skill
+  exige.
 
 ## Paso 6. Comprueba
 
