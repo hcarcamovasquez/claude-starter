@@ -19,6 +19,16 @@
       "name": "working-words",
       "source": "./plugins/working-words",
       "description": "Cambia las palabras que aparecen mientras Claude Code trabaja por expresiones chilenas"
+    },
+    {
+      "name": "work-sounds",
+      "source": "./plugins/work-sounds",
+      "description": "Sonido corto al terminar un trabajo largo y al quedar esperando una confirmación"
+    },
+    {
+      "name": "harness-commands",
+      "source": "./plugins/harness-commands",
+      "description": "Comandos cortos para ver incidencias, protecciones y comprobaciones del proyecto"
     }
   ]
 }

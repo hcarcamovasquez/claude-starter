@@ -103,6 +103,9 @@ Al 2026-12-02.
   aviso cuando queda poco.
 - Mod `working-words`, como plugin aparte: expresiones chilenas mientras Claude
   Code trabaja.
+- Mod `work-sounds`, como plugin aparte: sonido al terminar un trabajo largo y al
+  quedar esperando.
+- Mod `harness-commands`, como plugin aparte: `/inc`, `/prot` y `/comp`.
 - Pendientes: las guías de uso.
 
 ## Abierto

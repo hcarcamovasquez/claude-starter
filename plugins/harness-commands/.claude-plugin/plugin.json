@@ -1,0 +1,7 @@
+{
+  "name": "harness-commands",
+  "version": "0.1.0",
+  "description": "Comandos cortos que muestran al instante las incidencias, las protecciones y las comprobaciones del proyecto.",
+  "author": { "name": "hcarcamovasquez" },
+  "license": "MIT"
+}
