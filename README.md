@@ -189,6 +189,27 @@ claude-envs --uninstall                       # quita el comando; los ambientes 
 En Windows las opciones se escriben `-New`, `-Command`, `-List`, `-Remove`,
 `-Install` y `-Uninstall`.
 
+### El nombre del ambiente y su comando
+
+Cada ambiente tiene dos nombres:
+
+| Qué | Ejemplo | Para qué |
+|-----|---------|----------|
+| El nombre del ambiente | `empresa-a` | Lo identifica. Su configuración queda en la carpeta `.claude-empresa-a` de tu carpeta personal |
+| Su comando | `claude-empresa-a` | Lo que escribes en la terminal para abrir Claude Code en ese ambiente |
+
+Si no dices nada, el comando es `claude-` seguido del nombre. Para elegir otro más
+corto o más fácil de recordar, se usa `--command`:
+
+```
+claude-envs --new empresa-a                 # se abre con: claude-empresa-a
+claude-envs --new empresa-a --command ea    # se abre con: ea
+```
+
+En el modo paso a paso, el script pregunta las dos cosas: primero el nombre y
+después el comando. El comando no puede ser `claude`, que es el de tu configuración
+de siempre, ni `claude-envs`.
+
 Antes de instalar o quitar algo, el script siempre pregunta.
 
 ### Sin preguntas, en una línea
