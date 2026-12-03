@@ -188,6 +188,15 @@ estructura y después se escribe, se busca antes de crear, y una variante se
 construye sobre la pieza base en vez de copiarla. Se revisan en el plan y en la
 segunda mirada.
 
+## Estructura del proyecto
+
+Las carpetas se organizan con las reglas de
+[`shared/project-structure.md`](shared/project-structure.md): la estructura se
+muestra y se aprueba antes de crear nada, se piensa en lo que vendrá después, nada
+queda suelto en la raíz y cada carpeta dice a qué pertenece. La estructura aprobada
+queda anotada, y una comprobación falla si aparece en la raíz algo que no está en
+ella.
+
 ## Los programas
 
 Para quien quiera usarlos directo. Todos están en [`scripts/`](scripts).
@@ -197,6 +206,7 @@ Para quien quiera usarlos directo. Todos están en [`scripts/`](scripts).
 | `guard.mjs` | Revisa cada acción antes de que ocurra |
 | `browser-actions.mjs` | Decide qué acciones de navegador cambian algo en una página |
 | `run-checks.mjs` | Corre las comprobaciones del proyecto |
+| `structure-check.mjs` | Revisa que en la raíz solo esté lo que la estructura aprobada permite |
 | `doctor.mjs` | Diagnostica el estado del proyecto sin cambiar nada |
 | `notes.mjs` | Comprueba el formato de las notas y convierte las antiguas |
 | `with-secrets.mjs` | Ejecuta un comando entregándole los secretos |

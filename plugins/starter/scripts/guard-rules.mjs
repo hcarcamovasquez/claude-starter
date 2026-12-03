@@ -44,6 +44,8 @@ export const DEFAULT_CONFIG = {
   publishCommands: [],
   spendCommands: [],
   buildCommands: [],
+  // Lo que puede haber en la raíz del proyecto, según la estructura aprobada.
+  rootEntries: [],
 };
 
 const MESSAGES = {
@@ -163,6 +165,7 @@ const LIST_KEYS = [
   'publishCommands',
   'spendCommands',
   'buildCommands',
+  'rootEntries',
 ];
 
 // ---------- Archivos de secretos ----------

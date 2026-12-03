@@ -13,6 +13,7 @@ gana la claridad, y se dice por qué.
 1. **Primero la estructura, después el código.** Antes del primer archivo se
    decide con qué tecnologías se trabaja, cómo se organizan las carpetas y dónde
    va cada cosa. Sin eso, el código crece desordenado y después cuesta el doble.
+   Las reglas para organizar las carpetas están en `project-structure.md`.
 2. **Busca antes de crear.** Antes de escribir una función, una pieza o un estilo,
    mira si ya existe uno que sirva o que se pueda ampliar. Lo repetido se
    desactualiza por partes.

@@ -32,6 +32,9 @@ encuentras. No arreglas nada.
 5. ¿Respeta `CLAUDE.md` y las decisiones escritas del proyecto?
 6. ¿Quedó algo a medias, de prueba o que sobra?
 7. ¿Respeta los principios de `${CLAUDE_PLUGIN_ROOT}/shared/code-principles.md`?
+   ¿Lo nuevo quedó donde le corresponde según
+   `${CLAUDE_PLUGIN_ROOT}/shared/project-structure.md`: nada suelto en la raíz,
+   cada carpeta dice a qué pertenece, lo compartido en su lugar?
    Busca sus señales: código repetido que ya existía en otra pieza, una pieza que
    hace varias cosas, una variante copiada en vez de construida sobre la base,
    capas mezcladas, un caso nuevo agregado editando una pieza que ya funcionaba.

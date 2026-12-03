@@ -106,9 +106,12 @@ recursos con costo, y explica en simple qué quedó protegido.
 Después muestra, antes de crear nada:
 
 1. **La estructura de carpetas,** como un árbol corto, con una línea que diga para
-   qué es cada una. Piensa en lo que el proyecto va a necesitar más adelante según
-   sus requerimientos, no solo en lo de hoy: nada queda suelto en la raíz salvo la
-   configuración, y cada carpeta dice a qué pertenece.
+   qué es cada una. Sigue las reglas de
+   `${CLAUDE_PLUGIN_ROOT}/shared/project-structure.md` y pasa su lista de revisión
+   antes de mostrarla: se piensa en lo que vendrá según los requerimientos, nada
+   queda suelto en la raíz y cada carpeta dice a qué pertenece. Consulta la
+   convención oficial de las herramientas elegidas y, si hay una guía instalada
+   para alguna, úsala.
 2. **Lo que vas a crear,** que es solo el esqueleto: lo mínimo para que la
    aplicación abra y se pueda probar.
 3. **Lo que no vas a crear todavía:** las funciones del producto. Cada una se
@@ -118,7 +121,10 @@ Después muestra, antes de crear nada:
 
 Opciones: "Sí", "Quiero cambiar algo" y "No".
 
-Guarda la estructura aprobada como una decisión en `docs/knowledge/decisions/`.
+Guarda la estructura aprobada como una decisión en `docs/knowledge/decisions/`,
+anota en `rootEntries` de `.claude/starter-guard.json` lo que puede haber en la
+raíz, y registra la comprobación de la estructura en `checks`:
+`node "{{starter}}/scripts/structure-check.mjs"`.
 
 ## Paso 6. Lo que depende de la persona
 
@@ -139,7 +145,7 @@ pueden esperar.
   incidencia, con su plan. Si algo te parece necesario desde el principio, dilo y
   deja que la persona decida.
 - Sigue la estructura que la persona aprobó. Si la herramienta oficial crea otra,
-  ajústala antes de seguir.
+  ajústala antes de seguir, y corre la comprobación de la estructura.
 - Si necesitas probar una herramienta antes de usarla, hazlo en una carpeta
   temporal fuera del proyecto, para no tener que borrar nada dentro.
 - **Revisa el resultado contra la decisión.** La herramienta oficial puede generar
