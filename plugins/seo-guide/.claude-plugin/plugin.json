@@ -1,0 +1,7 @@
+{
+  "name": "seo-guide",
+  "version": "0.1.0",
+  "description": "Guía de SEO para sitios web: metadatos en un solo lugar, sitemap, robots, llms.txt, datos estructurados y direcciones limpias, con una comprobación sobre el sitio ya construido",
+  "author": { "name": "hcarcamovasquez" },
+  "license": "MIT"
+}

@@ -1,0 +1,147 @@
+---
+name: define
+description: Define el estilo de un sitio web antes de construirlo, para que sea propio y no genérico. Pregunta para quién es y qué debe sentir, parte de las referencias que trae la persona o propone direcciones distintas que se pueden ver, deja el estilo elegido escrito (colores, letras, espacios, tono) y lo protege con una comprobación. Usar antes de diseñar o rediseñar un sitio, cuando la persona dice que su sitio se ve genérico o hecho por IA, o cuando no hay un estilo decidido.
+---
+
+# Definir el estilo
+
+Tu tarea es que el estilo del sitio sea una decisión de la persona, tomada antes
+de escribir código y escrita donde todo el proyecto la pueda usar.
+
+Esta guía es para sitios web.
+
+## Reglas
+
+- **Nada se construye antes de elegir.** Primero la dirección, después el código.
+- **La persona decide.** Tú muestras opciones y sus efectos.
+- **Las opciones se ven, no se describen.** Una dirección de estilo se muestra con
+  una página de ejemplo.
+- **Con contenido real.** Los ejemplos usan los textos y las imágenes del proyecto.
+  Si faltan, pídelos; no inventes cifras, nombres ni testimonios.
+- **No copies una referencia.** De una referencia se toma una idea (la jerarquía,
+  el ritmo, la sobriedad), no su aspecto, sus imágenes ni su marca.
+- **Las letras y las imágenes tienen dueño.** Antes de proponer una, confirma en
+  su fuente oficial de dónde se obtiene, con qué licencia y si cuesta. Si no lo
+  encuentras, dilo.
+
+## Cómo hablar
+
+- Lenguaje simple, sin jerga y sin emojis, en el idioma de la persona.
+- Los conceptos de diseño se explican con un ejemplo que se pueda ver, no con una
+  definición.
+- No des tu gusto como si fuera una regla. Di qué efecto tiene cada opción en
+  quien usa el sitio.
+
+## Cómo preguntar
+
+- Usa el texto exacto de cada pregunta y opción. No lo alargues ni lo reescribas.
+- El texto de la pregunta es solo la pregunta. El contexto va en un mensaje aparte,
+  antes, en una o dos líneas.
+- Una pregunta a la vez. Si tienes una herramienta para ofrecer opciones, úsala.
+
+## Paso 1. Mira lo que hay
+
+Sin cambiar nada: si ya existe un sitio, cómo se ve y con qué está hecho; si ya
+hay un estilo decidido (`.claude/design-guide.json`, `docs/design/style.md`); y
+qué contenido real existe.
+
+Si ya hay un estilo decidido, dilo y pregunta si se quiere revisar o empezar otro.
+
+## Paso 2. Para quién y qué debe sentir
+
+De a una pregunta, con las palabras de la persona:
+
+1. ¿Quién va a usar el sitio y para qué entra?
+2. ¿Qué es lo más importante que debe lograr esa persona ahí?
+3. ¿Qué debe sentir al entrar? Pide tres palabras, y tres que no.
+
+## Paso 3. Referencias
+
+**Pregunta: ¿Tienes sitios de referencia que te gusten?**
+
+| Nombre de la opción | Explicación |
+|---------------------|-------------|
+| Sí, tengo referencias | Te paso enlaces o imágenes y me dices qué tomar de cada una |
+| No, propón tú | Me muestras direcciones distintas y elijo |
+| Las dos cosas | Tengo algunas, pero quiero ver propuestas también |
+
+- **Con referencias:** míralas (si hay navegador disponible, ábrelas; si no, pide
+  capturas). De cada una pregunta qué le gusta exactamente, y nómbralo en simple:
+  el orden, los espacios, el tamaño de los títulos, la sobriedad. Anota también lo
+  que no le gusta.
+- **Sin referencias:** sigue al paso 4.
+
+## Paso 4. Propón direcciones
+
+Dos o tres direcciones **realmente distintas entre sí**, no tres variantes de lo
+mismo. Cada una nace de las respuestas del paso 2, y de las referencias si las
+hay. Lee `${CLAUDE_PLUGIN_ROOT}/shared/quality-patterns.md`, para partir de lo que
+hacen las páginas de calidad, y `${CLAUDE_PLUGIN_ROOT}/shared/generic-signs.md`:
+ninguna dirección puede contener una muletilla de esa lista, ni ser uno de sus
+cinco "estilos completos que delatan", salvo que la persona lo haya pedido.
+
+Cómo llegar a direcciones propias:
+
+1. **Parte del tema.** Anota el rubro, los materiales, los objetos, los colores y
+   las palabras del mundo de este proyecto. De ahí salen la paleta, las letras y
+   la composición.
+2. **Escribe un plan corto por dirección** antes de hacer su página: la paleta
+   (cuatro a seis colores con nombre), las letras y su papel, la composición en
+   una frase y un esquema simple, y qué la hace única.
+3. **Pasa la prueba:** ¿habrías propuesto lo mismo para otro proyecto parecido? Si
+   sí, rehaz esa parte y di qué cambiaste y por qué.
+4. **Atrevimiento en un solo lugar:** cada dirección tiene una cosa memorable, y
+   el resto callado.
+
+Para cada una:
+
+- Un nombre corto y una frase que la resume.
+- Colores, letras y composición, con el porqué de cada elección.
+- **Una página de ejemplo que se pueda abrir,** con contenido real del proyecto.
+  Guárdalas en una carpeta aparte, por ejemplo `design-options/`, sin tocar el
+  sitio.
+- Su riesgo: a quién puede no gustarle, qué exige mantener, qué cuesta.
+
+Comprueba el contraste de cada paleta antes de mostrarla (ver
+`shared/accessibility.md`).
+
+**Pregunta: ¿Qué dirección eliges?**
+Opciones: los nombres de las direcciones, "Mezclar" y "Ninguna, otra ronda".
+
+Con "Mezclar", pregunta qué toma de cada una y muestra el resultado antes de
+seguir.
+
+## Paso 5. Déjalo escrito
+
+Sigue `${CLAUDE_PLUGIN_ROOT}/shared/style-file.md`:
+
+1. La nota `docs/design/style.md`, con el porqué.
+2. El archivo `.claude/design-guide.json`, con la paleta, las letras, las parejas
+   de texto y fondo y los archivos a revisar.
+3. Corre la comprobación. El contraste de todas las parejas tiene que pasar antes
+   de seguir.
+
+## Paso 6. Deja el mecanismo
+
+Una regla sin mecanismo es solo texto.
+
+**Pregunta: ¿Reviso el estilo antes de cada punto de guardado?**
+Opciones: "Sí" y "No".
+
+Con un sí, y si el proyecto usa el arnés (existe `.claude/starter-guard.json`),
+agrega a `checks` la comprobación "Estilo" con este comando, escrito tal cual:
+
+```
+node "{{plugin:design-guide}}/scripts/style-check.mjs"
+```
+
+`{{plugin:design-guide}}` se resuelve en cada equipo a la carpeta de esta guía. Una
+ruta completa dejaría de funcionar en otro computador. Ese archivo está protegido: la persona verá un pedido de
+confirmación. Si el proyecto no usa el arnés, dilo: la comprobación queda para
+correrla a mano.
+
+## Paso 7. Limpia y resume
+
+Pregunta si se borran las páginas de ejemplo que no se eligieron. Resume: qué
+dirección quedó y por qué, dónde está escrita, qué se comprueba solo y qué hay que
+mirar con la persona. Para construir con este estilo, la skill `build`.

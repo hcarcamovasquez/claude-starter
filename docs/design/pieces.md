@@ -114,6 +114,16 @@ Al 2026-12-02.
   su riesgo y registra lo que no se resuelve.
 - Protección `agent-work` del guard: cerrar un cambio con trabajo de agentes sin
   reunir pide confirmación.
+- Guía `design-guide`, como plugin aparte: decidir un estilo web propio antes de
+  construir (con referencias o con direcciones propuestas), dejarlo escrito y
+  comprobarlo con `style-check.mjs` (contraste, colores y letras sueltos).
+- Principios de código (`shared/code-principles.md`, SOLID): valen para todo el
+  código; los aplica `work` en el plan y los revisa el subagente `reviewer`.
+- Guía `web-structure`, como plugin aparte: herramienta elegida antes de escribir
+  código, capas, carpeta de interfaz, layouts y recursos; comprobación
+  `structure-check.mjs`.
+- Guía `seo-guide`, como plugin aparte: metadatos en un solo lugar y archivos de la
+  raíz generados; comprobación `seo-check.mjs` sobre el sitio construido.
 - Guía `git-guide`, como plugin aparte: enseña git con analogías y acompaña el
   trabajo con una rama por cambio, git-flow, copias de trabajo y pedidos de
   revisión. Su mecanismo en el arnés: la regla `main-branch` del guard, que actúa

@@ -1,0 +1,7 @@
+{
+  "name": "design-guide",
+  "version": "0.1.0",
+  "description": "Guía de diseño web: ayuda a decidir un estilo propio antes de construir, lo deja escrito y comprueba que el sitio lo respete, para que no se vea genérico",
+  "author": { "name": "hcarcamovasquez" },
+  "license": "MIT"
+}

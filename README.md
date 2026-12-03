@@ -11,13 +11,16 @@ herramienta o sistema operativo.
 
 ## Qué trae
 
-Son seis plugins. El principal es `starter`; los demás son opcionales y se instalan
+Son nueve plugins. El principal es `starter`; los demás son opcionales y se instalan
 por separado.
 
 | Plugin | Qué es |
 |--------|--------|
 | [`starter`](plugins/starter) | El arnés: crea o adopta un proyecto, guía el trabajo y lo protege |
 | [`git-guide`](plugins/git-guide) | Guía de git y GitHub: enseña los conceptos y acompaña el trabajo con una rama por cambio |
+| [`design-guide`](plugins/design-guide) | Guía de diseño web: decidir un estilo propio, dejarlo escrito y comprobar que el sitio lo respete |
+| [`web-structure`](plugins/web-structure) | Guía de estructura web: elegir la herramienta antes de escribir código, capas, componentes base, layouts y recursos |
+| [`seo-guide`](plugins/seo-guide) | Guía de SEO: metadatos en un solo lugar, sitemap, robots y datos estructurados |
 | [`usage-band`](plugins/usage-band) | Una franja siempre visible con el modelo, el contexto y la cuota que quedan |
 | [`harness-commands`](plugins/harness-commands) | Comandos cortos para ver las incidencias, las protecciones y las comprobaciones |
 | [`work-sounds`](plugins/work-sounds) | Un sonido al terminar un trabajo largo y al quedar esperando una respuesta |
@@ -35,7 +38,7 @@ Dentro de Claude Code, una línea por plugin:
 /plugin install git-guide --marketplace hcarcamovasquez/claude-starter
 ```
 
-Los otros cuatro se instalan igual, cambiando el nombre.
+Los otros siete se instalan igual, cambiando el nombre.
 
 El arnés usa Node.js para sus protecciones. Sin Node.js las skills funcionan, pero
 las protecciones no se activan.

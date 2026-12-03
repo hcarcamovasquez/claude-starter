@@ -33,17 +33,17 @@ try {
       '10. Responde siempre en el idioma en que la persona escribe, también después de usar herramientas o subagentes.',
     ];
     lines.push(
-      '11. Si la persona dice que algo no funciona, que está perdida o pide ayuda, usa la skill help: primero diagnostica sin cambiar nada, explica en simple y ofrece soluciones con su riesgo. No arregles a ciegas. 12. Todo documento que crees o cambies en docs/ es una nota con un bloque de propiedades al principio (type, created, tags, aliases y las propias de su tipo) y enlaces a las notas relacionadas: sigue shared/notes-format.md del arnés y parte de sus plantillas. Si la persona pide actualizar, convertir u ordenar las notas, usa la skill notes.',
+      '11. Si la persona dice que algo no funciona, que está perdida o pide ayuda, usa la skill help: primero diagnostica sin cambiar nada, explica en simple y ofrece soluciones con su riesgo. No arregles a ciegas. 12. Todo documento que crees o cambies en docs/ es una nota con un bloque de propiedades al principio (type, created, tags, aliases y las propias de su tipo) y enlaces a las notas relacionadas: sigue shared/notes-format.md del arnés y parte de sus plantillas. Si la persona pide actualizar, convertir u ordenar las notas, usa la skill notes. 13. Todo código sigue los principios de shared/code-principles.md del arnés (SOLID): primero se decide la estructura y después se escribe; busca antes de crear; una variante se construye sobre la pieza base, no se copia; lo que se muestra, lo que decide y lo que trae datos van separados.',
     );
     if (existsSync(path.join(projectDir, '.claude/starter-secrets.json'))) {
       const withSecrets = path.join(path.dirname(fileURLToPath(import.meta.url)), 'with-secrets.mjs');
       lines.push(
-        `13. Este proyecto tiene secretos registrados. Un comando que los necesite se ejecuta así: node "${withSecrets}" -- comando. Los nombres se ven con --list. Nunca leas ni escribas el archivo de secretos.`,
+        `14. Este proyecto tiene secretos registrados. Un comando que los necesite se ejecuta así: node "${withSecrets}" -- comando. Los nombres se ven con --list. Nunca leas ni escribas el archivo de secretos.`,
       );
     }
     if (existsSync(path.join(projectDir, '.claude/git-guide.json'))) {
       lines.push(
-        '14. Este proyecto trabaja con una rama por cambio (.claude/git-guide.json). Ningún cambio se guarda directo en la rama principal ni en la de integración: primero se crea la rama del cambio, con nombre en inglés. Unir una rama a su destino se confirma siempre con la persona.',
+        '15. Este proyecto trabaja con una rama por cambio (.claude/git-guide.json). Ningún cambio se guarda directo en la rama principal ni en la de integración: primero se crea la rama del cambio, con nombre en inglés. Unir una rama a su destino se confirma siempre con la persona.',
       );
     }
     const context = lines.join('\n');

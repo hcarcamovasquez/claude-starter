@@ -87,8 +87,16 @@ Escribe un plan corto y en simple:
 
 - Qué se va a hacer, en pasos.
 - Qué se va a tocar.
+- Dónde va cada cosa nueva y qué pieza existente se reutiliza o se amplía.
 - Cómo se va a comprobar que funciona.
 - Qué queda fuera.
+
+Antes de escribir el plan, busca en el proyecto lo que ya existe y sirve. El plan
+sigue los principios de `${CLAUDE_PLUGIN_ROOT}/shared/code-principles.md`: primero
+la estructura, una pieza base y variantes sobre ella, capas separadas y nada
+repetido. Si el proyecto todavía no tiene una estructura decidida (con qué se
+construye y cómo se ordenan las carpetas), eso se decide con la persona antes que
+cualquier otra cosa.
 
 Si hay decisiones, muestra las opciones con sus consecuencias y tu recomendación.
 Si una opción implica un servicio o una herramienta nueva, sigue el procedimiento de
@@ -113,6 +121,9 @@ la respuesta.
 - **Grande:** divide el plan en partes y entrega cada parte al subagente
   `implementer`, una por vez, con todo lo que necesita saber: él no ve esta
   conversación. Revisa lo que devuelve antes de pasar a la siguiente parte.
+
+Aunque el cambio sea pequeño: busca antes de crear, y no copies una pieza para
+hacer una variante.
 
 Tú planificas y revisas; los subagentes ejecutan.
 

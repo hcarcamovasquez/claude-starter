@@ -6,12 +6,33 @@
 // Uso: node run-checks.mjs [carpeta del proyecto]
 
 import { fileURLToPath } from 'node:url';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { loadConfig } from './config-file.mjs';
 import { writeStamp } from './checks-state.mjs';
 
 const STARTER_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
+
+// La carpeta de otro plugin del mismo catálogo, para {{plugin:nombre}}. Puede
+// estar al lado del arnés (copia local) o en la carpeta de plugins instalados,
+// que guarda cada uno como nombre/versión. Si no está, devuelve una ruta que no
+// existe y la comprobación falla diciendo cuál plugin falta.
+function pluginRoot(name) {
+  const beside = path.join(STARTER_ROOT, '..', name);
+  if (existsSync(path.join(beside, '.claude-plugin'))) return path.resolve(beside);
+  const installed = path.join(STARTER_ROOT, '..', '..', name);
+  try {
+    const versions = readdirSync(installed)
+      .map((dir) => path.join(installed, dir))
+      .filter((dir) => existsSync(path.join(dir, '.claude-plugin')))
+      .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+    if (versions.length > 0) return path.resolve(versions[0]);
+  } catch {
+    // No está instalado.
+  }
+  return path.join(STARTER_ROOT, '..', `plugin-no-instalado-${name}`);
+}
 
 const projectDir = path.resolve(process.argv[2] || process.env.CLAUDE_PROJECT_DIR || process.cwd());
 const { config, warnings } = loadConfig(projectDir);
@@ -27,7 +48,9 @@ for (const check of config.checks) {
   const started = Date.now();
   // {{starter}} es la carpeta del arnés en este equipo: así una comprobación que
   // usa un programa del arnés no guarda una ruta que solo existe aquí.
-  const command = check.command.replaceAll('{{starter}}', STARTER_ROOT);
+  const command = check.command
+    .replaceAll('{{starter}}', STARTER_ROOT)
+    .replace(/\{\{plugin:([\w-]+)\}\}/g, (_, name) => pluginRoot(name));
   const result = spawnSync(command, { cwd: projectDir, shell: true, encoding: 'utf8' });
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   if (result.status === 0) {

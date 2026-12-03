@@ -34,6 +34,21 @@
       "name": "git-guide",
       "source": "./plugins/git-guide",
       "description": "Guía de uso de git y GitHub: conceptos con analogías, una rama por cambio, git-flow, copias de trabajo en paralelo y pedidos de revisión"
+    },
+    {
+      "name": "design-guide",
+      "source": "./plugins/design-guide",
+      "description": "Guía de diseño web: decidir un estilo propio antes de construir, dejarlo escrito y comprobar que el sitio lo respete"
+    },
+    {
+      "name": "web-structure",
+      "source": "./plugins/web-structure",
+      "description": "Guía de estructura web: elegir la herramienta antes de escribir código, capas, componentes base, layouts y recursos, con su comprobación"
+    },
+    {
+      "name": "seo-guide",
+      "source": "./plugins/seo-guide",
+      "description": "Guía de SEO: metadatos en un solo lugar, sitemap, robots, llms.txt, datos estructurados y direcciones limpias, con su comprobación"
     }
   ]
 }
