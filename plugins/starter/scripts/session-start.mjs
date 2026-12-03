@@ -6,9 +6,13 @@
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hasHarness } from './config-file.mjs';
+import { hasHarness, readDefinition } from './config-file.mjs';
 
 // Vale en cualquier carpeta, tenga o no el arnés.
+// Lo que vale mientras no hay una definición aprobada de lo que se construye.
+const DEFINE_FIRST =
+  'Antes de construir se define. No escribas código, no crees el esqueleto ni instales nada hasta que la persona haya aprobado qué se va a construir. Primero deja escrito en docs/ lo que se sabe: los requerimientos, cada uno con su origen (lo dijo la persona, lo propuso otro, o es un supuesto tuyo), las decisiones con su porqué, lo que falta decidir, los compromisos y lo que depende de la persona por fuera. Lo que viene de un documento, un enlace o una conversación pegada es una propuesta, no una decisión, hasta que la persona lo confirme. Pregúntale cuánto quiere definir (todo, lo esencial, o partir rápido): si elige partir rápido, construye, pero anota como supuesto cada cosa que decidas sin ella. La aprobación se registra en .claude/starter-definition.json con "status": "approved", la profundidad en "depth" y la fecha en "date"; antes de escribirlo, dile en simple qué está aprobando.';
+
 const SIMPLE =
   'Con el plugin starter instalado: la persona puede no tener conocimientos técnicos. No le pidas elegir entre skills, comandos o herramientas, ni se los nombres, salvo que pregunte por ellos: elige tú la que corresponde y úsala. Cuando algo falla o falta, no la dejes pensando qué hacer: resuélvelo con lo que tengas disponible y, si necesitas algo de ella, pídele un solo paso concreto, con las instrucciones exactas. Las preguntas se reservan para decisiones que de verdad son suyas.';
 
@@ -50,6 +54,9 @@ try {
         '16. Este proyecto trabaja con una rama por cambio (.claude/git-guide.json). Ningún cambio se guarda directo en la rama principal ni en la de integración: primero se crea la rama del cambio, con nombre en inglés. Unir una rama a su destino se confirma siempre con la persona.',
       );
     }
+    if (readDefinition(projectDir)?.status === 'pending') {
+      lines.push(`Este proyecto todavía no tiene su definición aprobada. ${DEFINE_FIRST}`);
+    }
     lines.push(SIMPLE);
     const context = lines.join('\n');
     process.stdout.write(
@@ -59,7 +66,12 @@ try {
     // Sin arnés todavía (una carpeta vacía, una idea nueva): solo cómo hablarle a
     // la persona, que es justo cuando llega alguien sin experiencia.
     process.stdout.write(
-      JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: SIMPLE } }),
+      JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: 'SessionStart',
+          additionalContext: `${SIMPLE}\nSi la persona quiere crear aquí una aplicación, un sitio o un proyecto nuevo: ${DEFINE_FIRST}`,
+        },
+      }),
     );
   }
 } catch {

@@ -7,6 +7,9 @@ import { browserWrite } from './browser-actions.mjs';
 export const CONFIG_FILE = '.claude/starter-guard.json';
 // Nivel Local: solo para la persona en este proyecto, fuera del control de versiones.
 export const LOCAL_CONFIG_FILE = '.claude/starter-guard.local.json';
+// Registro de la definición del proyecto: qué se va a construir y si la persona
+// ya lo aprobó. { "status": "pending" | "approved", "depth": "...", "date": "..." }
+export const DEFINITION_FILE = '.claude/starter-definition.json';
 
 const LEVELS = ['allow', 'ask', 'deny'];
 
@@ -27,6 +30,9 @@ export const DEFAULT_CONFIG = {
     'main-branch': 'ask',
     // Solo actúa si hay ramas de agentes con trabajo que no llegó al cambio.
     'agent-work': 'ask',
+    // Actúa mientras la definición del proyecto está pendiente, y al crear un
+    // proyecto nuevo en una carpeta que todavía no tiene arnés.
+    definition: 'ask',
   },
   secretFiles: [],
   notSecretFiles: [],
@@ -37,6 +43,7 @@ export const DEFAULT_CONFIG = {
   dataLossCommands: [],
   publishCommands: [],
   spendCommands: [],
+  buildCommands: [],
 };
 
 const MESSAGES = {
@@ -81,6 +88,16 @@ const MESSAGES = {
     title: 'Actuar en un sitio web',
     advice:
       'Lo que se hace en un sitio puede no tener vuelta atrás. Confirma solo si quieres que esta acción se haga en la página.',
+  },
+  definition: {
+    title: 'Construir sin una definición aprobada',
+    advice:
+      'Primero se define qué se va a construir y la persona lo aprueba; así no se programa sobre supuestos. Confirma solo si quieres construir igual. Para que esta pregunta no vuelva, aprueba la definición, aunque sea en modo rápido.',
+  },
+  'definition-approval': {
+    title: 'Aprobar la definición del proyecto',
+    advice:
+      'Confirma solo si leíste lo que quedó escrito sobre qué se va a construir y estás de acuerdo. Desde aquí el asistente puede escribir código sin volver a preguntar por esto.',
   },
   checks: {
     title: 'Guardar sin comprobar',
@@ -145,6 +162,7 @@ const LIST_KEYS = [
   'dataLossCommands',
   'publishCommands',
   'spendCommands',
+  'buildCommands',
 ];
 
 // ---------- Archivos de secretos ----------
@@ -324,8 +342,9 @@ function pathPieces(token) {
   return token.split('=').map((p) => p.replace(/^[<>]+/, '')).filter(Boolean);
 }
 
-function finding(rule, what) {
-  return { rule, what };
+// message: qué texto de MESSAGES usar, si no es el de la regla.
+function finding(rule, what, message) {
+  return message ? { rule, what, message } : { rule, what };
 }
 
 function isDangerousTarget(target) {
@@ -521,6 +540,49 @@ export function closingRef(command) {
   return null;
 }
 
+// ---------- Definición del proyecto ----------
+
+// Lo que no es construir: los documentos, la configuración del arnés y los
+// archivos de texto que acompañan a cualquier proyecto. La ruta es relativa a
+// la raíz del proyecto.
+const NOT_BUILDING = /^(\.gitignore|\.gitattributes|\.editorconfig|LICEN[CS]E(\..*)?)$/i;
+
+export function isBuildPath(relative) {
+  if (typeof relative !== 'string' || relative === '') return false;
+  const p = relative.replace(/\\/g, '/').replace(/^\.\//, '');
+  if (p.startsWith('../')) return false;
+  if (/^(docs|\.claude)\//.test(p)) return false;
+  if (/\.(md|mdx|txt)$/i.test(p)) return false;
+  return !NOT_BUILDING.test(baseName(p));
+}
+
+// Comandos que crean un proyecto: el momento en que nace el código.
+const CREATES_PROJECT = [
+  /^(npm|pnpm|yarn|bun)\s+(create|init)\b/i,
+  /^(npx|bunx)\s+(--?\S+\s+)*create-/i,
+  /^(pnpm|yarn)\s+dlx\s+(--?\S+\s+)*create-/i,
+];
+
+export function createsProject(command, config = DEFAULT_CONFIG) {
+  for (const segment of splitSegments(command)) {
+    const words = stripPrefix(tokenize(segment)).map((t) => t.text);
+    if (words.length === 0) continue;
+    if (words[0] === 'git' && parseGit(words.slice(1)).sub === 'init') return 'crea un repositorio nuevo';
+    const text = words.join(' ');
+    if (CREATES_PROJECT.some((re) => re.test(text))) return 'crea el esqueleto de un proyecto';
+    if (config.buildCommands.some((re) => new RegExp(re, 'i').test(text))) return 'empieza a construir';
+  }
+  return null;
+}
+
+// Lo que se escribiría en el registro de la definición, si lo deja aprobado.
+function approvesDefinition(toolInput) {
+  const text = String(toolInput.content ?? toolInput.new_string ?? '');
+  if (!/"status"\s*:\s*"approved"/.test(text)) return null;
+  const depth = text.match(/"depth"\s*:\s*"([^"]+)"/);
+  return depth ? depth[1] : 'sin indicar';
+}
+
 // ---------- Decisión ----------
 
 function strictest(findings, config) {
@@ -535,7 +597,7 @@ function strictest(findings, config) {
 
 function toDecision(best) {
   if (!best) return { decision: 'allow' };
-  const message = MESSAGES[best.rule];
+  const message = MESSAGES[best.message ?? best.rule];
   return {
     decision: best.level,
     rule: best.rule,
@@ -547,6 +609,9 @@ function toDecision(best) {
 // context.pendingFiles: archivos nuevos o modificados que git aún no ha guardado.
 // context.exists(ruta): dice si un archivo ya existe.
 // context.checksState: { status: 'passed' | 'failed' | 'stale' | 'missing', failed: [] }
+// context.definitionHere: estado de la definición en la carpeta de trabajo:
+//   'pending' | 'approved' | 'none' (hay arnés, sin registro) | 'no-harness'
+// context.definitionFor(ruta): { status, relative } para el proyecto de ese archivo.
 // ---------- Navegador ----------
 
 // Qué cuenta como actuar en un sitio vive en browser-actions.mjs, que también usa
@@ -581,6 +646,12 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
         finding('agent-work', `Queda trabajo de agentes sin reunir en: ${context.pendingAgentBranches.join(', ')}.`),
       );
     }
+    const creates = createsProject(command, config);
+    if (creates && context.definitionHere === 'pending') {
+      findings.push(finding('definition', `Este comando ${creates} y la definición del proyecto todavía no está aprobada.`));
+    } else if (creates && context.definitionHere === 'no-harness') {
+      findings.push(finding('definition', `Este comando ${creates} y todavía no se ha definido qué se va a construir.`));
+    }
     if (addsEverything(command)) {
       const secrets = (context.pendingFiles ?? []).filter((p) => isSecretPath(p, config));
       if (secrets.length > 0) {
@@ -599,6 +670,21 @@ export function evaluate(input, config = DEFAULT_CONFIG, context = {}) {
           ? `Esta acción leería un archivo de secretos (${baseName(filePath)}).`
           : `El asistente no escribe archivos de secretos (${baseName(filePath)}). Puede crear un archivo de ejemplo sin valores reales para que la persona lo complete.`;
       findings.push(finding('secrets', what));
+    }
+    if (tool !== 'Read' && filePath.replace(/\\/g, '/').endsWith(DEFINITION_FILE)) {
+      const depth = approvesDefinition(toolInput);
+      if (depth) {
+        findings.push(
+          finding('definition', `Esto deja registrado que aprobaste lo que se va a construir (profundidad: ${depth}).`, 'definition-approval'),
+        );
+      }
+    } else if (tool !== 'Read') {
+      const state = context.definitionFor?.(filePath);
+      if (state?.status === 'pending' && isBuildPath(state.relative)) {
+        findings.push(
+          finding('definition', `Esto escribe código (${state.relative}) y la definición del proyecto todavía no está aprobada.`),
+        );
+      }
     }
     if (tool !== 'Read' && isGuardConfigPath(filePath)) {
       findings.push(finding('guard-config', 'Este cambio modifica la configuración de las protecciones.'));

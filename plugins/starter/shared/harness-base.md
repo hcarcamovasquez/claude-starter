@@ -58,6 +58,12 @@ las instrucciones en `AGENTS.md` y dejar `CLAUDE.md` con una sola línea:
 - `templates/starter-guard.json` es la configuración del guard con sus valores por
   defecto. Cópiala a `.claude/starter-guard.json` para que quede visible y editable.
   Crear o cambiar este archivo pide confirmación a la persona: es lo esperado.
+- `templates/starter-definition.json` es el registro de la definición del proyecto,
+  que parte en `pending`. Cópialo a `.claude/starter-definition.json` **solo en un
+  proyecto nuevo**. Mientras esté pendiente, escribir código pide confirmación. Pasa
+  a `approved`, con la profundidad y la fecha, cuando la persona aprueba lo que se
+  va a construir; ese cambio también le pide confirmación. En un proyecto que ya
+  existe no se crea: su código ya está construido.
 - Explica en simple qué protege cada cosa: publicar pide confirmación; borrar
   carpetas o descartar trabajo pide confirmación; los archivos de secretos no se
   leen; las reglas del arnés no cambian en silencio.

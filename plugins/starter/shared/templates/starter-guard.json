@@ -9,7 +9,8 @@
     "checks": "ask",
     "browser": "allow",
     "main-branch": "ask",
-    "agent-work": "ask"
+    "agent-work": "ask",
+    "definition": "ask"
   },
   "checks": [],
   "secretFiles": [],
@@ -19,5 +20,6 @@
   "protectedBranches": [],
   "dataLossCommands": [],
   "publishCommands": [],
-  "spendCommands": []
+  "spendCommands": [],
+  "buildCommands": []
 }

@@ -6,8 +6,8 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { evaluate, addsEverything, isCommit, closingRef } from './guard-rules.mjs';
-import { loadConfig } from './config-file.mjs';
+import { evaluate, addsEverything, isCommit, closingRef, createsProject } from './guard-rules.mjs';
+import { loadConfig, definitionStatus } from './config-file.mjs';
 import { pendingFiles, checksState } from './checks-state.mjs';
 
 function respond(decision, reason) {
@@ -68,12 +68,19 @@ function main() {
 
   const context = {
     exists: (file) => existsSync(path.isAbsolute(file) ? file : path.join(cwd, file)),
+    // El estado de la definición del proyecto al que pertenece un archivo.
+    definitionFor: (file) => {
+      const full = path.isAbsolute(file) ? file : path.join(cwd, file);
+      const { status, root } = definitionStatus(path.dirname(full));
+      return { status, relative: root ? path.relative(root, full) : file };
+    },
   };
   const command = input.tool_input?.command;
   if (typeof command === 'string') {
     if (addsEverything(command)) context.pendingFiles = pendingFiles(cwd);
     if (config.checks.length > 0 && isCommit(command)) context.checksState = checksState(projectDir);
     if (config.protectedBranches.length > 0 && isCommit(command)) context.currentBranch = currentBranch(cwd);
+    if (createsProject(command, config)) context.definitionHere = definitionStatus(cwd).status;
     const closing = closingRef(command);
     if (closing) context.pendingAgentBranches = pendingAgentBranches(cwd, closing);
   }

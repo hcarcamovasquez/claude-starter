@@ -3,7 +3,7 @@
 
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { mergeConfig, CONFIG_FILE, LOCAL_CONFIG_FILE } from './guard-rules.mjs';
+import { mergeConfig, CONFIG_FILE, LOCAL_CONFIG_FILE, DEFINITION_FILE } from './guard-rules.mjs';
 
 export function hasHarness(projectDir) {
   return existsSync(path.join(projectDir, CONFIG_FILE)) || existsSync(path.join(projectDir, LOCAL_CONFIG_FILE));
@@ -24,4 +24,35 @@ export function loadConfig(projectDir) {
   const result = mergeConfig(...sources);
   result.warnings.push(...unreadable);
   return result;
+}
+
+// La carpeta con arnés más cercana hacia arriba desde una ruta; null si no hay.
+export function harnessRoot(from) {
+  let dir = path.resolve(from);
+  for (;;) {
+    if (hasHarness(dir)) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) return null;
+    dir = parent;
+  }
+}
+
+// El registro de la definición de un proyecto. Si no se puede leer cuenta como
+// pendiente: ante la duda, se pregunta.
+export function readDefinition(projectDir) {
+  const file = path.join(projectDir, DEFINITION_FILE);
+  if (!existsSync(file)) return null;
+  try {
+    const data = JSON.parse(readFileSync(file, 'utf8'));
+    return { status: data.status === 'approved' ? 'approved' : 'pending', depth: data.depth, date: data.date };
+  } catch {
+    return { status: 'pending' };
+  }
+}
+
+// 'pending' | 'approved' | 'none' (hay arnés, sin registro) | 'no-harness'
+export function definitionStatus(from) {
+  const root = harnessRoot(from);
+  if (!root) return { status: 'no-harness', root: null };
+  return { status: readDefinition(root)?.status ?? 'none', root };
 }

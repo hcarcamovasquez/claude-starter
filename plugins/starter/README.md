@@ -95,6 +95,7 @@ cuenta, y si el programa falla, pide confirmación.
 | `checks` | Guardar sin que pasen las comprobaciones | Pregunta |
 | `main-branch` | Guardar directo en una rama protegida | Pregunta, si el proyecto declara ramas protegidas |
 | `agent-work` | Cerrar un cambio con trabajo de agentes sin reunir | Pregunta, si hay ramas de agentes pendientes |
+| `definition` | Escribir código o crear un proyecto sin haber aprobado qué se va a construir | Pregunta, mientras la definición está pendiente |
 | `browser` | Hacer clic, escribir o enviar algo en un sitio web | Apagada |
 
 Cada una se puede dejar en preguntar, bloquear o permitir. Cambiar una protección
@@ -156,6 +157,7 @@ diferencia.
 | `CLAUDE.md` | Lo esencial del proyecto y un mapa de dónde buscar. Corto, sin reglas |
 | `.claude/starter-guard.json` | Las protecciones y las comprobaciones |
 | `.claude/settings.json` | Los permisos de base |
+| `.claude/starter-definition.json` | Si ya aprobaste qué se va a construir, con qué profundidad y cuándo |
 | `docs/rules.md` | El registro de las reglas, cada una con su mecanismo |
 | `docs/knowledge/` | Las decisiones y lo aprendido, con su porqué |
 | `docs/issues/` | Lo que hay que atender: requerimientos, errores, vulnerabilidades |
