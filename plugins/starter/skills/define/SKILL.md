@@ -114,6 +114,12 @@ Cómo escribirlos:
 Las tecnologías todavía no se eligen aquí, salvo las que la persona ya eligió, que
 se anotan como decisión suya.
 
+Tampoco se decide aquí cómo se ve: colores, letras, composición ni animaciones. Lo
+que la persona pidió de eso se anota con sus palabras, como requerimiento de
+origen `persona`, sin agregarle detalle tuyo (no "animaciones suaves al bajar",
+sino "que tenga animaciones"). El resto queda como decisión abierta para cuando se
+defina el estilo, con la guía de diseño si hay una instalada.
+
 ## Paso 6. Muestra y pide la aprobación
 
 Muestra un resumen de una pantalla, escrito en el mensaje y antes de la pregunta.
@@ -141,6 +147,11 @@ Con un sí, escribe en `.claude/starter-definition.json` el estado `approved`, l
 profundidad (`completa`, `esencial` o `rapida`) y la fecha. Ese cambio le pide una
 confirmación: avísale antes de que aparezca que es la misma aprobación. Si la
 confirmación no aparece, dilo: no afirmes que apareció.
+
+Si la confirmación se negó o no se completó, **la definición sigue sin aprobar.**
+No anotes la aprobación en otro archivo ni sigas como si estuviera aprobada: la
+única que cuenta es la de `.claude/starter-definition.json`. Dile que quedó
+pendiente y pregunta si quiere intentarlo de nuevo.
 
 Apenas quede aprobada, haz un punto de guardado con la definición, si el proyecto
 tiene control de versiones. Dilo en una línea: "Guardé lo definido; desde aquí se
