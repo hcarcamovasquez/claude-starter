@@ -1,0 +1,1 @@
+{ "label": "el diseño del sitio", "appliesWhen": ["design", "design-options"], "check": "scripts/style-check.mjs" }

@@ -3,7 +3,8 @@
 //   {
 //     "label": "Cloudflare",
 //     "appliesWhen": ["wrangler.json*", "wrangler.toml"],   nombres de archivo o carpeta
-//     "check": "scripts/config-check.mjs"
+//     "check": "scripts/config-check.mjs",
+//     "setup": "setup"                                      skill que la prepara (por omisión, setup)
 //   }
 // Aplica cuando el proyecto ya tiene alguno de esos nombres: es decir, cuando ya
 // usa esa tecnología. Tenerla instalada no basta.
@@ -50,7 +51,7 @@ function readGuide(dir, name) {
   try {
     const guide = JSON.parse(readFileSync(path.join(dir, 'guide.json'), 'utf8'));
     if (!Array.isArray(guide.appliesWhen) || typeof guide.check !== 'string') return null;
-    return { name, dir, label: guide.label ?? name, appliesWhen: guide.appliesWhen, check: guide.check };
+    return { name, dir, label: guide.label ?? name, appliesWhen: guide.appliesWhen, check: guide.check, setup: typeof guide.setup === 'string' ? guide.setup : 'setup' };
   } catch {
     return null;
   }

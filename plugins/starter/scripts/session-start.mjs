@@ -66,9 +66,9 @@ try {
       const config = loadConfig(projectDir).config ?? loadConfig(projectDir);
       const missing = missingGuideChecks(projectDir, config.checks ?? [], config.ignoredGuides ?? []);
       if (missing.length > 0 && readDefinition(projectDir)?.status !== 'pending') {
-        const list = missing.map((g) => `${g.name} (el proyecto usa ${g.label})`).join(', ');
+        const list = missing.map((g) => `${g.name} (el proyecto usa ${g.label}; se prepara con la skill ${g.name}:${g.setup})`).join(', ');
         lines.push(
-          `PENDIENTE DE GUÍAS: este proyecto ya usa tecnologías que tienen guía instalada y sin preparar: ${list}. Antes de empezar el próximo cambio, y sin esperar a que la persona lo pida, dile en una frase simple qué guía es y para qué sirve, y pregúntale si quiere que el proyecto la siga. Si dice que sí, usa la skill de preparación de esa guía (setup), que acuerda las prácticas y registra su comprobación. Si dice que no, anota el nombre de la guía en ignoredGuides de .claude/starter-guard.json. No lo dejes pasar ni elijas por ella: solo esas dos salidas cierran este pendiente.`,
+          `PENDIENTE DE GUÍAS: este proyecto ya usa tecnologías que tienen guía instalada y sin preparar: ${list}. Antes de empezar el próximo cambio, y sin esperar a que la persona lo pida, dile en una frase simple qué guía es y para qué sirve, y pregúntale si quiere que el proyecto la siga. Si dice que sí, usa la skill de preparación que se indica para esa guía, que acuerda las prácticas y registra su comprobación. Si dice que no, anota el nombre de la guía en ignoredGuides de .claude/starter-guard.json. No lo dejes pasar ni elijas por ella: solo esas dos salidas cierran este pendiente.`,
         );
       }
     } catch {

@@ -20,13 +20,17 @@ function project(files) {
 const names = (list) => list.map((g) => g.name).sort();
 
 test('guías: encuentra las del catálogo que dicen cuándo aplican', () => {
-  assert.deepEqual(names(installedGuides()), ['cloudflare-guide', 'monorepo-guide']);
+  assert.deepEqual(names(installedGuides()), ['cloudflare-guide', 'design-guide', 'monorepo-guide', 'seo-guide', 'web-structure']);
 });
 
 test('guías: una guía aplica solo si el proyecto ya usa esa tecnología', () => {
   assert.deepEqual(names(missingGuideChecks(project({ 'index.html': '' }), [])), []);
   assert.deepEqual(names(missingGuideChecks(project({ 'apps/api/wrangler.jsonc': '{}' , 'apps/api/x.ts': '' }), [])), ['cloudflare-guide', 'monorepo-guide']);
   assert.deepEqual(names(missingGuideChecks(project({ 'wrangler.toml': '' }), [])), ['cloudflare-guide']);
+  // Un sitio hecho con una herramienta web activa las guías web; un HTML suelto no.
+  assert.deepEqual(names(missingGuideChecks(project({ 'astro.config.mjs': '' }), [])), ['seo-guide', 'web-structure']);
+  // Un estilo decidido (docs/design/) hace que aplique la guía de diseño.
+  assert.deepEqual(names(missingGuideChecks(project({ 'docs/design/style.md': '# Estilo' }), [])), ['design-guide']);
   // Lo que está en dependencias no cuenta.
   assert.deepEqual(names(missingGuideChecks(project({ 'node_modules/x/wrangler.json': '{}' }), [])), []);
 });
@@ -57,7 +61,10 @@ test('guías: al iniciar la sesión, una guía sin preparar es un pendiente hast
   const guard = (extra) => ({ checks: [], ...extra });
   const pending = start(project({ 'apps/api/wrangler.jsonc': '{}', '.claude/starter-guard.json': guard({}) }));
   assert.match(pending, /PENDIENTE DE GUÍAS/);
-  assert.match(pending, /cloudflare-guide \(el proyecto usa Cloudflare\)/);
+  assert.match(pending, /cloudflare-guide \(el proyecto usa Cloudflare; se prepara con la skill cloudflare-guide:setup\)/);
+  // Una guía puede decir que se prepara con otra skill.
+  const web = start(project({ 'astro.config.mjs': '', '.claude/starter-guard.json': guard({}) }));
+  assert.match(web, /web-structure \(el proyecto usa un sitio web; se prepara con la skill web-structure:plan\)/);
   const ready = start(project({ 'wrangler.jsonc': '{}', '.claude/starter-guard.json': guard({ checks: [{ name: 'CF', command: 'node "{{plugin:cloudflare-guide}}/scripts/config-check.mjs"' }] }) }));
   assert.doesNotMatch(ready, /PENDIENTE DE GUÍAS/);
   const ignored = start(project({ 'wrangler.jsonc': '{}', '.claude/starter-guard.json': guard({ ignoredGuides: ['cloudflare-guide'] }) }));

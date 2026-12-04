@@ -1,0 +1,1 @@
+{ "label": "un sitio web", "appliesWhen": ["astro.config.*", "next.config.*", "nuxt.config.*", "svelte.config.*", "vite.config.*", "remix.config.*", "gatsby-config.*", "eleventy.config.*", ".eleventy.js", "hugo.toml", "hugo.yaml"], "check": "scripts/structure-check.mjs", "setup": "plan" }
