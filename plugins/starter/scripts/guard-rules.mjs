@@ -523,7 +523,11 @@ function inspectSegment(segment, config, where = '') {
   }
 
   // --- Configuración del guard y archivos del arnés ---
-  const writesTo = [...segment.matchAll(/>>?\s*([^\s<>|&;]+)/g)].map((m) => m[1].replace(/["']/g, ''));
+  // Lo que va entre comillas es texto o un programa, no una redirección: un
+  // "x => x" dentro de node -e no escribe en un archivo. Se conserva la ruta
+  // entre comillas que va justo después de un > ("> 'mi archivo'").
+  const unquoted = segment.replace(/(?<!>\s*)('[^']*'|"[^"]*")/g, "''");
+  const writesTo = [...unquoted.matchAll(/(?<![=\-])>>?\s*([^\s<>|&;]+)/g)].map((m) => m[1].replace(/["']/g, '')).filter(Boolean);
   // Programas que normalmente solo leen, pero que así usados escriben.
   const editsInPlace =
     cmd === 'tee' || (cmd === 'sed' && args.some((arg) => /^(-i|--in-place)/.test(arg)));

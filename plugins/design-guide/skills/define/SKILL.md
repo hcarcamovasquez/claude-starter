@@ -119,8 +119,11 @@ Para cada una:
 - Un nombre corto y una frase que la resume.
 - Colores, letras y composición, con el porqué de cada elección.
 - **Una página de ejemplo que se pueda abrir,** con contenido real del proyecto.
-  Guárdalas en una carpeta aparte, por ejemplo `design-options/`, sin tocar el
-  sitio.
+  Guárdalas en `design-options/`, dentro del proyecto y sin tocar el sitio. Son
+  código: si el proyecto usa el arnés `starter`, primero muestra el plan de las
+  direcciones y pide la palabra «implementa». Nunca las escribas fuera del
+  proyecto para esquivar esa regla: la persona tiene que poder verlas, guardarlas
+  y decidir cuándo se programan.
 - Su riesgo: a quién puede no gustarle, qué exige mantener, qué cuesta.
 
 Que se distingan de verdad: **no pueden partir todas del mismo tipo de fondo.**

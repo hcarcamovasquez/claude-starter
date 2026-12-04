@@ -28,7 +28,9 @@ test('guías: una guía aplica solo si el proyecto ya usa esa tecnología', () =
   assert.deepEqual(names(missingGuideChecks(project({ 'apps/api/wrangler.jsonc': '{}' , 'apps/api/x.ts': '' }), [])), ['cloudflare-guide', 'monorepo-guide']);
   assert.deepEqual(names(missingGuideChecks(project({ 'wrangler.toml': '' }), [])), ['cloudflare-guide']);
   // Un sitio hecho con una herramienta web activa las guías web; un HTML suelto no.
-  assert.deepEqual(names(missingGuideChecks(project({ 'astro.config.mjs': '' }), [])), ['seo-guide', 'web-structure']);
+  assert.deepEqual(names(missingGuideChecks(project({ 'astro.config.mjs': '' }), [])), ['design-guide', 'seo-guide', 'web-structure']);
+  // pnpm crea pnpm-workspace.yaml también en un proyecto de una sola página: no es un monorepo.
+  assert.deepEqual(names(missingGuideChecks(project({ 'pnpm-workspace.yaml': 'allowBuilds:\n  esbuild: false\n' }), [])), []);
   // Un estilo decidido (docs/design/) hace que aplique la guía de diseño.
   assert.deepEqual(names(missingGuideChecks(project({ 'docs/design/style.md': '# Estilo' }), [])), ['design-guide']);
   // Lo que está en dependencias no cuenta.
@@ -36,7 +38,7 @@ test('guías: una guía aplica solo si el proyecto ya usa esa tecnología', () =
 });
 
 test('guías: no avisa si la comprobación ya está registrada o la guía se dejó de lado', () => {
-  const dir = project({ 'wrangler.jsonc': '{}', 'pnpm-workspace.yaml': '' });
+  const dir = project({ 'wrangler.jsonc': '{}', 'packages/x/package.json': '{}' });
   const checks = [{ name: 'Cloudflare', command: 'node "{{plugin:cloudflare-guide}}/scripts/config-check.mjs"' }];
   assert.deepEqual(names(missingGuideChecks(dir, checks)), ['monorepo-guide']);
   assert.deepEqual(names(missingGuideChecks(dir, checks, ['monorepo-guide'])), []);

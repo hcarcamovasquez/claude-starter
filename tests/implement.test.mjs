@@ -58,6 +58,8 @@ test('implementa: tampoco por un comando', () => {
   const p = project();
   for (const command of [
     'echo "x" > src/b.ts',
+    'echo "x" > "src/b.ts"',
+    "node -e 'console.log(1)' > src/b.ts",
     `cd ${p.dir}/src && sed -i '' 's/a/b/' a.ts`,
     'cp src/a.ts src/c.ts',
     'pnpm add zod',
@@ -66,7 +68,10 @@ test('implementa: tampoco por un comando', () => {
   ]) {
     assert.equal(bash(p, command)?.permissionDecision, 'deny', command);
   }
-  for (const command of ['pnpm test', 'git status', 'echo hola > /tmp/nota.txt', 'echo "plan" >> docs/plan.md', 'ls src', 'pnpm test 2>&1 | tail -5', 'git add docs && git commit -m "plan"', 'node scripts/x.mjs src/a.ts']) {
+  for (const command of ['pnpm test', 'git status', 'echo hola > /tmp/nota.txt', 'echo "plan" >> docs/plan.md', 'ls src', 'pnpm test 2>&1 | tail -5', 'git add docs && git commit -m "plan"', 'node scripts/x.mjs src/a.ts',
+    // Un programa entre comillas con una función flecha no escribe en ningún archivo.
+    "node -e 'const L=h=>{const c=1;return c};console.log(L(2))'",
+    'node -e "[1,2].map((x) => x * 2)"']) {
     assert.notEqual(bash(p, command)?.permissionDecision, 'deny', command);
   }
 });
