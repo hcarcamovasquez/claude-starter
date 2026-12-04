@@ -19,6 +19,9 @@
 //   2. Colores escritos a mano en los archivos de "files" que no son de la paleta.
 //      Los archivos de "tokens" son donde la paleta se define: ahí no se revisa.
 //   3. Letras usadas que no están en "fonts".
+//   4. Letras elegidas que son las de siempre en los sitios generados
+//      (shared/default-fonts.json), salvo que estén en "allowFonts" porque la
+//      persona las pidió.
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -63,6 +66,34 @@ export function parseColor(input) {
 
 const key = (rgb) => rgb.join(',');
 
+// ---------- Letras de siempre ----------
+
+const DEFAULT_FONTS_FILE = new URL('../shared/default-fonts.json', import.meta.url);
+
+// El nombre base de una letra: sin "Variable" ni estilos, en minúsculas.
+export function fontBase(name) {
+  return String(name).toLowerCase().replace(/\s+(variable|vf)$/i, '').trim();
+}
+
+export function defaultFonts(file = DEFAULT_FONTS_FILE) {
+  const data = JSON.parse(readFileSync(file, 'utf8'));
+  return [...data.overused.fonts, ...data.recommendedToModels.fonts];
+}
+
+export function checkFontChoice(config, list = defaultFonts()) {
+  const allowed = new Set((config.allowFonts ?? []).map(fontBase));
+  const known = list.map(fontBase);
+  const problems = [];
+  for (const font of config.fonts ?? []) {
+    const base = fontBase(font);
+    if (allowed.has(base)) continue;
+    if (known.includes(base)) {
+      problems.push(`La letra "${font}" es de las que se repiten en los sitios generados (ver shared/default-fonts.json). Elige otra por el tema del proyecto, o anótala en "allowFonts" solo si la persona la pidió.`);
+    }
+  }
+  return problems;
+}
+
 export function luminance([r, g, b]) {
   const channel = (v) => {
     const s = v / 255;
@@ -102,6 +133,9 @@ export function checkStyle(root, config) {
     if (!rgb) problems.push(`La paleta tiene un color que no se entiende: ${name} = ${value}`);
     else palette.set(name, rgb);
   }
+
+  // 4. Letras de siempre (se revisan primero: es una decisión del estilo)
+  problems.push(...checkFontChoice(config));
 
   // 1. Contraste
   for (const pair of config.pairs ?? []) {

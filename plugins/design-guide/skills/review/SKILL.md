@@ -77,12 +77,19 @@ Con `docs/design/style.md`, `${CLAUDE_PLUGIN_ROOT}/shared/generic-signs.md` y
 3. **Contenido:** ¿hay frases vacías, relleno o datos inventados?
 4. **Muletillas:** recorre la lista completa de `generic-signs.md`, sección por
    sección. Cada una que aparezca se informa con lo que va en su lugar, salvo que
-   esté anotada como excepción en el estilo. Haz la prueba final del nombre tapado.
+   esté anotada como excepción en el estilo **y la haya decidido la persona**. Una
+   excepción que se dio el asistente se informa como muletilla. Haz la prueba final del nombre tapado.
    Mira además si el sitio entero cae en uno de los cinco estilos completos que
    delatan, y si la persona lo pidió así.
 5. **Accesibilidad básica:** contraste, tamaño de lo que se toca, foco, color como
    única señal.
 6. **Teléfono:** ¿algo se corta, se encima o queda demasiado chico?
+7. **Oficio:** la prueba del principiante de `${CLAUDE_PLUGIN_ROOT}/shared/craft.md`.
+   Pon la captura al lado de la de una referencia profesional (las de
+   `docs/design/references/`, o captura una con `page-check`), recorre la tabla de
+   señales de principiante y nombra la composición de cada sección. Incluye las
+   medidas que dio `page-check`. "Se ve básica" no es una observación; "las cinco
+   secciones son título y párrafo sobre el mismo fondo" sí.
 
 ## Paso 4. Informa
 
@@ -92,7 +99,8 @@ importante a lo menos:
 | Dónde | Qué pasa | Por qué importa | Tipo | Arreglo propuesto |
 |-------|----------|-----------------|------|-------------------|
 
-Tipo: "pauta de accesibilidad", "se aparta del estilo", "muletilla" u "opinión".
+Tipo: "pauta de accesibilidad", "se aparta del estilo", "muletilla", "oficio" u
+"opinión".
 
 Cierra con qué revisaste, en qué tamaños, y qué no pudiste revisar.
 

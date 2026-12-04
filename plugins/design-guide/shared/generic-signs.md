@@ -2,9 +2,13 @@
 
 Un diseño se ve genérico, o "hecho por IA", cuando nadie tomó decisiones: se usó
 lo primero que salió. Estas son las muletillas que lo delatan. **Por defecto se
-quitan.** Una muletilla solo se queda si la persona la pidió o si hay una razón
-propia del proyecto, y esa razón se anota en la nota de estilo, en "Lo que este
-sitio no hace" o en sus excepciones.
+quitan.**
+
+**Una excepción solo la decide la persona.** Si la pidió con sus palabras, se
+hace. Si tú crees que una muletilla tiene una razón propia del proyecto, no la
+dejes: propónsela, dile qué efecto tiene en quien visita el sitio y pregúntale.
+Se anota en las excepciones de la nota de estilo con quién la decidió y sus
+palabras. Una excepción que te diste tú no es una excepción: es la muletilla.
 
 De dónde sale: de las guías del fabricante del modelo sobre sus propios defectos,
 de artículos de profesionales del diseño, de listas de señales de texto escrito
@@ -72,7 +76,8 @@ mecánico no deberían compartir paleta ni letras.
 | Muletilla | En su lugar |
 |-----------|-------------|
 | Una sola letra para todo, la que venía puesta | Una o dos letras elegidas: una con carácter para títulos, otra cómoda para leer |
-| Las letras de siempre, elegidas sin pensar: Inter, Roboto, Arial, Open Sans, Lato, las del sistema, y Space Grotesk cuando se evita las anteriores | Letras elegidas por lo que dicen de este proyecto. Cualquiera de esas sirve si se eligió con una razón |
+| Las letras de siempre, elegidas sin pensar: Inter, Roboto, Arial, Open Sans, Lato, las del sistema, y Space Grotesk cuando se evita las anteriores | Letras elegidas por lo que dicen de este proyecto |
+| Las letras "distintas" que se recomiendan a los modelos para evitar las de siempre, y que por eso ya son el nuevo valor por defecto: Fraunces, Playfair Display, Crimson Pro, Newsreader, Bricolage Grotesque, IBM Plex, Source Sans 3, Satoshi, Clash Display, Cabinet Grotesk y otras de `default-fonts.json` | Una letra buscada desde el tema: la rotulación del lugar, los envases o letreros del rubro, una fundición local o independiente. Di de dónde salió la idea. `style-check` las rechaza salvo que la persona las pida |
 | Pesos y tamaños tímidos: de normal a seminegrita, de un tamaño a uno y medio | Contraste decidido: saltos de tres veces o más entre el texto y el título principal |
 | Demasiados estilos de texto distintos | Una escala corta, de cuatro o cinco tamaños, usada siempre igual |
 | Títulos apenas más grandes que el texto | Diferencia marcada: el título principal varias veces el tamaño del texto |
@@ -80,7 +85,7 @@ mecánico no deberían compartir paleta ni letras.
 | Rótulo pequeño de color encima de cada título, en todas las secciones | Rótulos solo donde informan (una fecha, un número, una categoría) |
 | Líneas de texto de lado a lado de la pantalla | Bloques de texto angostos, de unas 45 a 75 letras por línea |
 | Mayúsculas en frases largas, y rótulos siempre en mayúsculas | Frases y rótulos en escritura normal; las mayúsculas, una decisión contada |
-| Una palabra del titular destacada en cursiva, negrita u otro color | El titular entero con el mismo tratamiento |
+| Una palabra del titular destacada en cursiva, negrita u otro color ("Pan de masa madre, *sin apuro*.") | El titular entero con el mismo tratamiento. `page-check` la detecta |
 | Números de orden (01, 02, 03) en cosas que no son una secuencia | Números solo en pasos o líneas de tiempo reales |
 | Letra de ancho fijo para fechas, categorías y datos pequeños | La misma letra del texto, más chica |
 | Datos unidos con puntos medios ("A · B · C") y rótulos con raya ("PALABRA — frase") | Una frase normal, o una lista |
@@ -111,6 +116,8 @@ mecánico no deberían compartir paleta ni letras.
 | Verbos de relleno: potenciar, impulsar, revolucionar, optimizar, desbloquear, elevar | El verbo de lo que de verdad pasa: vender, reservar, hornear, enviar |
 | Tríos de adjetivos ("rápido, simple y seguro") | Un hecho que se pueda comprobar |
 | "No es solo X, es Y" y otras frases de efecto | La afirmación directa |
+| Titular de dos tiempos: el producto, una coma y un giro poético ("Pan de masa madre, sin apuro", "Café de origen, sin atajos") | Lo que hacen, dicho directo y con un dato: "Pan de masa madre fermentado 48 horas, en Cerro Alegre". `page-check` lo detecta en la portada |
+| Frases del rubro que suenan bonitas y son de todos: "sin apuro", "sin prisa", "hecho con amor", "del horno a tu mesa", "lento a propósito", "lo que sale del horno" | Títulos de sección que dicen qué hay ("Panes y precios", "Horario y dirección"). El tono propio va en un dato, un nombre o una palabra del lugar, no en un giro |
 | Cifras, clientes, logos o testimonios inventados | Los reales. Si no hay, la sección no va |
 | Texto de relleno o en latín | El texto real, o un aviso visible de que falta |
 | Preguntas frecuentes que nadie hizo | Las preguntas que de verdad llegan, o ninguna |
@@ -160,6 +167,10 @@ respuestas claras a lo que hace la persona.
 Quitar muletillas no es dejar la página vacía de carácter. Un diseño propio tiene
 **una** cosa memorable, elegida para este proyecto, y todo lo demás callado y
 ordenado alrededor. Antes de dar la página por lista, quita un adorno más.
+
+Ojo: quitar adornos no es quitar oficio. Lo que no es memorable igual tiene
+rejilla, escala, ritmo y detalle; si no, la página queda correcta y plana, como
+un ejercicio de principiante. Ver `craft.md`.
 
 ## La prueba final
 

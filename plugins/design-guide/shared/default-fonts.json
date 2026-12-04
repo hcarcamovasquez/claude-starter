@@ -1,0 +1,17 @@
+{
+  "about": "Letras en que caen los sitios generados. Leídas el 2026-12-03. Ver sources.md.",
+  "overused": {
+    "source": "Anthropic, 'Prompting for frontend aesthetics' y 'Improving frontend design through Skills': las nombran como genéricas o como el lugar donde el modelo converge.",
+    "fonts": ["Inter", "Roboto", "Arial", "Open Sans", "Lato", "Space Grotesk"]
+  },
+  "recommendedToModels": {
+    "source": "Anthropic, 'Prompting for frontend aesthetics': las recomienda al modelo como alternativa. Observación propia (pruebas del 2026-12-03): en las tres sesiones de prueba el modelo eligió letras de esta lista.",
+    "fonts": [
+      "Playfair Display", "Crimson Pro", "Fraunces",
+      "Clash Display", "Satoshi", "Cabinet Grotesk",
+      "IBM Plex Sans", "IBM Plex Serif", "IBM Plex Mono", "Source Sans 3",
+      "Bricolage Grotesque", "Obviously", "Newsreader",
+      "JetBrains Mono", "Fira Code"
+    ]
+  }
+}

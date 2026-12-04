@@ -2,7 +2,7 @@
 // Mira una página de verdad, en un navegador sin ventana, y avisa de lo que una
 // persona no alcanzaría a ver.
 //
-//   node page-check.mjs <dirección-o-archivo> [--out carpeta]
+//   node page-check.mjs <dirección-o-archivo> [--out carpeta] [--project carpeta]
 //
 // Usa el Chrome, Edge, Brave o Chromium que ya esté instalado (o el de la
 // variable CHROME_PATH). No instala nada. Abre la página en tamaño de teléfono
@@ -15,12 +15,15 @@
 //   2. Imágenes que no cargan.
 //   3. Contenido que se sale de la pantalla hacia el lado.
 //   4. Errores de la página en la consola.
+//   5. Oficio: el título de portada frente al texto, el largo de las líneas y las
+//      imágenes como miniaturas iguales (ver shared/craft.md). Los límites se
+//      cambian o se apagan en "craft" de .claude/design-guide.json.
 //
-// Guarda una captura de cada vista y escribe sus rutas, para mirarlas.
+// Guarda capturas de cada vista, una por pantalla, y escribe sus rutas.
 // Sale con 0 si no encontró problemas, 1 si encontró, y 2 si no pudo mirar.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -115,16 +118,78 @@ export const INSPECT = `(() => {
     .filter((img) => img.complete && img.naturalWidth === 0 && img.getAttribute('src'))
     .map((img) => img.getAttribute('src'));
   const overflow = document.documentElement.scrollWidth - window.innerWidth;
-  return { hidden, broken, overflow: overflow > 1 ? overflow : 0, height: document.documentElement.scrollHeight };
+
+  // Medidas de oficio: la jerarquía, el largo de las líneas y el tamaño de las imágenes.
+  const W = window.innerWidth;
+  const shown = (el) => { const b = el.getBoundingClientRect(); return b.width > 1 && b.height > 1 && el.checkVisibility(); };
+  const size = (el) => parseFloat(getComputedStyle(el).fontSize);
+  const paragraphs = [...document.querySelectorAll('p')].filter((p) => shown(p) && !fixed(p) && p.textContent.trim().length >= 40);
+  const sizes = paragraphs.map(size).sort((a, b) => a - b);
+  const body = sizes.length ? sizes[Math.floor(sizes.length / 2)] : 16;
+  const h1 = [...document.querySelectorAll('h1')].find(shown);
+  let lineChars = 0;
+  for (const p of paragraphs) {
+    const text = p.textContent.replace(/\\s+/g, ' ').trim();
+    if (text.length < 160) continue;
+    const lh = parseFloat(getComputedStyle(p).lineHeight) || size(p) * 1.4;
+    const lines = Math.max(1, Math.round(p.getBoundingClientRect().height / lh));
+    if (lines >= 2) lineChars = Math.max(lineChars, Math.round(text.length / lines));
+  }
+  const pictures = [];
+  for (const el of document.querySelectorAll('img, picture, video, [style*="background"], header, section, div, figure')) {
+    if (fixed(el) || !shown(el)) continue;
+    const isMedia = el.tagName === 'IMG' || el.tagName === 'VIDEO' || /url\\(/.test(getComputedStyle(el).backgroundImage);
+    if (!isMedia) continue;
+    const b = el.getBoundingClientRect();
+    if (b.width < 80 || b.height < 80) continue;
+    pictures.push({ w: Math.round(b.width), h: Math.round(b.height), share: b.width / W });
+  }
+  const largest = pictures.reduce((m, p) => Math.max(m, p.share), 0);
+  const smallWidths = pictures.filter((p) => p.share < 0.3).map((p) => p.w);
+  const sameSmall = smallWidths.reduce((m, w) => Math.max(m, smallWidths.filter((x) => Math.abs(x - w) <= 4).length), 0);
+  // Muletillas de titular: una palabra destacada y el titular de dos tiempos.
+  const highlighted = [];
+  const twoBeat = [];
+  for (const h of document.querySelectorAll('h1, h2')) {
+    if (!shown(h) || fixed(h)) continue;
+    const hs = getComputedStyle(h);
+    const whole = h.textContent.replace(/\\s+/g, ' ').trim();
+    for (const part of h.querySelectorAll('em, i, b, strong, span, mark')) {
+      const text = part.textContent.replace(/\\s+/g, ' ').trim();
+      if (!text || text === whole || !shown(part)) continue;
+      const ps = getComputedStyle(part);
+      const heavier = Math.abs(parseInt(ps.fontWeight) - parseInt(hs.fontWeight)) >= 200;
+      if (ps.color !== hs.color || ps.fontStyle !== hs.fontStyle || ps.fontFamily !== hs.fontFamily || heavier) {
+        highlighted.push(whole.slice(0, 60) + ' (destaca "' + text.slice(0, 30) + '")');
+        break;
+      }
+    }
+    // Dos tiempos: algo, una coma y un giro corto, sin ningún dato. Con una cifra
+    // ya no es un giro: "Pan fermentado 48 horas, en Cerro Alegre" dice algo.
+    const beats = whole.match(/^([^,.:;!?]{3,60}), ([^,.:;!?]{2,40})[.!]?$/);
+    if (h.tagName === 'H1' && beats && !/\\d/.test(whole) && beats[2].trim().split(/\\s+/).length <= 4) twoBeat.push(whole);
+  }
+  const craft = {
+    body,
+    title: h1 ? size(h1) : 0,
+    titleText: h1 ? h1.textContent.replace(/\\s+/g, ' ').trim().slice(0, 40) : '',
+    lineChars,
+    pictures: pictures.length,
+    largestPicture: Math.round(largest * 100) / 100,
+    sameSmallPictures: sameSmall,
+    highlighted,
+    twoBeat,
+  };
+  return { hidden, broken, overflow: overflow > 1 ? overflow : 0, height: document.documentElement.scrollHeight, craft };
 })()`;
 
 const SCROLL = `(async () => {
   const step = Math.max(200, Math.floor(window.innerHeight * 0.6));
   for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
-    window.scrollTo(0, y);
+    window.scrollTo({ top: y, behavior: 'instant' });
     await new Promise((r) => setTimeout(r, 200));
   }
-  window.scrollTo(0, document.documentElement.scrollHeight);
+  window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
   await new Promise((r) => setTimeout(r, 2500));
   return true;
 })()`;
@@ -136,6 +201,36 @@ export function report(view, found, errors) {
   if (found.overflow) problems.push(`[${view}] el contenido se sale ${found.overflow} px hacia el lado: aparece una barra horizontal`);
   for (const error of errors) problems.push(`[${view}] error en la página: ${error}`);
   return problems;
+}
+
+const MAX_SCREENS = 12;
+
+export const CRAFT_DEFAULTS = { titleRatio: 3, lineChars: 90, thumbnails: true, highlightedWord: true, twoBeatTitle: true };
+
+export function craftLimits(projectDir) {
+  try {
+    const config = JSON.parse(readFileSync(path.join(projectDir, '.claude/design-guide.json'), 'utf8'));
+    return { ...CRAFT_DEFAULTS, ...(config.craft ?? {}) };
+  } catch {
+    return { ...CRAFT_DEFAULTS };
+  }
+}
+
+// Lo que las medidas dicen sobre el oficio. La jerarquía y las miniaturas se
+// miden en computador; el largo de línea, en todas las vistas.
+export function craftReport(view, m, limits = CRAFT_DEFAULTS) {
+  if (!m) return [];
+  const out = [];
+  const desktop = !view.startsWith('telefono');
+  if (desktop && limits.titleRatio && m.title && m.body) {
+    const ratio = m.title / m.body;
+    if (ratio < limits.titleRatio) out.push(`[${view}] oficio: el título de portada ("${m.titleText}") mide ${ratio.toFixed(1)} veces el texto; con menos de ${limits.titleRatio} no manda (ver craft.md)`);
+  }
+  if (limits.lineChars && m.lineChars > limits.lineChars) out.push(`[${view}] oficio: hay líneas de texto de unos ${m.lineChars} caracteres; se leen bien hasta ${limits.lineChars}`);
+  if (desktop && limits.highlightedWord) for (const h of m.highlighted ?? []) out.push(`[${view}] muletilla: título con una palabra destacada en otro color, cursiva o peso: ${h}. El titular entero con el mismo tratamiento (ver generic-signs.md)`);
+  if (desktop && limits.twoBeatTitle) for (const h of m.twoBeat ?? []) out.push(`[${view}] muletilla: titular de dos tiempos ("${h}"): el producto, una coma y un giro. Dilo directo, con un dato (ver generic-signs.md)`);
+  if (desktop && limits.thumbnails && m.sameSmallPictures >= 3) out.push(`[${view}] oficio: ${m.sameSmallPictures} imágenes van como miniaturas iguales en rejilla; muéstralas grandes o con una protagonista (ver craft.md)`);
+  return out;
 }
 
 async function launch(browser) {
@@ -167,9 +262,17 @@ async function launch(browser) {
       if (msg.error) reject(new Error(msg.error.message)); else resolve(msg.result);
     } else if (msg.method) listeners.forEach((fn) => fn(msg));
   };
-  const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+  // Ninguna llamada espera para siempre: una comprobación colgada no sirve.
+  const send = (method, params = {}, sessionId, ms = 45000) => new Promise((resolve, reject) => {
     const msgId = ++id;
-    pending.set(msgId, { resolve, reject });
+    const timer = setTimeout(() => {
+      pending.delete(msgId);
+      reject(new Error(`el navegador no respondió a ${method} en ${ms / 1000} s`));
+    }, ms);
+    pending.set(msgId, {
+      resolve: (v) => { clearTimeout(timer); resolve(v); },
+      reject: (e) => { clearTimeout(timer); reject(e); },
+    });
     socket.send(JSON.stringify({ id: msgId, method, params, sessionId }));
   });
   const close = () => {
@@ -180,13 +283,14 @@ async function launch(browser) {
   return { send, listeners, close };
 }
 
-export async function checkPage(url, { browser = findBrowser(), out } = {}) {
+export async function checkPage(url, { browser = findBrowser(), out, limits = CRAFT_DEFAULTS } = {}) {
   if (!browser) return { ok: false, reason: 'No encontré Chrome, Edge, Brave ni Chromium en este equipo. Indica uno con la variable CHROME_PATH, o pide capturas a la persona.' };
   const shots = out ?? mkdtempSync(path.join(tmpdir(), 'page-check-'));
   mkdirSync(shots, { recursive: true });
   const { send, listeners, close } = await launch(browser);
   const problems = [];
   const images = [];
+  const measures = {};
   try {
     for (const view of VIEWS) {
       const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
@@ -200,6 +304,8 @@ export async function checkPage(url, { browser = findBrowser(), out } = {}) {
       listeners.push(listener);
       await send('Runtime.enable', {}, sessionId);
       await send('Page.enable', {}, sessionId);
+      // Una pestaña de fondo no dibuja: la captura esperaría para siempre.
+      await send('Page.bringToFront', {}, sessionId);
       await send('Emulation.setDeviceMetricsOverride', { width: view.width, height: view.height, deviceScaleFactor: 1, mobile: view.mobile }, sessionId);
       await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: view.motion }] }, sessionId);
       await send('Page.navigate', { url }, sessionId);
@@ -211,21 +317,31 @@ export async function checkPage(url, { browser = findBrowser(), out } = {}) {
       await new Promise((r) => setTimeout(r, 1000));
       await send('Runtime.evaluate', { expression: SCROLL, awaitPromise: true }, sessionId);
       const { result } = await send('Runtime.evaluate', { expression: INSPECT, returnByValue: true }, sessionId);
+      if (!result || result.subtype === 'error' || !result.value) throw new Error(`la revisión dentro de la página falló (${result?.description?.split('\n')[0] ?? 'sin detalle'})`);
       problems.push(...report(view.name, result.value, errors));
-      await send('Runtime.evaluate', { expression: 'window.scrollTo(0, 0)' }, sessionId);
-      await new Promise((r) => setTimeout(r, 300));
-      const height = Math.min(result.value.height, 8000);
-      const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: view.width, height, scale: 1 } }, sessionId);
-      const file = path.join(shots, `${view.name}.png`);
-      writeFileSync(file, Buffer.from(data, 'base64'));
-      images.push(file);
+      measures[view.name] = result.value.craft;
+      problems.push(...craftReport(view.name, result.value.craft, limits));
+      // Se captura por pantallas, bajando como una persona. Capturar la página
+      // completa de una vez agranda la ventana, y una portada que mide un
+      // porcentaje de la ventana (100vh, 88svh) crece con ella sin fin.
+      const screens = Math.min(MAX_SCREENS, Math.max(1, Math.ceil(result.value.height / view.height)));
+      for (let i = 0; i < screens; i++) {
+        // Instantáneo: si el sitio tiene desplazamiento suave, la captura saldría a medio camino.
+        await send('Runtime.evaluate', { expression: `window.scrollTo({ top: ${i * view.height}, behavior: 'instant' })` }, sessionId);
+        await new Promise((r) => setTimeout(r, 400));
+        const { data } = await send('Page.captureScreenshot', { format: 'png' }, sessionId, 30000);
+        const file = path.join(shots, `${view.name}-${String(i + 1).padStart(2, '0')}.png`);
+        writeFileSync(file, Buffer.from(data, 'base64'));
+        images.push(file);
+      }
+      if (result.value.height > MAX_SCREENS * view.height) problems.push(`[${view.name}] aviso: la página es muy larga; se capturaron solo las primeras ${MAX_SCREENS} pantallas`);
       listeners.splice(listeners.indexOf(listener), 1);
       await send('Target.closeTarget', { targetId });
     }
   } finally {
     close();
   }
-  return { ok: true, problems, images };
+  return { ok: true, problems, images, measures };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
@@ -233,16 +349,23 @@ if (isMain) {
   const args = process.argv.slice(2);
   const outIndex = args.indexOf('--out');
   const out = outIndex >= 0 ? path.resolve(args[outIndex + 1]) : undefined;
-  const url = args.find((a, i) => !a.startsWith('--') && i !== outIndex + 1);
+  const projectIndex = args.indexOf('--project');
+  const project = path.resolve(projectIndex >= 0 ? args[projectIndex + 1] : process.env.CLAUDE_PROJECT_DIR || process.cwd());
+  const values = new Set([outIndex, projectIndex].filter((i) => i >= 0).map((i) => i + 1));
+  const url = args.find((a, i) => !a.startsWith('--') && !values.has(i));
   if (!url) {
-    console.log('Uso: node page-check.mjs <dirección-o-archivo> [--out carpeta]\nEjemplo: node page-check.mjs http://localhost:4321');
+    console.log('Uso: node page-check.mjs <dirección-o-archivo> [--out carpeta] [--project carpeta]\nEjemplo: node page-check.mjs http://localhost:4321');
     process.exit(2);
   }
   try {
-    const result = await checkPage(toUrl(url), { out });
+    const result = await checkPage(toUrl(url), { out, limits: craftLimits(project) });
     if (!result.ok) { console.log(result.reason); process.exit(2); }
     for (const problem of result.problems) console.log(problem);
     console.log(result.problems.length === 0 ? 'La página se ve completa en teléfono, en computador y sin movimiento.' : `\n${result.problems.length} problema(s) al mirar la página.`);
+    console.log('\nMedidas:');
+    for (const [view, m] of Object.entries(result.measures)) {
+      if (m) console.log(`  ${view}: texto ${m.body}px, título de portada ${m.title}px (${m.body ? (m.title / m.body).toFixed(1) : '-'} veces), línea más larga ~${m.lineChars || '-'} caracteres, imágenes ${m.pictures}, la más ancha ${Math.round(m.largestPicture * 100)} % de la pantalla`);
+    }
     console.log(`\nCapturas para mirar:\n${result.images.join('\n')}`);
     process.exit(result.problems.length === 0 ? 0 : 1);
   } catch (error) {

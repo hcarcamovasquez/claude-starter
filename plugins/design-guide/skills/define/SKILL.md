@@ -20,6 +20,14 @@ Esta guía es para sitios web.
   Si faltan, pídelos; no inventes cifras, nombres ni testimonios.
 - **No copies una referencia.** De una referencia se toma una idea (la jerarquía,
   el ritmo, la sobriedad), no su aspecto, sus imágenes ni su marca.
+- **Las letras no salen de una lista de recomendadas.** Las que se recomiendan a
+  los modelos para "no ser genéricos" ya son las de siempre (ver
+  `${CLAUDE_PLUGIN_ROOT}/shared/default-fonts.json`): no propongas ninguna de
+  ellas salvo que la persona la pida. Busca la letra desde el tema: cómo se rotula
+  en ese lugar y en ese rubro, y di de dónde salió la idea.
+- **Los textos de ejemplo no se inventan como eslogan.** Nada de titulares de dos
+  tiempos ni frases bonitas del rubro (ver "Textos" en `generic-signs.md`): el
+  titular dice lo que hacen con un dato real.
 - **Las letras y las imágenes tienen dueño.** Antes de proponer una, confirma en
   su fuente oficial de dónde se obtiene, con qué licencia y si cuesta. Si no lo
   encuentras, dilo. Para las imágenes, sigue
@@ -70,6 +78,10 @@ De a una pregunta, con las palabras de la persona:
   capturas). De cada una pregunta qué le gusta exactamente, y nómbralo en simple:
   el orden, los espacios, el tamaño de los títulos, la sobriedad. Anota también lo
   que no le gusta.
+- **Captura las referencias** que le gustaron con
+  `node "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.mjs" <dirección> --out docs/design/references/<nombre>`
+  y míralas: son la vara de oficio para las páginas de ejemplo y para el sitio.
+  Lo que no cargue o no se pueda capturar, dilo.
 - **Sin referencias, o con "Las dos cosas":** búscalas tú. Encuentra de tres a
   cinco sitios reales y en uso del mismo rubro o de uno cercano, bien hechos y
   distintos entre sí, de preferencia de negocios parecidos en tamaño. Muéstralos
@@ -93,8 +105,10 @@ Cómo llegar a direcciones propias:
    las palabras del mundo de este proyecto. De ahí salen la paleta, las letras y
    la composición.
 2. **Escribe un plan corto por dirección** antes de hacer su página: la paleta
-   (cuatro a seis colores con nombre), las letras y su papel, la composición en
-   una frase y un esquema simple, y qué la hace única.
+   (cuatro a seis colores con nombre), las letras y su papel con la escala de
+   tamaños, la rejilla, la composición de cada sección con su nombre (ver
+   `${CLAUDE_PLUGIN_ROOT}/shared/craft.md`; no más de dos iguales), y qué la hace
+   única.
 3. **Pasa la prueba:** ¿habrías propuesto lo mismo para otro proyecto parecido? Si
    sí, rehaz esa parte y di qué cambiaste y por qué.
 4. **Atrevimiento en un solo lugar:** cada dirección tiene una cosa memorable, y
@@ -125,7 +139,10 @@ las reglas de `build`: un momento cuidado y respuestas a lo que hace la persona.
 Comprueba el contraste de cada paleta antes de mostrarla (ver
 `shared/accessibility.md`), y mira cada página de ejemplo con
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.mjs" <archivo-o-dirección>` antes
-de mostrarla.
+de mostrarla. Pon cada captura al lado de las de las referencias y haz la prueba
+del principiante de `craft.md`: una muestra que se ve de menor oficio que las
+referencias no se muestra todavía; se mejora. La persona elige entre direcciones
+bien hechas, no entre bocetos.
 
 **Pregunta: ¿Qué dirección eliges?**
 Opciones: los nombres de las direcciones, "Mezclar" y "Ninguna, otra ronda".

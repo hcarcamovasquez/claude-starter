@@ -31,7 +31,7 @@ function site(files) {
 
 const CONFIG = {
   colors: { background: '#fdfaf5', text: '#1f1b16', muted: '#b9b2a6' },
-  fonts: ['Lora', 'Inter'],
+  fonts: ['Lora', 'Karla'],
   pairs: [{ text: 'text', background: 'background' }],
   files: ['src'],
   tokens: ['src/tokens.css'],
@@ -40,7 +40,7 @@ const CONFIG = {
 test('estilo: acepta la paleta por nombre o por valor y no revisa el archivo que la define', () => {
   const dir = site({
     'src/tokens.css': ':root { --otro: #123456; }',
-    'src/site.css': 'body { color: #1F1B16; background: rgb(253, 250, 245); font-family: "Inter", sans-serif; }\na { color: var(--text); }\n<a href="#inicio">x</a>',
+    'src/site.css': 'body { color: #1F1B16; background: rgb(253, 250, 245); font-family: "Karla", sans-serif; }\na { color: var(--text); }\n<a href="#inicio">x</a>',
   });
   assert.deepEqual(checkStyle(dir, CONFIG).problems, []);
 });
@@ -112,6 +112,7 @@ const browser = findBrowser();
 const PAGE = (script) => `<!doctype html><html><head><meta name="viewport" content="width=device-width">
 <style>
   section { min-height: 120vh; }
+  h1 { font-size: 64px; }
   .brush { clip-path: inset(0 100% 0 0); transition: clip-path .3s; }
   .brush.visible { clip-path: inset(0 0 0 0); }
   @media (prefers-reduced-motion: reduce) { .brush { clip-path: none; } }
@@ -138,7 +139,10 @@ test('visual: encuentra un título que una animación deja oculto para siempre',
   assert.match(text, /\[computador\] sigue invisible.*Segundo título/);
   assert.doesNotMatch(text, /sin-movimiento/);
   assert.doesNotMatch(text, /Botón flotante/);
-  assert.equal(result.images.length, 3);
+  // Una captura por pantalla, en cada vista.
+  for (const view of ['telefono-01', 'computador-01', 'telefono-sin-movimiento-01']) {
+    assert.ok(result.images.some((f) => f.endsWith(`${view}.png`)), view);
+  }
 });
 
 test('visual: una página bien hecha pasa', { skip: !browser && 'no hay navegador en este equipo', timeout: 120000 }, async () => {
@@ -146,4 +150,91 @@ test('visual: una página bien hecha pasa', { skip: !browser && 'no hay navegado
   const result = await checkPage(toUrl(path.join(dir, 'index.html')), { browser, out: path.join(dir, 'shots') });
   assert.ok(result.ok);
   assert.deepEqual(result.problems, []);
+});
+
+// ---------- Oficio ----------
+
+import { craftReport, craftLimits, CRAFT_DEFAULTS } from '../plugins/design-guide/scripts/page-check.mjs';
+
+test('oficio: avisa de un título tímido, líneas largas y miniaturas, solo donde corresponde', () => {
+  const m = { body: 16, title: 32, titleText: 'Pan', lineChars: 120, pictures: 4, largestPicture: 0.2, sameSmallPictures: 4 };
+  const desktop = craftReport('computador', m).join('\n');
+  assert.match(desktop, /mide 2\.0 veces el texto/);
+  assert.match(desktop, /unos 120 caracteres/);
+  assert.match(desktop, /4 imágenes van como miniaturas/);
+  // En teléfono solo cuenta el largo de línea.
+  const phone = craftReport('telefono', m);
+  assert.equal(phone.length, 1);
+  assert.match(phone[0], /caracteres/);
+  // Bien hecha, no avisa.
+  assert.deepEqual(craftReport('computador', { ...m, title: 80, lineChars: 70, sameSmallPictures: 0 }), []);
+});
+
+test('oficio: los límites se cambian o se apagan en .claude/design-guide.json', () => {
+  assert.deepEqual(craftLimits(site({})), CRAFT_DEFAULTS);
+  const dir = site({ '.claude/design-guide.json': JSON.stringify({ ...CONFIG, craft: { thumbnails: false, titleRatio: 2 } }) });
+  const limits = craftLimits(dir);
+  assert.equal(limits.thumbnails, false);
+  assert.equal(limits.titleRatio, 2);
+  assert.equal(limits.lineChars, 90);
+  const m = { body: 16, title: 40, titleText: 'Pan', lineChars: 60, sameSmallPictures: 4 };
+  assert.deepEqual(craftReport('computador', m, limits), []);
+});
+
+test('oficio: en el navegador mide la página y encuentra las miniaturas', { skip: !browser && 'no hay navegador en este equipo', timeout: 120000 }, async () => {
+  const thumbs = Array.from({ length: 4 }, (_, i) => `<img alt="pan ${i}" width="200" height="200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Crect width='200' height='200' fill='%23a65'/%3E%3C/svg%3E">`).join('');
+  const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>body{font-size:16px} h1{font-size:28px} .grid{display:flex;gap:16px}</style></head>
+<body><h1>Panadería</h1><p>Pan de masa madre con cuarenta y ocho horas de fermentación, horneado cada mañana en el cerro.</p><div class="grid">${thumbs}</div></body></html>`;
+  const dir = site({ 'index.html': html });
+  const result = await checkPage(toUrl(path.join(dir, 'index.html')), { browser, out: path.join(dir, 'shots') });
+  assert.equal(result.measures.computador.body, 16);
+  assert.equal(result.measures.computador.title, 28);
+  const text = result.problems.join('\n');
+  assert.match(text, /\[computador\] oficio: el título de portada \("Panadería"\) mide 1\.8 veces/);
+  assert.match(text, /\[computador\] oficio: 4 imágenes van como miniaturas/);
+});
+
+// ---------- Letras de siempre y titulares ----------
+
+import { checkFontChoice, defaultFonts, fontBase } from '../plugins/design-guide/scripts/style-check.mjs';
+
+test('letras: rechaza las de siempre y las recomendadas a los modelos, salvo que la persona las pida', () => {
+  const list = defaultFonts();
+  assert.ok(list.includes('Fraunces') && list.includes('Inter'));
+  assert.equal(fontBase('Fraunces Variable'), 'fraunces');
+  const text = checkFontChoice({ fonts: ['Fraunces Variable', 'Source Sans 3', 'Letra Propia'] }).join('\n');
+  assert.match(text, /"Fraunces Variable" es de las que se repiten/);
+  assert.match(text, /"Source Sans 3"/);
+  assert.doesNotMatch(text, /Letra Propia/);
+  assert.deepEqual(checkFontChoice({ fonts: ['Fraunces'], allowFonts: ['Fraunces'] }), []);
+});
+
+test('titulares: avisa de la palabra destacada y del titular de dos tiempos, y se puede apagar', () => {
+  const m = { body: 16, title: 80, titleText: 'x', lineChars: 0, sameSmallPictures: 0, highlighted: ['Pan de masa madre, sin apuro. (destaca "sin apuro.")'], twoBeat: ['Pan de masa madre, sin apuro.'] };
+  const text = craftReport('computador', m).join('\n');
+  assert.match(text, /muletilla: título con una palabra destacada/);
+  assert.match(text, /muletilla: titular de dos tiempos/);
+  assert.deepEqual(craftReport('telefono', m), []);
+  assert.deepEqual(craftReport('computador', m, { ...CRAFT_DEFAULTS, highlightedWord: false, twoBeatTitle: false }), []);
+});
+
+test('titulares: en el navegador encuentra la palabra destacada y el titular de dos tiempos', { skip: !browser && 'no hay navegador en este equipo', timeout: 120000 }, async () => {
+  const page = (h1) => `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>h1{font-size:72px;color:#222} em{color:#c60}</style></head><body>${h1}<p>Pan horneado cada mañana con harina de la zona y masa madre propia.</p></body></html>`;
+  const bad = site({ 'index.html': page('<h1>Pan de masa madre, <em>sin apuro.</em></h1>') });
+  const found = (await checkPage(toUrl(path.join(bad, 'index.html')), { browser, out: path.join(bad, 'shots') })).problems.join('\n');
+  assert.match(found, /destaca "sin apuro\."/);
+  assert.match(found, /titular de dos tiempos \("Pan de masa madre, sin apuro\."\)/);
+  // Con un dato ya no es un giro, aunque lleve coma.
+  const good = site({ 'index.html': page('<h1>Pan de masa madre fermentado 48 horas, en Cerro Alegre</h1>') });
+  assert.deepEqual((await checkPage(toUrl(path.join(good, 'index.html')), { browser, out: path.join(good, 'shots') })).problems, []);
+});
+
+test('visual: no se cuelga con una portada que mide un porcentaje de la pantalla', { skip: !browser && 'no hay navegador en este equipo', timeout: 120000 }, async () => {
+  // Capturar la página completa de una vez agranda la ventana y esta portada crece sin fin.
+  const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>header{min-height:88svh;background:#234} h1{font-size:72px}</style></head>
+<body><header><h1>Panadería</h1></header><section style="height:1500px"><p>Texto de la sección con largo suficiente para medir.</p></section></body></html>`;
+  const dir = site({ 'index.html': html });
+  const result = await checkPage(toUrl(path.join(dir, 'index.html')), { browser, out: path.join(dir, 'shots') });
+  assert.ok(result.ok);
+  assert.ok(result.images.length >= 3);
 });

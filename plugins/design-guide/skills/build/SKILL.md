@@ -9,8 +9,9 @@ Tu tarea es que lo que se construye se vea como este proyecto y no como una
 plantilla.
 
 Lee primero `docs/design/style.md`, `.claude/design-guide.json`,
-`${CLAUDE_PLUGIN_ROOT}/shared/generic-signs.md` y
-`${CLAUDE_PLUGIN_ROOT}/shared/images.md`. Si existe la nota del estilo pero falta
+`${CLAUDE_PLUGIN_ROOT}/shared/generic-signs.md`,
+`${CLAUDE_PLUGIN_ROOT}/shared/craft.md` y `${CLAUDE_PLUGIN_ROOT}/shared/images.md`.
+Quitar lo genérico es la mitad del trabajo; la otra mitad es el oficio. Si existe la nota del estilo pero falta
 `.claude/design-guide.json`, créalo antes de construir, como dice
 `shared/style-file.md`: sin él, la comprobación no protege nada. Si no hay estilo decidido, usa
 antes la skill `define`; si la persona no quiere, dilo y sigue con el estilo que
@@ -33,6 +34,9 @@ esta skill agrega lo propio del diseño.
 - **Ninguna muletilla.** No escribas nada de la lista de
   `${CLAUDE_PLUGIN_ROOT}/shared/generic-signs.md`: usa lo que cada fila indica en
   su lugar.
+- **Las excepciones las decide la persona.** Si una muletilla parece tener una
+  razón propia del proyecto, no la dejes por tu cuenta: proponla y pregunta. Una
+  excepción anotada sin la decisión de la persona se quita.
 - **Si la persona pide una muletilla,** por ejemplo "que las cosas aparezcan al
   bajar" o "números que suben", antes de hacerla dile en una o dos líneas qué
   efecto tiene en quien visita el sitio y qué propone la guía en su lugar.
@@ -66,6 +70,15 @@ esta skill agrega lo propio del diseño.
 Antes de componer, ordena el contenido: qué es lo más importante, qué viene
 después y qué puede no estar. Di ese orden en dos o tres líneas. Una pantalla
 tiene una sola cosa que manda.
+
+Después escribe el plan de composición, una línea por sección, con
+`${CLAUDE_PLUGIN_ROOT}/shared/craft.md`: la rejilla (cuántas columnas y qué ocupa
+cada cosa), la composición de cada sección con su nombre, y el tamaño del título
+de portada frente al texto. Si más de dos secciones tienen la misma composición,
+cambia alguna. Mira antes las capturas de las referencias que eligió la persona
+(`docs/design/references/`): ese es el nivel de oficio a alcanzar. Si no están,
+captura una o dos de las anotadas en `docs/design/` con
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.mjs" <dirección> --out docs/design/references/<nombre>`.
 
 ## Paso 2. Construye
 
@@ -106,12 +119,17 @@ que se toca, foco visible, texto que se puede agrandar y que el color no sea la
 única señal. Además: un texto alternativo en cada imagen que informa y los
 elementos correctos para cada cosa (un botón es un botón).
 
-## Paso 5. Pasa la lista de muletillas
+## Paso 5. Pasa la lista de muletillas y la prueba del principiante
 
 Antes de dar la página por lista, recorre `generic-signs.md` sección por sección
 contra lo que escribiste, y quita lo que encuentres. Haz la prueba final: con el
 nombre tapado, ¿podría ser de otro proyecto del mismo rubro? Y quita un adorno
 más: lo memorable va en un solo lugar.
+
+Quitar adornos no es quitar oficio. Haz también la prueba del principiante de
+`craft.md`: tu captura al lado de la de una referencia profesional, y la tabla
+de señales de una página de principiante. Una página correcta pero plana no está
+lista.
 
 ## Paso 6. Comprueba
 
@@ -127,7 +145,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.mjs" <dirección-del-sitio>
 
 Abre el sitio en el navegador que ya tiene el equipo, sin ventana, en teléfono, en
 computador y sin movimiento. Avisa de texto que nunca aparece, imágenes que no
-cargan y contenido que se sale hacia el lado, y deja capturas. **Abre y mira cada
+cargan, contenido que se sale hacia el lado y medidas de oficio fuera de rango
+(ver `craft.md`), y deja capturas. **Abre y mira cada
 captura** antes de seguir: lo que el programa no detecta (jerarquía, espacios, si
 se ve genérico) se ve ahí. Arregla y vuelve a correrlo hasta que pase.
 

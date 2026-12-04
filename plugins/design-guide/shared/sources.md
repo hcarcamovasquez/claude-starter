@@ -58,3 +58,24 @@ Leídas el 2026-12-03. El detalle de qué permite cada una está en `images.md`.
 | Unsplash, licencia: https://unsplash.com/license | Uso comercial sin permiso ni crédito obligatorio; límites de venta y de compilar |
 | Pexels, licencia: https://www.pexels.com/license/ | Uso gratis y comercial sin crédito obligatorio; límites de venta, redistribución y marca |
 | Wikimedia Commons, reutilizar fuera de Wikimedia: https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia | La licencia va por archivo; algunas exigen autor, licencia o compartir igual |
+
+## Oficio y tipografía
+
+Leídas el 2026-12-03. Lo que se usa está en `craft.md`.
+
+| Fuente | Qué aporta |
+|--------|-----------|
+| Butterick, *Practical Typography*, largo de línea: https://practicaltypography.com/line-length.html | De 45 a 90 caracteres por línea |
+| Butterick, tamaño de letra: https://practicaltypography.com/point-size.html | Texto de 15 a 25 px en web |
+| Butterick, títulos: https://practicaltypography.com/headings.html | En la lectura, el título se destaca sobre todo con espacio; crece poco; dos o tres niveles |
+| W3C, WCAG 2.2, 1.4.8 Presentación visual: https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html | Líneas de no más de 80 caracteres (nivel AAA) |
+
+## Las letras de siempre
+
+Leídas el 2026-12-03. La lista está en `default-fonts.json`.
+
+| Fuente | Qué aporta |
+|--------|-----------|
+| Anthropic, "Prompting for frontend aesthetics": https://platform.claude.com/cookbook/coding-prompting-for-frontend-aesthetics | Nombra Inter, Roboto, Arial y las del sistema como genéricas, y dice que el modelo converge en Space Grotesk. Recomienda como alternativa Playfair Display, Crimson Pro, Fraunces, Clash Display, Satoshi, Cabinet Grotesk, IBM Plex, Source Sans 3, Bricolage Grotesque, Obviously, Newsreader, JetBrains Mono y Fira Code |
+| Observación propia, pruebas de esta guía del 2026-12-03 | En las tres sesiones de prueba, el modelo eligió letras de la lista recomendada (Bricolage Grotesque, IBM Plex, Fraunces, Source Sans 3). Por eso se tratan como el nuevo valor por defecto |
+| Anthropic, skill `frontend-design`: https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md | Destacar una palabra del titular en cursiva, negrita u otro color está entre las señales más comunes de una página generada |

@@ -47,8 +47,11 @@ Abre la página en el Chrome, Edge, Brave o Chromium que ya tenga el equipo, sin
 ventana y sin instalar nada, en tamaño de teléfono, de computador y con "reducir
 movimiento". La recorre de arriba abajo y avisa de texto o imágenes que siguen
 invisibles (por ejemplo, una animación que nunca se dispara), imágenes que no
-cargan, contenido que se sale hacia el lado y errores de la página. Deja una
-captura de cada vista para mirarla. Si no encuentra un navegador, lo dice; se puede
+cargan, contenido que se sale hacia el lado y errores de la página. También mide
+el oficio: el título de portada frente al texto, el largo de las líneas y las
+imágenes como miniaturas iguales (ver `shared/craft.md`). Sirve igual para
+capturar un sitio de referencia y comparar. Deja
+capturas de cada vista, una por pantalla, para mirarlas. Si no encuentra un navegador, lo dice; se puede
 indicar uno con la variable `CHROME_PATH`.
 
 ## Instalar
