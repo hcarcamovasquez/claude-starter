@@ -48,3 +48,13 @@ vuelve a la fuente: estos patrones cambian con cada generación de modelos.
   las personas también los usan.
 - **Mayúsculas en títulos y botones:** hay guías serias que piden una convención y
   otras la contraria. Se elige una y se mantiene.
+
+## Licencias de imágenes
+
+Leídas el 2026-12-03. El detalle de qué permite cada una está en `images.md`.
+
+| Fuente | Qué aporta |
+|--------|-----------|
+| Unsplash, licencia: https://unsplash.com/license | Uso comercial sin permiso ni crédito obligatorio; límites de venta y de compilar |
+| Pexels, licencia: https://www.pexels.com/license/ | Uso gratis y comercial sin crédito obligatorio; límites de venta, redistribución y marca |
+| Wikimedia Commons, reutilizar fuera de Wikimedia: https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia | La licencia va por archivo; algunas exigen autor, licencia o compartir igual |

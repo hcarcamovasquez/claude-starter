@@ -65,3 +65,85 @@ test('comprobaciones: {{plugin:nombre}} se resuelve a la carpeta de ese plugin',
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout, /PASA\s+Estilo/);
 });
+
+// ---------- La comprobación sin su archivo ----------
+
+test('estilo: falla si el estilo está escrito pero falta .claude/design-guide.json', () => {
+  const script = path.join(ROOT, 'plugins/design-guide/scripts/style-check.mjs');
+  const written = site({ 'docs/design/style.md': '# Estilo', 'src/site.css': 'body { color: #123456; }' });
+  const missing = spawnSync('node', [script, written], { encoding: 'utf8' });
+  assert.equal(missing.status, 1, missing.stdout);
+  assert.match(missing.stdout, /falta \.claude\/design-guide\.json/);
+
+  const none = spawnSync('node', [script, site({ 'src/site.css': 'body {}' })], { encoding: 'utf8' });
+  assert.equal(none.status, 0, none.stdout);
+});
+
+// ---------- La comprobación visual ----------
+
+import { findBrowser, toUrl, report, checkPage } from '../plugins/design-guide/scripts/page-check.mjs';
+
+test('visual: elige el navegador indicado, o uno conocido, o ninguno', () => {
+  assert.equal(findBrowser({ CHROME_PATH: '/x/chrome' }, 'darwin', (p) => p === '/x/chrome'), '/x/chrome');
+  assert.equal(findBrowser({ CHROME_PATH: '/x/chrome' }, 'darwin', () => false), null);
+  const brave = '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser';
+  assert.equal(findBrowser({}, 'darwin', (p) => p === brave), brave);
+  assert.equal(findBrowser({}, 'darwin', () => false), null);
+});
+
+test('visual: una ruta de archivo se abre como file:// y una dirección queda igual', () => {
+  const dir = site({ 'a.html': '<p>x</p>' });
+  assert.match(toUrl(path.join(dir, 'a.html')), /^file:\/\/.*a\.html$/);
+  assert.equal(toUrl('http://localhost:4321'), 'http://localhost:4321');
+  assert.equal(toUrl('localhost:4321'), 'http://localhost:4321');
+});
+
+test('visual: el informe nombra la vista y el problema', () => {
+  const lines = report('telefono', { hidden: ['h1 "Miga"'], broken: ['/pan.jpg'], overflow: 24 }, ['TypeError: x']);
+  assert.equal(lines.length, 4);
+  assert.match(lines[0], /\[telefono\] sigue invisible.*h1 "Miga"/);
+  assert.match(lines[1], /imagen que no carga: \/pan\.jpg/);
+  assert.match(lines[2], /se sale 24 px/);
+  assert.match(lines[3], /error en la página: TypeError/);
+});
+
+// Con un navegador de verdad: solo si el equipo tiene uno.
+const browser = findBrowser();
+const PAGE = (script) => `<!doctype html><html><head><meta name="viewport" content="width=device-width">
+<style>
+  section { min-height: 120vh; }
+  .brush { clip-path: inset(0 100% 0 0); transition: clip-path .3s; }
+  .brush.visible { clip-path: inset(0 0 0 0); }
+  @media (prefers-reduced-motion: reduce) { .brush { clip-path: none; } }
+</style></head><body>
+<section><h1 class="brush">Título de portada</h1><p>Texto</p></section>
+<section><h2 class="brush">Segundo título</h2></section>
+<a href="#" style="position: fixed; bottom: 0; opacity: 0">Botón flotante escondido a propósito</a>
+<script>${script}</script></body></html>`;
+
+// Observa al propio título recortado entero y pide ver un cuarto de él: el navegador
+// mide la parte visible, que es cero, así que nunca avisa.
+const WATCH_TITLE = `const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('visible')), { threshold: 0.25 });
+document.querySelectorAll('.brush').forEach((el) => io.observe(el));`;
+// Observa a su contenedor, que sí entra, y muestra al título.
+const WATCH_SECTION = `const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.querySelector('.brush').classList.add('visible')), { threshold: 0.25 });
+document.querySelectorAll('section').forEach((el) => io.observe(el));`;
+
+test('visual: encuentra un título que una animación deja oculto para siempre', { skip: !browser && 'no hay navegador en este equipo', timeout: 120000 }, async () => {
+  const dir = site({ 'index.html': PAGE(WATCH_TITLE) });
+  const result = await checkPage(toUrl(path.join(dir, 'index.html')), { browser, out: path.join(dir, 'shots') });
+  assert.ok(result.ok);
+  const text = result.problems.join('\n');
+  assert.match(text, /\[telefono\] sigue invisible.*Título de portada/);
+  assert.match(text, /\[computador\] sigue invisible.*Segundo título/);
+  assert.doesNotMatch(text, /sin-movimiento/);
+  assert.doesNotMatch(text, /Botón flotante/);
+  assert.equal(result.images.length, 3);
+});
+
+test('visual: una página bien hecha pasa', { skip: !browser && 'no hay navegador en este equipo', timeout: 120000 }, async () => {
+  const dir = site({ 'index.html': PAGE(WATCH_SECTION) });
+  const result = await checkPage(toUrl(path.join(dir, 'index.html')), { browser, out: path.join(dir, 'shots') });
+  assert.ok(result.ok);
+  assert.deepEqual(result.problems, []);
+});

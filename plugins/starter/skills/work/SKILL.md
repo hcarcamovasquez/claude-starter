@@ -106,9 +106,11 @@ Si el proyecto tiene base de incidencias, el trabajo parte de una incidencia: us
 la que ya exista o crea una nueva, y escribe el plan en ella. Si no tiene base de
 incidencias, el plan queda en la conversación.
 
-Si el cambio toca una tecnología que tiene guía instalada y el proyecto la usa,
-sigue `${CLAUDE_PLUGIN_ROOT}/shared/guides.md`: planifica con la skill de esa guía
-antes de escribir el plan.
+Si el cambio toca una tecnología o un tipo de trabajo que tiene guía instalada
+y el proyecto la usa (por ejemplo, cómo se ve un sitio que ya tiene un estilo
+decidido), sigue `${CLAUDE_PLUGIN_ROOT}/shared/guides.md`: planifica y construye
+con las skills de esa guía. Si delegas en un subagente, dile qué skill de la guía
+seguir.
 
 El plan se escribe en la sección "Plan" de la incidencia antes de empezar, no solo
 en la conversación: una incidencia en curso sin plan escrito no pasa la
@@ -177,9 +179,13 @@ Tú planificas y revisas; los subagentes ejecutan.
   dilo y no lo escondas.
 - Si el proyecto no tiene comprobaciones registradas, corre sus pruebas, si existen.
 - Echa a andar lo que cambiaste y mira que hace lo pedido.
-- Si es algo que se ve en pantalla y tienes una herramienta de navegador, míralo
-  ahí. Si no la tienes, dile a la persona exactamente qué abrir, qué hacer y qué
-  debería ver.
+- Si es algo que se ve en pantalla, míralo tú antes de darlo por hecho: con la
+  comprobación visual de una guía instalada, si trae una (sus skills dicen cómo
+  correrla), o con una herramienta de navegador. Mira las capturas que deje. Solo
+  si no hay ninguna forma de verlo, dilo con esas palabras y dile a la persona
+  exactamente qué abrir, qué hacer y qué debería ver.
+- Lo mismo vale para lo que haga un subagente: si construyó algo que se ve, la
+  comprobación la corres tú o se la pides en sus instrucciones.
 - Comprueba también que no rompiste lo que ya funcionaba y que tenga relación con
   el cambio.
 

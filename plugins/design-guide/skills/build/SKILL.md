@@ -8,8 +8,11 @@ description: Construye o cambia una página web respetando el estilo decidido de
 Tu tarea es que lo que se construye se vea como este proyecto y no como una
 plantilla.
 
-Lee primero `docs/design/style.md`, `.claude/design-guide.json` y
-`${CLAUDE_PLUGIN_ROOT}/shared/generic-signs.md`. Si no hay estilo decidido, usa
+Lee primero `docs/design/style.md`, `.claude/design-guide.json`,
+`${CLAUDE_PLUGIN_ROOT}/shared/generic-signs.md` y
+`${CLAUDE_PLUGIN_ROOT}/shared/images.md`. Si existe la nota del estilo pero falta
+`.claude/design-guide.json`, créalo antes de construir, como dice
+`shared/style-file.md`: sin él, la comprobación no protege nada. Si no hay estilo decidido, usa
 antes la skill `define`; si la persona no quiere, dilo y sigue con el estilo que
 ya tenga el sitio, sin inventar uno nuevo.
 
@@ -19,7 +22,9 @@ esta skill agrega lo propio del diseño.
 ## Reglas
 
 - **Los colores y las letras se usan por su nombre.** Se definen una sola vez, en
-  el archivo de `tokens`. Nunca escribas un valor suelto en otro archivo.
+  el archivo de `tokens`. Nunca escribas un valor suelto en otro archivo. Los
+  nombres van en inglés porque son código (`--paper`, `--harbor-blue`), los mismos
+  en `tokens`, en `.claude/design-guide.json` y en la nota.
 - **Si hace falta un color, una letra o un tamaño que no existe, se decide:** se
   pregunta, se agrega al estilo y después se usa. No se improvisa.
 - **Contenido real.** Sin texto de relleno ni datos inventados. Si falta un texto,
@@ -27,7 +32,19 @@ esta skill agrega lo propio del diseño.
 - **Las tecnologías del proyecto no se cambian** por esto.
 - **Ninguna muletilla.** No escribas nada de la lista de
   `${CLAUDE_PLUGIN_ROOT}/shared/generic-signs.md`: usa lo que cada fila indica en
-  su lugar. Si la persona pide una, hazla y anota la excepción en el estilo.
+  su lugar.
+- **Si la persona pide una muletilla,** por ejemplo "que las cosas aparezcan al
+  bajar" o "números que suben", antes de hacerla dile en una o dos líneas qué
+  efecto tiene en quien visita el sitio y qué propone la guía en su lugar.
+  **Pregunta: ¿Cómo lo hago?** Opciones: "Como lo pediste" y "Como propone la
+  guía". Si elige lo que pidió, hazlo en un solo lugar, no en todo el sitio, y
+  anota la excepción en `docs/design/style.md` con su porqué.
+- **Nada se esconde esperando una animación.** El contenido tiene que verse aunque
+  la animación no se dispare. Una animación solo agrega: si un elemento parte
+  oculto (transparente, recortado, fuera de lugar), algo seguro tiene que
+  mostrarlo siempre. Cuidado: un observador de "entró en pantalla" mide la parte
+  que se ve; si el elemento parte recortado entero (con `clip-path`) y se pide ver
+  una parte de él, nunca avisa. Observa a su contenedor.
 
 ## Cómo hablar
 
@@ -60,10 +77,14 @@ tiene una sola cosa que manda.
   toca.
 - **Textos:** con el tono del estilo. Una frase que podría estar en cualquier
   sitio se reescribe o se quita.
-- **Imágenes:** las del proyecto. Si no hay, dilo; no uses una de catálogo sin
-  preguntar.
-- **Movimiento:** solo como respuesta a algo que hizo la persona, y respetando a
-  quien pidió menos movimiento en su sistema.
+- **Imágenes:** sigue `${CLAUDE_PLUGIN_ROOT}/shared/images.md`. Las del proyecto
+  primero; si no hay, propón fotos provisorias de un banco con licencia libre que
+  muestren lo que el proyecto hace, y úsalas solo con el visto bueno de la
+  persona. Nunca de un buscador ni de otro sitio.
+- **Movimiento:** **un** momento cuidado (por ejemplo, la entrada de la portada) y
+  respuestas claras a lo que hace la persona: apretar, pasar el cursor por algo
+  que se puede apretar, abrir y cerrar. Lo demás, quieto. Respeta a quien pidió
+  menos movimiento en su sistema.
 
 ## Paso 3. Calidad de base
 
@@ -98,6 +119,18 @@ más: lo memorable va en un solo lugar.
 node "${CLAUDE_PLUGIN_ROOT}/scripts/style-check.mjs"
 ```
 
-Arregla lo que marque. Después mira el resultado de verdad, en tamaño de teléfono
-y de computador: usa la skill `review`. No digas que quedó bien sin haberlo
-visto.
+Arregla lo que marque. Después echa a andar el sitio y míralo de verdad:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.mjs" <dirección-del-sitio>
+```
+
+Abre el sitio en el navegador que ya tiene el equipo, sin ventana, en teléfono, en
+computador y sin movimiento. Avisa de texto que nunca aparece, imágenes que no
+cargan y contenido que se sale hacia el lado, y deja capturas. **Abre y mira cada
+captura** antes de seguir: lo que el programa no detecta (jerarquía, espacios, si
+se ve genérico) se ve ahí. Arregla y vuelve a correrlo hasta que pase.
+
+Si dice que no pudo mirar (sale con 2), dilo con esas palabras y pide capturas a
+la persona. No des la página por terminada sin haberla visto, ni le pases a la
+persona la revisión que te tocaba a ti.

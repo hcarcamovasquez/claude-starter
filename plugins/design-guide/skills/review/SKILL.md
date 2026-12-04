@@ -44,9 +44,18 @@ decidido, dilo: la revisión sigue, pero sin contra qué comparar.
 
 ## Paso 2. Mira el sitio
 
-Échalo a andar y míralo en el navegador, con las herramientas de navegador que
-tenga esta sesión. Antes de usarlas, confirma en la documentación oficial de
-Claude Code cómo se usan (https://code.claude.com/docs/en/overview).
+Échalo a andar y corre la comprobación visual:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.mjs" <dirección-del-sitio>
+```
+
+Usa el navegador que ya tiene el equipo, sin ventana, y deja capturas en teléfono,
+computador y sin movimiento. Ábrelas y míralas todas: son la base del informe. Si
+la sesión además tiene herramientas de navegador, úsalas para lo que la captura no
+muestra (el foco con teclado, el texto agrandado). Antes de usarlas, confirma en
+la documentación oficial de Claude Code cómo se usan
+(https://code.claude.com/docs/en/overview).
 
 Mira cada página importante en dos anchos: teléfono (unos 390 px) y computador
 (unos 1280 px). Además:
@@ -54,7 +63,8 @@ Mira cada página importante en dos anchos: teléfono (unos 390 px) y computador
 - Recórrela solo con el teclado: ¿se ve dónde está el foco?
 - Agranda el texto al 200 %: ¿se pierde algo?
 
-Si no hay forma de ver el sitio, pide capturas a la persona y dilo en el informe.
+Si la comprobación visual dice que no pudo mirar y no hay otra forma de ver el
+sitio, pide capturas a la persona y dilo en el informe.
 
 ## Paso 3. Compara
 

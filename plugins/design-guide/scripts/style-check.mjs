@@ -162,6 +162,12 @@ if (isMain) {
   const root = path.resolve(process.argv[2] ?? process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
   const file = path.join(root, '.claude/design-guide.json');
   if (!existsSync(file)) {
+    // Un estilo escrito para las personas sin su archivo para el programa es una
+    // protección que no corre: se avisa como error, no como "todo bien".
+    if (existsSync(path.join(root, 'docs/design/style.md'))) {
+      console.log('El estilo está escrito en docs/design/style.md, pero falta .claude/design-guide.json: sin ese archivo no se puede comprobar nada. Créalo como indica la guía (shared/style-file.md).');
+      process.exit(1);
+    }
     console.log('Este proyecto no tiene un estilo decidido (.claude/design-guide.json): no hay nada que comprobar.');
     process.exit(0);
   }

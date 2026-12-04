@@ -34,6 +34,23 @@ que no son de la paleta; y las letras que no son las elegidas. Necesita Node.js.
 No revisa si el diseño es bueno. La jerarquía, los textos y si se ve genérico se
 revisan mirando el sitio, con la skill `review`.
 
+Si el estilo está escrito en `docs/design/style.md` pero falta
+`.claude/design-guide.json`, la comprobación falla: sin ese archivo no protege nada.
+
+## La comprobación visual
+
+```
+node scripts/page-check.mjs <dirección-o-archivo>
+```
+
+Abre la página en el Chrome, Edge, Brave o Chromium que ya tenga el equipo, sin
+ventana y sin instalar nada, en tamaño de teléfono, de computador y con "reducir
+movimiento". La recorre de arriba abajo y avisa de texto o imágenes que siguen
+invisibles (por ejemplo, una animación que nunca se dispara), imágenes que no
+cargan, contenido que se sale hacia el lado y errores de la página. Deja una
+captura de cada vista para mirarla. Si no encuentra un navegador, lo dice; se puede
+indicar uno con la variable `CHROME_PATH`.
+
 ## Instalar
 
 ```
@@ -53,3 +70,5 @@ registrar para que corra antes de cada punto de guardado.
   de un estudio de plantillas y de observaciones de oficio. Las fuentes y lo firme
   que es cada una están en `shared/sources.md`. No son una norma.
 - Las medidas de accesibilidad son las básicas, no una auditoría completa.
+- Las imágenes provisorias vienen de bancos con licencia libre (ver
+  `shared/images.md`), nunca de un buscador ni de otro sitio.

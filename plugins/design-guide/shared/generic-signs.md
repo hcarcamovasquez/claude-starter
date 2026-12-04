@@ -133,7 +133,7 @@ mecánico no deberían compartir paleta ni letras.
 | Muletilla | En su lugar |
 |-----------|-------------|
 | Fotos de catálogo de gente sonriendo en una oficina | Fotos del producto, del lugar o de las personas reales |
-| Ilustraciones genéricas de personajes o formas abstractas en 3D | Imágenes del proyecto; si no hay, mejor ninguna que una de relleno |
+| Ilustraciones genéricas de personajes o formas abstractas en 3D | Imágenes del proyecto; si no hay, fotos provisorias de un banco libre que muestren lo que el proyecto hace (ver `images.md`), o ninguna |
 | Un icono decorativo junto a cada título | Iconos solo donde ayudan a reconocer algo |
 | Capturas de un panel inventado | Capturas reales del producto, o ninguna |
 | Imágenes generadas que no muestran nada real | Se pregunta antes de usar una, y se dice que lo es |
@@ -142,7 +142,7 @@ mecánico no deberían compartir paleta ni letras.
 
 | Muletilla | En su lugar |
 |-----------|-------------|
-| Todo aparece deslizándose al bajar por la página | El contenido está ahí; se anima, como mucho, un momento importante |
+| Todo aparece deslizándose al bajar por la página | El contenido está ahí; se anima, como mucho, un momento importante. Nada queda oculto esperando que la animación se dispare |
 | Elementos que flotan, laten o giran solos | Movimiento solo como respuesta a algo que hizo la persona |
 | Contadores que suben hasta una cifra | La cifra, escrita |
 | Franjas de logos o frases que se desplazan sin parar | Una lista quieta |

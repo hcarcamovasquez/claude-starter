@@ -22,7 +22,8 @@ Esta guía es para sitios web.
   el ritmo, la sobriedad), no su aspecto, sus imágenes ni su marca.
 - **Las letras y las imágenes tienen dueño.** Antes de proponer una, confirma en
   su fuente oficial de dónde se obtiene, con qué licencia y si cuesta. Si no lo
-  encuentras, dilo.
+  encuentras, dilo. Para las imágenes, sigue
+  `${CLAUDE_PLUGIN_ROOT}/shared/images.md`.
 
 ## Cómo hablar
 
@@ -69,7 +70,13 @@ De a una pregunta, con las palabras de la persona:
   capturas). De cada una pregunta qué le gusta exactamente, y nómbralo en simple:
   el orden, los espacios, el tamaño de los títulos, la sobriedad. Anota también lo
   que no le gusta.
-- **Sin referencias:** sigue al paso 4.
+- **Sin referencias, o con "Las dos cosas":** búscalas tú. Encuentra de tres a
+  cinco sitios reales y en uso del mismo rubro o de uno cercano, bien hechos y
+  distintos entre sí, de preferencia de negocios parecidos en tamaño. Muéstralos
+  con su enlace (y una captura, si puedes abrirlos) y di en una línea qué idea se
+  podría tomar de cada uno: el orden, el uso de las fotos, el tono. Pregunta
+  cuáles le gustan y qué de ellos. No uses un sitio de plantillas como
+  referencia: muestra lo que hacen las plantillas, no lo que hace un negocio.
 
 ## Paso 4. Propón direcciones
 
@@ -102,8 +109,23 @@ Para cada una:
   sitio.
 - Su riesgo: a quién puede no gustarle, qué exige mantener, qué cuesta.
 
+Que se distingan de verdad: **no pueden partir todas del mismo tipo de fondo.**
+Si una usa un fondo crema, papel o neutro cálido, al menos otra tiene que usar
+otro (oscuro, blanco, un color propio del tema, o la foto como fondo). El fondo
+crema cálido es el valor por defecto más común de los diseños generados (ver
+`shared/quality-patterns.md`).
+
+**Imágenes en las páginas de ejemplo:** las de la persona, o, con su visto bueno,
+fotos provisorias según `shared/images.md`. Una dirección se juzga mal si en el
+sitio final va a haber fotos y en el ejemplo no.
+
+**Movimiento en las páginas de ejemplo:** el que el estilo realmente tendría, con
+las reglas de `build`: un momento cuidado y respuestas a lo que hace la persona.
+
 Comprueba el contraste de cada paleta antes de mostrarla (ver
-`shared/accessibility.md`).
+`shared/accessibility.md`), y mira cada página de ejemplo con
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/page-check.mjs" <archivo-o-dirección>` antes
+de mostrarla.
 
 **Pregunta: ¿Qué dirección eliges?**
 Opciones: los nombres de las direcciones, "Mezclar" y "Ninguna, otra ronda".
@@ -117,7 +139,9 @@ Sigue `${CLAUDE_PLUGIN_ROOT}/shared/style-file.md`:
 
 1. La nota `docs/design/style.md`, con el porqué.
 2. El archivo `.claude/design-guide.json`, con la paleta, las letras, las parejas
-   de texto y fondo y los archivos a revisar.
+   de texto y fondo y los archivos a revisar. Los dos van juntos: no hay nota sin
+   este archivo. Si la persona no acepta guardarlo, dile que la comprobación va a
+   fallar hasta que exista.
 3. Corre la comprobación. El contraste de todas las parejas tiene que pasar antes
    de seguir.
 
