@@ -83,7 +83,8 @@ Si la persona ya eligió una tecnología que tiene guía instalada, sigue
 `${CLAUDE_PLUGIN_ROOT}/shared/guides.md`: lee los datos de esa guía y dáselos al
 investigador como punto de partida.
 
-Dale al subagente `researcher` la definición aprobada como contexto. Compara solo
+Dale a la skill `research` la definición aprobada como contexto, en el encargo:
+no ve esta conversación. Compara solo
 lo que la persona no haya elegido ya.
 
 Una tecnología o un servicio que venía en un documento o en otra conversación es

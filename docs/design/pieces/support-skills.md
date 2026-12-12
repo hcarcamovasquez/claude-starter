@@ -7,7 +7,7 @@ Decididas y construidas el 2026-12-02. Los flujos generales están en
 
 - Cuatro preguntas fijas: para quién es, qué problema resuelve, cómo lo resuelven
   hoy y cuál es la versión más pequeña que ya sería útil.
-- Pone la idea a prueba con el subagente `researcher`: riesgos y cosas parecidas
+- Pone la idea a prueba con la skill `research`: riesgos y cosas parecidas
   que ya existan.
 - Escribe `docs/knowledge/idea.md` con la misma plantilla que usa `new-project`,
   que así se salta las preguntas ya respondidas.

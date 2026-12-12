@@ -66,7 +66,7 @@ secreto.
 |--------|----------|--------|
 | Pequeño | Un solo lugar, sin decisiones, fácil de deshacer | Pasos 5, 6 y 8 |
 | Mediano | Varios lugares o alguna decisión | Todos los pasos |
-| Grande | Muchas partes o decisiones importantes | Todos los pasos, por partes y con subagentes |
+| Grande | Muchas partes o decisiones importantes | Todos los pasos, por partes |
 
 Si dudas entre dos tamaños, elige el mayor. Di el tamaño en una línea: "Esto es un
 cambio mediano porque toca tres partes".
@@ -109,8 +109,7 @@ incidencias, el plan queda en la conversación.
 Si el cambio toca una tecnología o un tipo de trabajo que tiene guía instalada
 y el proyecto la usa (por ejemplo, cómo se ve un sitio que ya tiene un estilo
 decidido), sigue `${CLAUDE_PLUGIN_ROOT}/shared/guides.md`: planifica y construye
-con las skills de esa guía. Si delegas en un subagente, dile qué skill de la guía
-seguir.
+con las skills de esa guía.
 
 El plan se escribe en la sección "Plan" de la incidencia antes de empezar, no solo
 en la conversación: una incidencia en curso sin plan escrito no pasa la
@@ -160,17 +159,29 @@ persona dice algo así, recuérdale la palabra en una frase.
 
 ## Paso 5. Haz el trabajo
 
+El trabajo lo haces tú, en esta conversación: así la persona ve cada paso y
+puedes preguntarle si algo no calza.
+
 - **Pequeño:** hazlo directo.
-- **Mediano:** hazlo tú, o entrégaselo al subagente `implementer` si conviene
-  mantener libre la conversación.
-- **Grande:** divide el plan en partes y entrega cada parte al subagente
-  `implementer`, una por vez, con todo lo que necesita saber: él no ve esta
-  conversación. Revisa lo que devuelve antes de pasar a la siguiente parte.
+- **Mediano:** sigue el plan paso a paso.
+- **Grande:** sigue el plan por partes, una por vez. Al terminar cada parte,
+  compruébala (paso 6) antes de pasar a la siguiente y cuenta en una línea qué
+  quedó hecho.
 
-Aunque el cambio sea pequeño: busca antes de crear, y no copies una pieza para
-hacer una variante.
+En todos los tamaños:
 
-Tú planificas y revisas; los subagentes ejecutan.
+- **Haz lo que dice el plan, no más.** No agregues funciones, no reordenes código
+  que no hay que tocar y no cambies de tecnología.
+- **Si el plan no se puede cumplir como está, detente y dilo.** No improvises otra
+  solución: explica qué encontraste y qué opciones hay.
+- **Sigue lo que ya existe.** Lee el código cercano antes de escribir y usa su
+  estilo, sus nombres y sus herramientas.
+- **Busca antes de crear,** y no copies una pieza para hacer una variante:
+  constrúyela sobre la base.
+- **Un comando, una cosa.** No encadenes cambios, pruebas y otras acciones en una
+  sola línea: si aparece una ventana de confirmación, tiene que entenderse.
+- Si para entender una parte del proyecto tendrías que leer muchos archivos, usa
+  la skill `explore` con una pregunta concreta: devuelve solo el resumen.
 
 ## Paso 6. Comprueba de verdad
 
@@ -184,8 +195,6 @@ Tú planificas y revisas; los subagentes ejecutan.
   correrla), o con una herramienta de navegador. Mira las capturas que deje. Solo
   si no hay ninguna forma de verlo, dilo con esas palabras y dile a la persona
   exactamente qué abrir, qué hacer y qué debería ver.
-- Lo mismo vale para lo que haga un subagente: si construyó algo que se ve, la
-  comprobación la corres tú o se la pides en sus instrucciones.
 - Comprueba también que no rompiste lo que ya funcionaba y que tenga relación con
   el cambio.
 
@@ -194,8 +203,8 @@ claridad: qué falla, qué intentaste y qué opciones hay.
 
 ## Paso 7. Segunda mirada (mediano y grande)
 
-Pide al subagente `reviewer` que revise el cambio. Entrégale qué se pidió, el plan
-y qué archivos cambiaron. Él solo informa.
+Usa la skill `review`. Corre aparte, sin ver esta conversación, así que dale en
+el encargo qué se pidió, el plan y qué archivos cambiaron. Solo informa.
 
 - Lo que sea un error real, arréglalo y vuelve al paso 6.
 - Lo que sea una mejora opcional, cuéntalo en una línea y deja que la persona decida.

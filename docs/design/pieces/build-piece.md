@@ -4,7 +4,7 @@ Decidida y construida el 2026-12-02.
 
 ## Qué hace
 
-Guía a la persona para crear una pieza propia (skill, subagente o hook) en su
+Guía a la persona para crear una pieza propia (skill, skill que corre aparte, script o hook) en su
 proyecto o en su base personal: entender la necesidad con un ejemplo real, elegir
 el tipo de pieza, revisar lo que ya existe, elegir el nivel, consultar el formato
 vigente, escribirla, probarla y registrarla.
@@ -14,8 +14,9 @@ vigente, escribirla, probarla y registrarla.
 - **No guarda el formato de cada pieza:** lo consulta en la documentación oficial
   cada vez, porque cambia.
 - Las reglas se crean con `rules` y las notas con `improve`; esta skill deriva.
-- Un subagente lleva solo las herramientas que necesita y el modelo más barato que
-  sirva.
+- No propone subagentes (2026-12-11): un trabajo que llenaría la conversación es
+  una skill con `context: fork`, con solo las herramientas que necesita y el modelo
+  más barato que sirva; lo que no necesita criterio va en un script.
 - Un hook se muestra completo y con su riesgo antes de crearlo, porque ejecuta
   código en el equipo de la persona.
 - Una pieza no está lista hasta que se probó con un caso real.
@@ -51,4 +52,4 @@ mismos pasos".
 ## Sin probar
 
 - Los pasos siguientes: escribir la pieza, probarla y registrarla.
-- Crear un subagente o un hook.
+- Crear una skill que corre aparte o un hook.

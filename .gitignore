@@ -16,3 +16,6 @@ CLAUDE.local.md
 # Tipos que Claude Code genera al cargar un mod
 plugins/*/.claude-plugin/types/
 plugins/*/tsconfig.json
+
+# Dependencias instaladas
+node_modules/

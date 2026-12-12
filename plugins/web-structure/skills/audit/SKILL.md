@@ -42,8 +42,8 @@ lo que existe. Después corre:
 node "${CLAUDE_PLUGIN_ROOT}/scripts/structure-check.mjs"
 ```
 
-Y revisa además lo que el programa no ve. Si el proyecto es grande, usa un
-subagente de exploración para no llenar la conversación.
+Y revisa además lo que el programa no ve. Si el proyecto es grande, usa la
+skill `explore` del arnés, si está instalado, para no llenar la conversación.
 
 1. **Repetición:** el mismo componente escrito varias veces con otro nombre;
    bloques copiados entre páginas.

@@ -65,7 +65,7 @@ Según lo que contó la persona, mira además lo que haga falta, siempre leyendo
 - **No sé cómo seguir:** lee las incidencias abiertas y en qué quedó el trabajo.
 - **No entiendo algo:** no hace falta diagnóstico; explica.
 
-Si la búsqueda es larga, usa el subagente `explorer` para no llenar la
+Si la búsqueda es larga, usa la skill `explore` con la pregunta concreta, para no llenar la
 conversación.
 
 Si no hay Node en el equipo, haz el mismo recorrido a mano con los comandos de

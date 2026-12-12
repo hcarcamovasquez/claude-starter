@@ -1,6 +1,6 @@
 ---
 name: build-piece
-description: Guía para crear una pieza propia del arnés en el proyecto o en la base personal, como una skill, un subagente o un hook. Elige el tipo de pieza que conviene, revisa si ya existe algo parecido, consulta el formato vigente en la documentación oficial, la escribe corta, la prueba y la deja registrada. Usar cuando la persona quiere enseñarle al asistente una tarea que se repite, crear un ayudante especializado, automatizar algo o adaptar una pieza del arnés a su forma de trabajar.
+description: Guía para crear una pieza propia del arnés en el proyecto o en la base personal, como una skill o un hook. Elige el tipo de pieza que conviene, revisa si ya existe algo parecido, consulta el formato vigente en la documentación oficial, la escribe corta, la prueba y la deja registrada. Usar cuando la persona quiere enseñarle al asistente una tarea que se repite, crear un ayudante especializado, automatizar algo o adaptar una pieza del arnés a su forma de trabajar.
 ---
 
 # Crear una pieza propia
@@ -41,7 +41,8 @@ Sin un ejemplo real, la pieza queda genérica y no sirve.
 |--------------------|-------|-------------------|
 | Que algo siempre o nunca pase | Una regla con su mecanismo | Se crea con la skill `rules`, no aquí |
 | Hacer una tarea siempre con los mismos pasos | Una skill | Instrucciones que el asistente carga cuando hace falta |
-| Un trabajo largo que llena la conversación, o que conviene hacer con otro modelo | Un subagente | Un ayudante que trabaja aparte y devuelve solo el resultado |
+| Un trabajo largo que llena la conversación, o que conviene hacer con otro modelo | Una skill que corre aparte | Una skill que trabaja fuera de la conversación y devuelve solo el resultado |
+| Un paso que siempre se hace igual y no necesita criterio (juntar datos, revisar un formato) | Un script que usa una skill | Un programa corto que la skill corre; da el mismo resultado cada vez |
 | Que algo se ejecute solo en cierto momento, sin depender del asistente | Un hook | Un programa que Claude Code ejecuta por su cuenta |
 | Recordar un dato del proyecto | Una nota | Se guarda con la skill `improve`, no aquí |
 
@@ -53,7 +54,7 @@ regla; lo que el asistente debe **saber hacer** es una skill.
 
 ## Paso 3. Revisa lo que ya existe
 
-Mira las piezas del proyecto (`.claude/skills/`, `.claude/agents/`, los hooks de
+Mira las piezas del proyecto (`.claude/skills/`, los hooks de
 `.claude/settings.json`), las personales y las del arnés.
 
 - Si ya existe una que hace casi lo mismo, propone mejorar esa.
@@ -79,7 +80,6 @@ Lee la página oficial que corresponde, hoy:
 | Pieza | Página |
 |-------|--------|
 | Skill | https://code.claude.com/docs/en/skills |
-| Subagente | https://code.claude.com/docs/en/sub-agents |
 | Hook | https://code.claude.com/docs/en/hooks-guide |
 
 Usa solo los campos que la pieza necesita.
@@ -99,14 +99,23 @@ Opciones: "Sí", "Cambiar algo" y "No".
 - Si tiene preguntas para la persona, escribe su texto exacto y sus opciones.
 - El material largo de consulta va en archivos aparte dentro de su carpeta.
 
-### Si es un subagente
+### Si la skill corre aparte
+
+Es una skill con `context: fork` en su encabezado: corre fuera de la conversación,
+sin verla, y devuelve solo su resultado.
 
 - Dale una sola tarea clara y el formato exacto de lo que debe devolver.
-- **Solo las herramientas que necesita.** Si solo lee, que no pueda escribir.
-- **El modelo más barato que sirva:** uno pequeño para leer y resumir, uno
-  intermedio para investigar o construir. Uno grande solo si la persona lo pide
+- **Que se baste sola.** No ve la conversación ni, con `agent: Explore`, el
+  `CLAUDE.md`: el cuerpo dice qué leer y usa `$ARGUMENTS` para recibir el encargo.
+- **Solo las herramientas que necesita.** Si solo lee, usa `agent: Explore`, que
+  no puede escribir archivos.
+- **El modelo más barato que sirva** (`model`): uno pequeño para leer y resumir,
+  uno intermedio para investigar o revisar. Uno grande solo si la persona lo pide
   sabiendo que cuesta más.
-- La descripción dice cuándo conviene delegarle.
+- Lo que no necesita criterio va en un script dentro de su carpeta, que la skill
+  corre y autoriza en `allowed-tools`.
+- No la uses para construir: el trabajo que cambia archivos se hace en la
+  conversación, donde la persona lo ve.
 
 ### Si es un hook
 
@@ -127,8 +136,8 @@ mismos permisos. Por eso:
 
 - **Skill:** pídele a la persona que haga el pedido con sus palabras, o hazlo tú, y
   comprueba que se carga y que sigue los pasos.
-- **Subagente:** dale una tarea real y revisa que devuelve lo pedido en el formato
-  pedido.
+- **Skill que corre aparte:** dale una tarea real y revisa que devuelve lo pedido
+  en el formato pedido.
 - **Hook:** provoca el momento en que debe activarse y comprueba que hizo lo
   esperado; provoca también un caso en que no debe hacer nada.
 
@@ -142,12 +151,10 @@ Si no se pudo probar, dilo con claridad. Corrige lo que la prueba muestre.
 
 ## Adaptar una pieza del arnés
 
-- **Un subagente del arnés** se reemplaza creando uno propio **con el mismo
-  nombre** en el proyecto o en la base personal: el propio tiene prioridad.
 - **Una skill del arnés no se reemplaza por nombre:** las del plugin llevan su
   prefijo y una propia convive con ella. Crea la tuya con otro nombre y anota en
   "Dónde buscar" de `CLAUDE.md` que en este proyecto se usa esa.
-- **Quitar un subagente del flujo** se hace con una regla de permisos, con la skill
-  `rules`.
+- **Quitar una skill del arnés del flujo** se hace con una regla de permisos que
+  la niega (por ejemplo, `Skill(starter:review)`), con la skill `rules`.
 - Si la mejora serviría a cualquiera que use el arnés, dilo: conviene proponerla
   para el plugin en vez de dejarla solo aquí.

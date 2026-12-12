@@ -238,61 +238,56 @@ Un cambio pequeño se hace directo. Es configurable por proyecto.
 A quien empieza le explica cada paso y le muestra el resultado funcionando. Con el
 experto es más silencioso: plan corto, trabajo y resumen al final.
 
-### Trabajo con subagentes (modo avanzado)
+### Skills en vez de subagentes
 
-Un subagente es un ayudante que hace una parte del trabajo por separado y devuelve
-solo el resultado. Sirve para mantener libre la conversación principal: esta
-orquesta (entiende, planifica, reparte y revisa) y los subagentes ejecutan.
+Decidido el 2026-12-11, siguiendo lo que recomienda Anthropic. El arnés no trae
+subagentes propios. Cada trabajo es una skill, y lo que no necesita criterio es un
+script que la skill corre (una herramienta).
 
-- **Algunos vienen de base** con el plugin.
-- **Los demás se crean según cómo trabaje la persona.** El arnés entrega una guía
-  para crearlos a partir de su forma real de trabajar.
-- **Los de base no son fijos.** Se pueden mejorar, fusionar entre sí o quitar del
-  flujo.
+- **Lo que cambia archivos se hace en la conversación principal,** donde la
+  persona lo ve y se le puede preguntar. Por eso desapareció `implementer`: su
+  forma de trabajar quedó en el paso 5 de `work`.
+- **Lo que solo lee y llenaría la conversación** es una skill con `context: fork`
+  y `agent: Explore`: corre aparte, no puede escribir archivos y devuelve solo su
+  resultado. Son `explore`, `research` y `review` (antes `explorer`, `researcher`
+  y `reviewer`).
+- **Lo que siempre da lo mismo va en un script.** `explore` parte de
+  `scripts/project-scan.mjs`, que junta la raíz, la configuración, el control de
+  versiones y los secretos sin ignorar, en vez de que el modelo los busque.
+- **Los de base no son fijos.** Una skill del plugin no se reemplaza por nombre:
+  se crea una propia con otro nombre y se quita la del plugin del flujo con una
+  regla de permisos (`Skill(starter:review)` en `deny`).
 
-### Qué modelo usa cada subagente
+### Qué modelo usa cada skill que corre aparte
 
-Cada subagente usa el modelo que corresponde a su carga de trabajo. La regla es
-cuidar el gasto sin perder calidad:
+Cada una declara su modelo en `model`, para no heredar el más caro:
 
 | Modelo | Uso recomendado |
 |--------|-----------------|
-| Fable | Orquestar: entender, planificar, repartir y revisar. Es de los que más gastan. |
-| Opus | Casos puntuales y específicos, o cuando la persona decide usarlo (le da más confianza o tiene presupuesto). También gasta mucho. |
-| Sonnet | Ejecutar un buen plan ya hecho. |
-| Haiku | Tareas simples y repetitivas con instrucciones claras. |
+| Fable | La conversación principal: entender, planificar, construir y revisar. Es de los que más gastan. |
+| Opus | Casos puntuales y específicos, o cuando la persona decide usarlo. También gasta mucho. |
+| Sonnet | Investigar (`research`) y la segunda mirada (`review`). |
+| Haiku | Tareas simples con instrucciones claras, como leer y resumir (`explore`). |
 
-La idea central: un modelo fuerte hace un buen plan, y con ese plan los modelos más
-económicos ejecutan bien. La persona siempre puede cambiar esta asignación.
+### Lo que dice la documentación oficial
 
-### Lo que dice la documentación oficial sobre subagentes
+Consultado el 2026-12-11 en https://code.claude.com/docs/en/skills y
+https://code.claude.com/docs/en/sub-agents.
 
-Consultado el 2026-12-01 en https://code.claude.com/docs/en/sub-agents y
-https://code.claude.com/docs/en/skills.
-
-- **Modelo por subagente.** Cada definición tiene un campo `model` (`fable`,
-  `opus`, `sonnet`, `haiku`, un identificador completo o `inherit`). Si se omite,
-  usa el modelo de la conversación que lo lanza. Por eso los subagentes de base
-  deben declarar siempre su modelo: si no, heredan el más caro.
-- **Otros controles de gasto.** El campo `effort` (cuánto razona) y `maxTurns`
-  (límite de pasos). Hay variables de entorno para fijar modelo y esfuerzo de
-  todos los subagentes a la vez.
-- **Mejorar o reemplazar uno de base.** Un subagente del proyecto
-  (`.claude/agents/`) o personal (`~/.claude/agents/`) tiene prioridad sobre uno
-  del plugin. Mejorar uno de base es crear la versión propia en el proyecto; el
-  plugin no se toca.
-- **Quitar uno del flujo.** Se desactiva con una regla de permisos
-  (`Agent(nombre)` en `deny`).
-- **Límites de los subagentes de plugin.** Ignoran `hooks`, `mcpServers` y
-  `permissionMode`. Si uno necesita eso, debe vivir en el proyecto.
-- **Anidamiento.** Un subagente puede lanzar otros, hasta tres niveles. Se puede
-  limitar.
-- **Skills en subagente.** Una skill puede ejecutarse en un subagente
-  (`context: fork`) y fijar su modelo.
-
-Por verificar al construir: la sintaxis exacta para desactivar un subagente de
-plugin con su nombre completo (`plugin:nombre`), y si este sigue disponible cuando
-el proyecto define otro con el mismo nombre.
+- **Skill o subagente.** Una skill es para un procedimiento que se repite; un
+  subagente, para un trabajo aparte que llenaría la conversación. Una skill con
+  `context: fork` cubre las dos cosas: corre en un agente aparte con el tipo de
+  `agent` (`Explore`, `Plan` o `general-purpose`) y recibe la skill como encargo.
+- **No ve la conversación.** Una skill con `context: fork` no ve el historial, y
+  con `agent: Explore` tampoco recibe `CLAUDE.md`: todo lo que necesita va en la
+  skill o en `$ARGUMENTS`.
+- **Espera o no.** Por defecto corre en segundo plano; `background: false` hace
+  que la conversación espere el resultado, que es lo que necesitan las tres.
+- **Modelo y herramientas.** `model` fija el modelo del agente aparte;
+  `allowed-tools` autoriza herramientas sin preguntar, y acepta
+  `${CLAUDE_PLUGIN_ROOT}` para los scripts del plugin.
+- **Solo instrucciones claras.** `context: fork` sirve para skills con pasos
+  concretos; una skill que es solo una guía no le da al agente nada que hacer.
 
 ## 6. Sitio sin acceso al código
 

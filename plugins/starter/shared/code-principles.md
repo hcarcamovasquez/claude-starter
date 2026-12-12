@@ -53,7 +53,7 @@ gana la claridad, y se dice por qué.
 Un programa no puede comprobar estos principios en general. Se revisan así:
 
 - En el **plan**: dice dónde va cada cosa nueva y qué pieza existente se reutiliza.
-- En la **segunda mirada**: el subagente `reviewer` los revisa con la lista de
+- En la **segunda mirada**: la skill `review` los revisa con la lista de
   señales de arriba y marca lo que se rompió.
 - Lo que sí se puede comprobar con un programa en un proyecto concreto (por
   ejemplo, que una capa no importe a otra) se registra como comprobación con la

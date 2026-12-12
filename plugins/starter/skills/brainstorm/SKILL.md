@@ -52,7 +52,7 @@ prueba.
 
 ## Paso 3. Pon la idea a prueba
 
-- Busca si ya existe algo parecido, con el subagente `researcher`. Si existe, no es
+- Busca si ya existe algo parecido, con la skill `research`. Si existe, no es
   una mala noticia: cuenta qué hace y en qué se diferenciaría esta idea.
 - Señala dos o tres riesgos concretos: quién no lo usaría y por qué, qué parte es
   más difícil de lo que parece, de qué depende que funcione.

@@ -41,10 +41,12 @@ Se carga en cada conversación, así que contiene solo lo puntual y referencias:
 - `shared/templates/`: las plantillas de cada archivo.
 - `skills/new-project/` y `skills/adopt-project/`: los flujos, con los textos de
   las preguntas fijos.
-- `agents/explorer.md` (Haiku): lee un proyecto y devuelve un resumen con formato
-  fijo, incluido el nivel por área. No lee secretos.
-- `agents/researcher.md` (Sonnet): investiga en fuentes oficiales y devuelve fichas
-  con fuente y fecha. No recomienda.
+- `skills/explore/` (Haiku, corre aparte): lee un proyecto a partir de
+  `scripts/project-scan.mjs` y devuelve un resumen con formato fijo, incluido el
+  nivel por área. No lee secretos. Antes era el subagente `explorer`.
+- `skills/research/` (Sonnet, corre aparte): investiga en fuentes oficiales y
+  devuelve fichas con fuente y fecha. No recomienda. Antes era el subagente
+  `researcher`.
 
 ## Preguntas de `new-project`
 
@@ -85,5 +87,5 @@ resuelve la skill `work`.
 ## Sin probar
 
 - Los flujos completos de `new-project` y `adopt-project` en una conversación real.
-- El subagente `researcher`.
+- La skill `research`.
 - La sintaxis de las reglas de permisos de `templates/permissions.json` en uso real.

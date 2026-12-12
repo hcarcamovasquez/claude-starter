@@ -9,7 +9,7 @@ porque la plataforma cambia.
 Fuente: https://code.claude.com/docs/en/plugins/components y
 https://code.claude.com/docs/en/plugins/manifest-reference
 
-- Skills (`skills/<name>/SKILL.md`), subagentes (`agents/*.md`), hooks
+- Skills (`skills/<name>/SKILL.md`), subagentes (`agents/*.md`, el arnés no los usa), hooks
   (`hooks/hooks.json`), servidores MCP (`.mcp.json`), ejecutables (`bin/`), entre
   otros.
 - El manifiesto `.claude-plugin/plugin.json` solo exige `name`.

@@ -52,3 +52,19 @@ test('estructura: el programa falla con lo suelto en la raíz y pasa cuando est�
   assert.equal(undeclared.status, 0);
   assert.match(undeclared.stdout, /no declaró su estructura/);
 });
+
+test('project-scan: junta los hechos del proyecto y avisa los secretos sin ignorar', async () => {
+  const { scan } = await import('../plugins/starter/scripts/project-scan.mjs');
+  const dir = project(['src/app.js', 'package.json', 'README.md', '.env', '.env.example', 'CLAUDE.md']);
+  writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ scripts: { test: 'node --test' } }));
+  spawnSync('git', ['init', '-q'], { cwd: dir });
+  const r = scan(dir);
+  assert.deepEqual(r.configuracion, ['package.json']);
+  assert.deepEqual(r.scripts, { test: 'node --test' });
+  assert.deepEqual(r.claudeCode, ['CLAUDE.md']);
+  assert.deepEqual(r.secretosSinIgnorar, ['.env']);
+  assert.equal(r.controlDeVersiones.remoto, 'ninguno');
+  writeFileSync(path.join(dir, '.gitignore'), '.env\n');
+  assert.deepEqual(scan(dir).secretosSinIgnorar, []);
+  assert.equal(scan(project(['a.txt'])).controlDeVersiones, 'no hay');
+});

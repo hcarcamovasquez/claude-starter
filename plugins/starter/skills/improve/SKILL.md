@@ -1,6 +1,6 @@
 ---
 name: improve
-description: Mejora el arnés a partir de lo que pasó en el trabajo. Propone cambios a reglas, protecciones, skills, subagentes, notas y configuración, cada uno con su riesgo y su beneficio, y aplica solo los que la persona acepta. También ordena y limpia la base de conocimiento. Usar cuando la persona pide mejorar cómo trabaja el asistente, dice "recuerda esto", algo se repitió o salió mal, o pide una revisión general del arnés.
+description: Mejora el arnés a partir de lo que pasó en el trabajo. Propone cambios a reglas, protecciones, skills, notas y configuración, cada uno con su riesgo y su beneficio, y aplica solo los que la persona acepta. También ordena y limpia la base de conocimiento. Usar cuando la persona pide mejorar cómo trabaja el asistente, dice "recuerda esto", algo se repitió o salió mal, o pide una revisión general del arnés.
 ---
 
 # Mejorar el arnés
@@ -11,7 +11,7 @@ simple, sin jerga y sin emojis.
 ## Reglas
 
 - **Todo se puede mejorar:** conocimiento, reglas, protecciones, skills,
-  subagentes, configuración y en qué nivel vive cada cosa. También lo que trae el
+  configuración y en qué nivel vive cada cosa. También lo que trae el
   propio arnés.
 - **Nada cambia sin confirmación.** Cada mejora se propone con su riesgo y su
   beneficio, y la persona decide.
@@ -63,14 +63,14 @@ mejoras para parecer útil.
 | Algo que siempre o nunca debe pasar | Una regla, con la skill `rules` |
 | Una protección estorbó un trabajo legítimo | Ajustar esa protección, con la skill `rules` |
 | Una tarea se repite con los mismos pasos | Una skill propia del proyecto o de la persona |
-| Un tipo de trabajo llena la conversación | Un subagente propio |
-| Un subagente o skill de base no calza con cómo se trabaja | Una versión propia que lo reemplace, fusionar dos, o quitarlo del flujo |
+| Un tipo de trabajo llena la conversación | Una skill propia que corre aparte |
+| Una skill de base no calza con cómo se trabaja | Una versión propia que lo reemplace, fusionar dos, o quitarlo del flujo |
 | Se tomó una decisión que conviene recordar | Una entrada en `docs/knowledge/decisions/` |
 | Se aprendió algo del proyecto que no se ve en el código | Una nota corta en `docs/knowledge/notes/` |
 | Una preferencia de la persona | Su archivo de preferencias |
 | Algo vive en el nivel equivocado | Moverlo de nivel |
 
-Las piezas nuevas (una skill, un subagente o un hook) se crean con la skill
+Las piezas nuevas (una skill o un hook) se crean con la skill
 `build-piece`, que consulta el formato vigente y las prueba. Las piezas de base del
 plugin no se editan dentro del plugin, porque una actualización las pisaría: esa
 misma skill explica cómo adaptar cada una.

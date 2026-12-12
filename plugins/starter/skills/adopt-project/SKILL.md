@@ -49,7 +49,7 @@ Mira si el proyecto tiene control de versiones.
 
 ## Paso 2. Lee sin tocar nada
 
-Usa el subagente `explorer` para leer el proyecto. Así la conversación principal no
+Usa la skill `explore` para leer el proyecto. Así la conversación principal no
 se llena con el contenido de los archivos.
 
 ## Paso 3. Cuenta lo que entendiste

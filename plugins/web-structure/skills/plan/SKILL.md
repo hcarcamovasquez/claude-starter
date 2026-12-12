@@ -58,7 +58,7 @@ De a una pregunta, en simple:
 ## Paso 3. Elige la herramienta
 
 - **Si el propósito está claro:** compara dos o tres herramientas que calcen, con
-  el subagente `researcher` del arnés si está instalado, o consultando tú la
+  la skill `research` del arnés si está instalado, o consultando tú la
   documentación oficial de cada una. Para cada una: qué resuelve sola (páginas,
   layouts, imágenes, lo que corre en el servidor), qué exige saber, cuánto cuesta
   alojarla y qué tan fácil es cambiarse después. Recomienda una y di por qué.

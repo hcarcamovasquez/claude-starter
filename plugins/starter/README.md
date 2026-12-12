@@ -57,18 +57,19 @@ Después, cada cambio sigue el mismo flujo, más corto o más largo según su ta
 4. **Planificar** y mostrar el plan antes de tocar nada.
 5. **Hacer** el trabajo.
 6. **Comprobar** de verdad: correr las pruebas y echar a andar el proyecto.
-7. **Segunda mirada** de un subagente que no hizo el cambio.
+7. **Segunda mirada** de una revisión aparte que no vio cómo se hizo el cambio.
 8. **Guardar** el avance.
 9. **Dejar registro** de lo decidido.
 
-Trae cuatro subagentes para repartir el trabajo sin llenar la conversación:
+El trabajo que cambia archivos se hace en la conversación, donde lo ves. Lo que
+solo lee y llenaría la conversación lo hacen tres skills que corren aparte, sin
+poder escribir archivos, y devuelven solo su resultado:
 
-| Subagente | Qué hace |
-|-----------|----------|
-| `explorer` | Lee el proyecto y resume, sin cambiar nada |
-| `researcher` | Busca opciones en fuentes oficiales y devuelve hechos con su fuente y fecha |
-| `implementer` | Ejecuta un plan ya aprobado |
-| `reviewer` | Revisa un cambio hecho y busca errores; solo informa |
+| Skill | Qué hace |
+|-------|----------|
+| `explore` | Lee el proyecto y resume, sin cambiar nada. Parte de un script que junta los hechos (carpetas, configuración, control de versiones, secretos expuestos) |
+| `research` | Busca opciones en fuentes oficiales y devuelve hechos con su fuente y fecha |
+| `review` | Revisa un cambio hecho y busca errores; solo informa |
 
 ## La palabra «implementa»
 

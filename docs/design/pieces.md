@@ -20,11 +20,10 @@ Se actualizan para todos los proyectos.
 | Skill | `issue` | Crear y llevar incidencias |
 | Skill | `secrets` | Guardar secretos y generar el script que los usa |
 | Skill | `rules` | Ver, agregar y cambiar reglas y protecciones, por nivel |
-| Skill | `build-piece` | Guía para crear una skill, subagente, regla o protección propia |
-| Subagente | `explorer` (Haiku) | Leer un proyecto y devolver un resumen |
-| Subagente | `researcher` (Sonnet) | Buscar en fuentes oficiales y precios |
-| Subagente | `implementer` (Sonnet) | Ejecutar un plan ya aprobado |
-| Subagente | `reviewer` (Sonnet) | La segunda mirada |
+| Skill | `build-piece` | Guía para crear una skill, regla o protección propia |
+| Skill aparte | `explore` (Haiku) | Leer un proyecto y devolver un resumen, a partir de `project-scan.mjs` |
+| Skill aparte | `research` (Sonnet) | Buscar en fuentes oficiales y precios |
+| Skill aparte | `review` (Sonnet) | La segunda mirada |
 | Protección | `guard` | Aplica las cinco reglas, leyendo la configuración de cada proyecto |
 | Protección | inicio de sesión | Carga el índice breve: quién es la persona y cómo está el proyecto |
 
@@ -39,7 +38,7 @@ Las crean las skills; el proyecto las adapta y guarda.
 - `docs/knowledge/`: la base de conocimiento.
 - `docs/issues/`: las incidencias.
 - El script de secretos.
-- Las skills y subagentes propios que vayan apareciendo.
+- Las skills propias que vayan apareciendo.
 
 ## En la base personal
 
@@ -96,8 +95,8 @@ Cada guía es un plugin pequeño aparte, dentro de este mismo repositorio.
 Al 2026-12-02.
 
 - Construidas: `setup`, `new-project`, `adopt-project`, `work`, `rules`,
-  `brainstorm`, `issue`, `improve`, `decide`, `secrets`, `browser-task`, `build-piece`; los subagentes `explorer`,
-  `researcher`, `implementer` y `reviewer`; el `guard`, las comprobaciones y el
+  `brainstorm`, `issue`, `improve`, `decide`, `secrets`, `browser-task`, `build-piece`; las skills que corren aparte
+  `explore`, `research` y `review` (antes subagentes; ver usage-moments.md); el `guard`, las comprobaciones y el
   aviso de inicio.
 - Mod `usage-band`, como plugin aparte: franja con modelo, contexto y cuota, y
   aviso cuando queda poco.
@@ -118,7 +117,7 @@ Al 2026-12-02.
   construir (con referencias o con direcciones propuestas), dejarlo escrito y
   comprobarlo con `style-check.mjs` (contraste, colores y letras sueltos).
 - Principios de código (`shared/code-principles.md`, SOLID): valen para todo el
-  código; los aplica `work` en el plan y los revisa el subagente `reviewer`.
+  código; los aplica `work` en el plan y los revisa la skill `review`.
 - Guía `web-structure`, como plugin aparte: herramienta elegida antes de escribir
   código, capas, carpeta de interfaz, layouts y recursos; comprobación
   `structure-check.mjs`.

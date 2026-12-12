@@ -77,8 +77,8 @@ Lee cada nota convertida y agrega, solo en el bloque de propiedades:
 4. **`updated`:** en las incidencias cerradas y las decisiones reemplazadas, la
    fecha del último cambio.
 
-Si son muchas notas, usa un subagente para leerlas y proponer etiquetas y
-enlaces, y revisa su propuesta antes de escribir.
+Si son muchas notas, léelas por partes: propone etiquetas y enlaces para un
+grupo, y pasa al siguiente cuando la persona lo revise.
 
 ## Paso 5. Comprueba
 

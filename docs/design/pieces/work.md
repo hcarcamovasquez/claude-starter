@@ -19,7 +19,7 @@ descartó por débil) y luego solo con el aviso del plugin (funcionó).
 |--------|----------|----------|
 | Pequeño | Un solo lugar, sin decisiones, fácil de deshacer | Directo y comprueba |
 | Mediano | Varios lugares o alguna decisión | Plan corto, incidencia, trabajo, comprobación |
-| Grande | Muchas partes o decisiones importantes | Incidencia, plan por partes, subagentes y segunda mirada |
+| Grande | Muchas partes o decisiones importantes | Incidencia, plan por partes y segunda mirada |
 
 Ante la duda, el tamaño mayor.
 
@@ -31,9 +31,10 @@ Ante la duda, el tamaño mayor.
 - **Comprobar de verdad:** nunca se dice "listo" sin comprobar, y siempre se dice
   qué no se pudo comprobar. Lo que se ve en pantalla se mira en un navegador si hay
   herramienta; si no, se indica exactamente qué revisar.
-- **Subagentes:** `implementer` (Sonnet) ejecuta un plan aprobado; `reviewer`
-  (Sonnet) hace la segunda mirada y solo informa. La conversación principal
-  planifica y revisa.
+- **El trabajo se hace en la conversación:** desde el 2026-12-11 no hay
+  `implementer`; la conversación principal planifica, construye y comprueba, parte
+  por parte en lo grande. La skill `review` (Sonnet, aparte y sin poder escribir)
+  hace la segunda mirada y solo informa.
 - **Preguntas fijas:** "¿Guardo primero lo que hay?", "¿Sigo con este plan?" y
   "¿Guardo este avance?".
 - **Autonomía:** si la persona eligió avanzar sin preguntar, el plan de lo mediano
@@ -46,4 +47,4 @@ Ante la duda, el tamaño mayor.
 
 - El flujo completo en una conversación real.
 - Si la regla en `CLAUDE.md` basta para que la skill se aplique sola.
-- Los subagentes `implementer` y `reviewer`.
+- La skill `review` corriendo aparte en una conversación real.

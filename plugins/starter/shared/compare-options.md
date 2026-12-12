@@ -23,7 +23,7 @@ elección entre tecnologías, herramientas o servicios.
 
 ## 1. Investiga
 
-Usa el subagente `researcher`. No uses lo que recuerdas de precios y límites:
+Usa la skill `research`. No uses lo que recuerdas de precios y límites:
 cambian.
 
 **No le entregues una lista de opciones armada de memoria.** Los nombres que se te

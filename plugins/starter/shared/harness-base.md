@@ -32,7 +32,7 @@ tiene que ser **pequeño**: lo puntual y referencias a lo demás.
   cosa, ve a tal parte". No lista las entradas de la base de conocimiento: eso vive
   en el índice propio de la base (`docs/knowledge/README.md`).
 - **Cada vez que el arnés crea una pieza nueva** (base de conocimiento,
-  incidencias, script de secretos, una skill o un subagente propios), agrega su
+  incidencias, script de secretos, una skill propia), agrega su
   fila en "Dónde buscar". Si se quita una pieza, se quita su fila.
 - **Lo que es propio del equipo de la persona no va aquí.** Un dato que solo vale
   en su computador (un alias de su terminal, una ruta, un programa que tiene
