@@ -19,3 +19,4 @@ plugins/*/tsconfig.json
 
 # Dependencias instaladas
 node_modules/
+pnpm-lock.yaml
